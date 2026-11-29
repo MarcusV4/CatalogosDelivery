@@ -8,6 +8,9 @@ import com.nimbusds.jose.jwk.RSAKey;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
@@ -21,7 +24,9 @@ import static br.upe.catalogosdelivery.common.seguranca.TokensDeTeste.novaChave;
 import static br.upe.catalogosdelivery.common.seguranca.TokensDeTeste.token;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@ExtendWith(OutputCaptureExtension.class)
 class VerificadorJwtLocalTest {
 
     private final RSAKey chave = novaChave();
@@ -91,7 +96,7 @@ class VerificadorJwtLocalTest {
     }
 
     @Test
-    void validaPeloJwksPublicadoPelaIdentidade() throws Exception {
+    void validaPeloJwksPublicadoPelaIdentidade(CapturedOutput log) throws Exception {
         String jwks = new JWKSet(chave.toPublicJWK()).toString();
         servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         servidor.createContext("/.well-known/jwks.json", troca -> {
@@ -109,6 +114,9 @@ class VerificadorJwtLocalTest {
 
         assertEquals(CONTA, peloJwks.verificar(token(chave, c -> { })).contaId());
         assertRecusadoPor(peloJwks, token(novaChave(), c -> { }));
+        assertTrue(log.getOut().contains("[teste] -> GET " + uri + " (buscando as chaves públicas da Identidade)"),
+                log.getOut());
+        assertTrue(log.getOut().contains("[teste] <- 200 da Identidade (JWKS)"), log.getOut());
     }
 
     @Test
