@@ -14,11 +14,11 @@ export function Navbar() {
         </NavLink>
         <nav className="topo__nav" aria-label="Principal">
           <NavLink to="/" end className="topo__link">
-            Início
+            Restaurantes
           </NavLink>
-          {ehContaDeLoja(sessao) ? (
+          {!sessao || ehContaDeLoja(sessao) ? (
             <NavLink to="/painel/restaurantes" className="topo__link">
-              Painel
+              Área da loja
             </NavLink>
           ) : null}
           {sessao ? (
