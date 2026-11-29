@@ -12,7 +12,7 @@ public class IdentidadeConfig {
 
     @Bean
     ValidadorDeTokens validadorDeTokens(IdentidadeProperties config,
-                                        @Value("${spring.application.name:catalogo}") String origem) {
+                                        @Value("${catalogo.servico.nome:${spring.application.name:catalogo}}") String origem) {
         return switch (config.modo()) {
             case MOCK -> ValidadorTokenDev.criar(origem);
             case IDENTIDADE -> ValidadorTokenIdentidade.criar(config, origem);
