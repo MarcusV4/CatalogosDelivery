@@ -3,6 +3,7 @@ package br.upe.catalogosdelivery.common.http;
 import br.upe.catalogosdelivery.common.excecoes.FalhaIntegracaoException;
 import br.upe.catalogosdelivery.common.excecoes.RecursoNaoEncontradoException;
 import br.upe.catalogosdelivery.common.excecoes.ServicoIndisponivelException;
+import br.upe.catalogosdelivery.common.logs.LogRequisicoesFilter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.ParameterizedTypeReference;
@@ -23,6 +24,8 @@ import java.util.function.Supplier;
  * Toda chamada é logada (é a prova da integração nos logs do terminal) e as falhas
  * viram exceções tratadas: 404 → {@link RecursoNaoEncontradoException}; queda, timeout
  * ou 5xx → {@link ServicoIndisponivelException}; demais erros → {@link FalhaIntegracaoException}.
+ * Cada requisição leva o cabeçalho {@value LogRequisicoesFilter#CABECALHO_ORIGEM} com o nome do
+ * serviço de origem, para o serviço chamado registrar quem o consultou.
  */
 public class ClienteHttp {
 
@@ -53,17 +56,20 @@ public class ClienteHttp {
 
     public <T> T get(String caminho, Class<T> tipo, String mensagemNaoEncontrado, Object... variaveis) {
         return executar("GET", caminho, mensagemNaoEncontrado, variaveis,
-                () -> restClient.get().uri(caminho, variaveis).retrieve().toEntity(tipo));
+                () -> restClient.get().uri(caminho, variaveis).header(LogRequisicoesFilter.CABECALHO_ORIGEM, origem)
+                        .retrieve().toEntity(tipo));
     }
 
     public <T> T get(String caminho, ParameterizedTypeReference<T> tipo, String mensagemNaoEncontrado, Object... variaveis) {
         return executar("GET", caminho, mensagemNaoEncontrado, variaveis,
-                () -> restClient.get().uri(caminho, variaveis).retrieve().toEntity(tipo));
+                () -> restClient.get().uri(caminho, variaveis).header(LogRequisicoesFilter.CABECALHO_ORIGEM, origem)
+                        .retrieve().toEntity(tipo));
     }
 
     public void delete(String caminho, String mensagemNaoEncontrado, Object... variaveis) {
         executar("DELETE", caminho, mensagemNaoEncontrado, variaveis,
-                () -> restClient.delete().uri(caminho, variaveis).retrieve().toBodilessEntity());
+                () -> restClient.delete().uri(caminho, variaveis).header(LogRequisicoesFilter.CABECALHO_ORIGEM, origem)
+                        .retrieve().toBodilessEntity());
     }
 
     private <T> T executar(String metodo, String caminho, String mensagemNaoEncontrado, Object[] variaveis,

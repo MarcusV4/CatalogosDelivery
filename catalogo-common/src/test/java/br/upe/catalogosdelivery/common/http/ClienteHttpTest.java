@@ -17,6 +17,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withException;
@@ -45,6 +46,22 @@ class ClienteHttpTest {
         Map<?, ?> resposta = cliente.get("/api/restaurantes/{id}", Map.class, "não encontrado", 10);
 
         assertEquals("Pizzaria", resposta.get("restauranteNome"));
+    }
+
+    @Test
+    void identificaOServicoDeOrigemNoCabecalho() {
+        servidor.expect(requestTo(BASE + "/api/restaurantes/10"))
+                .andExpect(header("X-Origem-Servico", "Teste"))
+                .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+        servidor.expect(requestTo(BASE + "/api/restaurantes/10"))
+                .andExpect(method(HttpMethod.DELETE))
+                .andExpect(header("X-Origem-Servico", "Teste"))
+                .andRespond(withStatus(HttpStatus.NO_CONTENT));
+
+        cliente.get("/api/restaurantes/{id}", Map.class, "não encontrado", 10);
+        cliente.delete("/api/restaurantes/{id}", "não encontrado", 10);
+
+        servidor.verify();
     }
 
     @Test
