@@ -6,6 +6,7 @@ import {
   escreverFiltros,
   lerFiltros,
   limparFiltros,
+  semFiltrosDoRestaurante,
   temFiltros,
   trocarAba,
   type FiltrosBusca,
@@ -104,7 +105,12 @@ export function Home() {
         {filtros.aba === 'restaurantes' ? (
           <ResultadosRestaurantes filtros={filtros} aoMudarPagina={mudarPagina} aoLimpar={limpar} />
         ) : (
-          <ResultadosPratos filtros={filtros} aoMudarPagina={mudarPagina} aoLimpar={limpar} />
+          <ResultadosPratos
+            filtros={filtros}
+            aoMudarPagina={mudarPagina}
+            aoLimpar={limpar}
+            aoBuscarSemFiltrosDoRestaurante={() => aplicar(semFiltrosDoRestaurante(filtros))}
+          />
         )}
       </AbasBusca>
     </section>

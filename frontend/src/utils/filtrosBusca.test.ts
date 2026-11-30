@@ -9,7 +9,9 @@ import {
   opcoesDeOrdem,
   paraParametrosItens,
   paraParametrosRestaurantes,
+  semFiltrosDoRestaurante,
   temFiltros,
+  temFiltrosDoRestaurante,
   trocarAba,
   type FiltrosBusca,
 } from './filtrosBusca';
@@ -130,6 +132,33 @@ describe('escreverFiltros', () => {
       ordem: 'menor-preco',
     });
     expect(params.toString()).toBe('');
+  });
+});
+
+describe('filtros do restaurante', () => {
+  it.each([
+    ['categoria', { categoria: 'PIZZARIA' }, true],
+    ['"Abertos agora"', { abertoAgora: true }, true],
+    ['"Entrega grátis"', { entregaGratis: true }, true],
+    [
+      'termo, preço, "só disponíveis" e ordenação',
+      { nome: 'pizza', precoMin: 100, disponivel: true, ordem: 'menor-preco' },
+      false,
+    ],
+  ] as const)('%s: depende do restaurante = %s', (_caso, mudanca, esperado) => {
+    expect(temFiltrosDoRestaurante({ ...FILTROS_INICIAIS, aba: 'pratos', ...mudanca })).toBe(
+      esperado,
+    );
+  });
+
+  it('tira só os filtros do restaurante e volta para a primeira página', () => {
+    expect(semFiltrosDoRestaurante(PRATOS_COMPLETO)).toEqual({
+      ...PRATOS_COMPLETO,
+      categoria: null,
+      abertoAgora: false,
+      entregaGratis: false,
+      pagina: 1,
+    });
   });
 });
 
