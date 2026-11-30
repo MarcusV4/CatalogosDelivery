@@ -8,6 +8,7 @@ import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jwt.proc.ConfigurableJWTProcessor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2Error;
@@ -57,13 +58,30 @@ public class VerificadorJwtLocal {
         SimpleClientHttpRequestFactory http = new SimpleClientHttpRequestFactory();
         http.setConnectTimeout(config.timeout());
         http.setReadTimeout(config.timeout());
+        RestTemplate restTemplate = new RestTemplate(http);
+        restTemplate.getInterceptors().add(logDaBuscaDeChaves(origem));
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(config.jwksUriEfetiva())
                 .jwsAlgorithm(SignatureAlgorithm.RS256)
-                .restOperations(new RestTemplate(http))
+                .restOperations(restTemplate)
                 .jwtProcessorCustomizer(exigirTipoAccessToken())
                 .build();
         decoder.setJwtValidator(validadores(config));
         return new VerificadorJwtLocal(decoder, origem);
+    }
+
+    /**
+     * Registra cada download do JWKS. Como as chaves ficam em cache, a linha aparece na primeira
+     * escrita autenticada e quando a Identidade troca de chave, não a cada requisição.
+     */
+    static ClientHttpRequestInterceptor logDaBuscaDeChaves(String origem) {
+        return (requisicao, corpo, execucao) -> {
+            log.info("[{}] -> GET {} (buscando as chaves públicas da Identidade)", origem, requisicao.getURI());
+            long inicio = System.currentTimeMillis();
+            var resposta = execucao.execute(requisicao, corpo);
+            log.info("[{}] <- {} da Identidade (JWKS) em {} ms", origem, resposta.getStatusCode().value(),
+                    System.currentTimeMillis() - inicio);
+            return resposta;
+        };
     }
 
     /** Usa uma chave fixa no lugar do JWKS (testes). */

@@ -65,6 +65,49 @@ Se um serviço cair, quem depende dele **continua no ar** e responde com o forma
 | Outro serviço fora do ar, em timeout (3 s) ou com erro 5xx | `503 {"erro": true, "mensagem": "O serviço de Restaurantes está indisponível no momento. ..."}` |
 | Resposta inesperada do outro serviço | `502` |
 
+### Logs de integração
+
+O terminal (`docker compose logs -f restaurantes cardapio busca`) é a prova das integrações.
+Cada serviço registra **as requisições que recebe** e **as chamadas que faz**:
+
+| Símbolo | Significado |
+|---|---|
+| `<=` | Requisição recebida: método, rota, status, tempo e origem |
+| `->` | Chamada a outro serviço (Restaurantes, Cardápio ou Identidade) |
+| `<-` | Resposta dessa chamada, com o tempo |
+| `xx` | O outro serviço não respondeu (vira `503`) |
+
+Exemplo de uma busca de pratos feita pelo Postman:
+
+```text
+[Busca] -> GET http://cardapio:8005/api/produtos (chamando o serviço de Cardápio)
+[Cardápio] <= GET /api/produtos -> 200 em 9 ms (origem: Busca)
+[Busca] <- 200 de Cardápio em 11 ms
+[Busca] <= GET /api/busca/itens?nome=pizza -> 200 em 15 ms (origem: PostmanRuntime/7.43.0, 172.21.0.1)
+```
+
+Com o Restaurantes fora do ar:
+
+```text
+[Busca] -> GET http://restaurantes:8004/api/restaurantes (chamando o serviço de Restaurantes)
+[Busca] xx serviço de Restaurantes não respondeu (I/O error on GET request for "http://restaurantes:8004/api/restaurantes": restaurantes)
+[Busca] <= GET /api/busca/restaurantes -> 503 em 9887 ms (origem: PostmanRuntime/7.43.0, 172.21.0.1)
+```
+
+- **Origem:** entre os nossos serviços, quem chama se identifica no cabeçalho `X-Origem-Servico`
+  (enviado pelo `ClienteHttp`) com um id sem acentos (`restaurantes`, `cardapio` ou `busca`), que
+  o log mostra com o nome do serviço (`Cardápio`). Sem ele (Postman, navegador, serviços de outras equipes), aparecem
+  o `User-Agent` e o IP.
+- **Identidade:** aparecem a validação do token no RBAC (`-> POST /v1/tokens/validar`) e o
+  download das chaves públicas (`-> GET .../jwks.json`), que acontece na primeira escrita
+  autenticada e quando a Identidade troca de chave.
+- **Fora do log:** healthcheck (`/actuator`), Swagger e preflight de CORS (`OPTIONS`).
+- **SQL:** `spring.jpa.show-sql` fica desligado para não poluir o terminal. Para depurar, rode
+  `SPRING_JPA_SHOW_SQL=true docker compose up -d` ou defina a variável no `.env`.
+- **Tempo do `503`:** o timeout (3 s, `SERVICOS_TIMEOUT`) vale para conectar e para ler a resposta.
+  Com o contêiner parado, o nome do serviço some do DNS do Docker e a consulta ao DNS pode levar
+  alguns segundos a mais, como no exemplo acima.
+
 ## Autenticação (Identidade)
 
 O login é da Identidade (Equipe 1), pelo fluxo OAuth **Authorization Code + PKCE**: o front
@@ -815,9 +858,11 @@ Resposta `200`:
 
 ### Logs da integração
 
-Cada consulta do Checkout gera uma linha de log, que serve de prova da integração:
+Além do log de requisições (veja "Logs de integração", em Resiliência), cada consulta do Checkout
+gera uma linha própria, que serve de prova da integração:
 
 ```text
+[Cardápio] <= POST /api/produtos/validacao -> 200 em 37 ms (origem: <User-Agent do Checkout>, <IP do Checkout>)
 [Cardápio] Checkout consultou itens [101, 102] do restaurante 10
 [Restaurantes] Checkout consultou o funcionamento do restaurante 10: status=ABERTO, abertoAgora=true, pedidoMinimo=2000
 ```
