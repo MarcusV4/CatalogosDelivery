@@ -73,6 +73,7 @@ services:
     environment:
       <<: [*cors-env, *identidade-env]
       SERVER_PORT: 8004
+      SPRING_JPA_SHOW_SQL: ${SPRING_JPA_SHOW_SQL:-false}
       RESTAURANTES_DB_URL: ${RESTAURANTES_DB_URL:-jdbc:postgresql://db-restaurantes:5432/restaurantes}
       RESTAURANTES_DB_USERNAME: ${RESTAURANTES_DB_USERNAME:-catalogo}
       RESTAURANTES_DB_PASSWORD: ${RESTAURANTES_DB_PASSWORD:-catalogo}
@@ -97,6 +98,7 @@ services:
     environment:
       <<: [*cors-env, *identidade-env]
       SERVER_PORT: 8005
+      SPRING_JPA_SHOW_SQL: ${SPRING_JPA_SHOW_SQL:-false}
       CARDAPIO_DB_URL: ${CARDAPIO_DB_URL:-jdbc:postgresql://db-cardapio:5432/cardapio}
       CARDAPIO_DB_USERNAME: ${CARDAPIO_DB_USERNAME:-catalogo}
       CARDAPIO_DB_PASSWORD: ${CARDAPIO_DB_PASSWORD:-catalogo}

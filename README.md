@@ -102,8 +102,8 @@ Com o Restaurantes fora do ar:
   download das chaves públicas (`-> GET .../jwks.json`), que acontece na primeira escrita
   autenticada e quando a Identidade troca de chave.
 - **Fora do log:** healthcheck (`/actuator`), Swagger e preflight de CORS (`OPTIONS`).
-- **SQL:** `spring.jpa.show-sql` fica desligado para não poluir o terminal. Para depurar, suba com
-  `SPRING_JPA_SHOW_SQL=true`.
+- **SQL:** `spring.jpa.show-sql` fica desligado para não poluir o terminal. Para depurar, rode
+  `SPRING_JPA_SHOW_SQL=true docker compose up -d` ou defina a variável no `.env`.
 - **Tempo do `503`:** o timeout (3 s, `SERVICOS_TIMEOUT`) vale para conectar e para ler a resposta.
   Com o contêiner parado, o nome do serviço some do DNS do Docker e a consulta ao DNS pode levar
   alguns segundos a mais, como no exemplo acima.
