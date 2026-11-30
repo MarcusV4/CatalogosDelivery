@@ -16,7 +16,7 @@ import {
   listarHorariosGerenciamento,
   substituirHorarios,
 } from '../../services/restaurantes';
-import { mensagemDoErro } from '../../services/consultas';
+import { mensagemDoErro } from '../../utils/mensagensErro';
 import { ROTULOS_CATEGORIA_RESTAURANTE, ROTULOS_STATUS_RESTAURANTE } from '../../utils/rotulos';
 import { FormularioHorarios } from './FormularioHorarios';
 import { FormularioRestaurante } from './FormularioRestaurante';
@@ -142,10 +142,7 @@ function ConteudoPainel({
           <h1>Meus restaurantes</h1>
           <p>Atualize os dados, o status e os horários dos seus restaurantes.</p>
         </div>
-        <Botao
-          disabled={mostrarCadastro || salvandoDados}
-          onClick={abrirCadastro}
-        >
+        <Botao disabled={mostrarCadastro || salvandoDados} onClick={abrirCadastro}>
           Novo restaurante
         </Botao>
       </header>
@@ -198,10 +195,7 @@ function ConteudoPainel({
                   </p>
                 </div>
                 <div className="painel-restaurantes__acoes">
-                  <Botao
-                    variante="contorno"
-                    onClick={() => abrirEdicao(restaurante)}
-                  >
+                  <Botao variante="contorno" onClick={() => abrirEdicao(restaurante)}>
                     Editar dados
                   </Botao>
                   <Botao

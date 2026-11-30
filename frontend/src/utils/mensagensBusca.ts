@@ -1,19 +1,17 @@
 import type { ItemBusca } from '../services/busca';
 import { ApiError } from '../services/http';
+import { ERRO_INESPERADO, mensagemDeIndisponibilidade, type Mensagem } from './mensagensErro';
 
-export interface Mensagem {
-  titulo: string;
-  descricao: string;
-}
-
-export const MENSAGEM_BUSCA_INDISPONIVEL: Mensagem = {
-  titulo: 'A busca está indisponível no momento.',
-  descricao: 'Tente novamente em instantes.',
-};
+export const MENSAGEM_BUSCA_INDISPONIVEL = mensagemDeIndisponibilidade('A busca');
 
 export const MENSAGEM_ERRO_BUSCA: Mensagem = {
   titulo: 'Não foi possível fazer a busca.',
   descricao: 'Confira os filtros ou tente de novo.',
+};
+
+export const MENSAGEM_ERRO_INESPERADO_NA_BUSCA: Mensagem = {
+  titulo: MENSAGEM_ERRO_BUSCA.titulo,
+  descricao: ERRO_INESPERADO,
 };
 
 export const AVISO_DADOS_DO_RESTAURANTE =
@@ -21,11 +19,16 @@ export const AVISO_DADOS_DO_RESTAURANTE =
 
 /**
  * Mensagem amigável, sem detalhes técnicos. Busca fora do ar (sem resposta) e 5xx (inclusive
- * 503 quando Restaurantes ou Cardápio caem) contam como indisponibilidade.
+ * 503 quando Restaurantes ou Cardápio caem) contam como indisponibilidade; 4xx sugere conferir
+ * os filtros; o resto (erro desconhecido, resposta ilegível) é inesperado.
  */
 export function mensagemDeErroDaBusca(erro: unknown): Mensagem {
-  const indisponivel = !(erro instanceof ApiError) || erro.ehIndisponivel;
-  return indisponivel ? MENSAGEM_BUSCA_INDISPONIVEL : MENSAGEM_ERRO_BUSCA;
+  if (erro instanceof ApiError && erro.ehIndisponivel) {
+    return MENSAGEM_BUSCA_INDISPONIVEL;
+  }
+  return erro instanceof ApiError && erro.ehErroDoCliente
+    ? MENSAGEM_ERRO_BUSCA
+    : MENSAGEM_ERRO_INESPERADO_NA_BUSCA;
 }
 
 /** Lista vazia: com filtros, sugere mudar ou limpar; sem filtros, não há o que mostrar. */

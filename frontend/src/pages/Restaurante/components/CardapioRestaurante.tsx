@@ -2,7 +2,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { Carregando } from '../../../components/Carregando';
 import { EstadoMensagem } from '../../../components/EstadoMensagem';
 import type { Produto } from '../../../services/cardapio';
-import { mensagemDoErro } from '../../../services/consultas';
+import { mensagemDoErro } from '../../../utils/mensagensErro';
 import { agruparPorCategoria, idDaSecaoCategoria } from '../../../utils/cardapio';
 import { SecaoCategoria } from './SecaoCategoria';
 

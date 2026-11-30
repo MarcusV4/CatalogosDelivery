@@ -5,7 +5,7 @@ import { useCardapio } from '../../hooks/useCardapio';
 import { useHorarios } from '../../hooks/useHorarios';
 import { useRestaurante } from '../../hooks/useRestaurante';
 import { useTituloPagina } from '../../hooks/useTituloPagina';
-import { mensagemDoErro } from '../../services/consultas';
+import { mensagemDoErro } from '../../utils/mensagensErro';
 import { ApiError } from '../../services/http';
 import { previsaoDeFuncionamento } from '../../utils/horarios';
 import { lerIdDaRota } from '../../utils/identificador';

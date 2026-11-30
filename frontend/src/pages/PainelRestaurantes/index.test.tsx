@@ -194,7 +194,13 @@ describe('PainelRestaurantes', () => {
   it('mostra erro da API e permite repetir a listagem', async () => {
     falharListagem = true;
     abrirPainel();
-    expect(await screen.findByText('Serviço indisponível.', {}, { timeout: 5_000 })).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'O serviço está indisponível no momento. Tente novamente em instantes.',
+        {},
+        { timeout: 5_000 },
+      ),
+    ).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeTruthy();
   });
 

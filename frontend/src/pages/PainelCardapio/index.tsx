@@ -7,7 +7,7 @@ import { ImagemComFallback } from '../../components/ImagemComFallback';
 import { useCardapioAdmin } from '../../hooks/useCardapioAdmin';
 import { useTituloPagina } from '../../hooks/useTituloPagina';
 import { type CategoriaProduto, type Produto, type ProdutoCadastro } from '../../services/cardapio';
-import { mensagemDoErro } from '../../services/consultas';
+import { mensagemDoErro } from '../../utils/mensagensErro';
 import { lerIdDaRota } from '../../utils/identificador';
 import {
   centavosParaReais,

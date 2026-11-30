@@ -4,6 +4,7 @@ import { ApiError, STATUS_SEM_RESPOSTA } from '../services/http';
 import {
   MENSAGEM_BUSCA_INDISPONIVEL,
   MENSAGEM_ERRO_BUSCA,
+  MENSAGEM_ERRO_INESPERADO_NA_BUSCA,
   faltamDadosDoRestaurante,
   mensagemDeErroDaBusca,
   mensagemDeVazio,
@@ -18,8 +19,11 @@ describe('mensagemDeErroDaBusca', () => {
     },
   );
 
-  it('erro desconhecido também vira indisponibilidade', () => {
-    expect(mensagemDeErroDaBusca(new TypeError('falhou'))).toEqual(MENSAGEM_BUSCA_INDISPONIVEL);
+  it.each([
+    ['erro desconhecido', new TypeError('falhou')],
+    ['JSON inválido', new ApiError(200, 'Resposta inesperada do serviço de Busca.')],
+  ])('%s vira erro inesperado, e não indisponibilidade', (_caso, erro) => {
+    expect(mensagemDeErroDaBusca(erro)).toEqual(MENSAGEM_ERRO_INESPERADO_NA_BUSCA);
   });
 
   it('4xx vira erro genérico da busca', () => {
