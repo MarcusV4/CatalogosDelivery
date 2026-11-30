@@ -25,7 +25,7 @@ class LogRequisicoesFilterTest {
     void registraMetodoRotaStatusTempoEOServicoDeOrigem(CapturedOutput saida) throws Exception {
         MockHttpServletRequest requisicao = new MockHttpServletRequest("GET", "/api/restaurantes/10");
         requisicao.setQueryString("detalhe=true");
-        requisicao.addHeader(LogRequisicoesFilter.CABECALHO_ORIGEM, "Cardápio");
+        requisicao.addHeader(LogRequisicoesFilter.CABECALHO_ORIGEM, "cardapio");
         MockHttpServletResponse resposta = new MockHttpServletResponse();
         resposta.setStatus(404);
 
@@ -33,6 +33,14 @@ class LogRequisicoesFilterTest {
 
         assertTrue(saida.getOut().matches("(?s).*\\[Restaurantes] <= GET /api/restaurantes/10\\?detalhe=true -> 404 em \\d+ ms \\(origem: Cardápio\\).*"),
                 saida.getOut());
+    }
+
+    @Test
+    void origemDesconhecidaNoCabecalhoApareceComoVeio() {
+        MockHttpServletRequest requisicao = new MockHttpServletRequest("GET", "/api/restaurantes");
+        requisicao.addHeader(LogRequisicoesFilter.CABECALHO_ORIGEM, "outro-servico");
+
+        assertEquals("outro-servico", LogRequisicoesFilter.origem(requisicao));
     }
 
     @Test

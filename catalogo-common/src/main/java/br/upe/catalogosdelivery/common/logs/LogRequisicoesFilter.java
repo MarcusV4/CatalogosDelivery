@@ -31,7 +31,7 @@ import java.util.List;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class LogRequisicoesFilter extends OncePerRequestFilter {
 
-    /** Nome do serviço do Catálogo que fez a chamada (ex.: {@code Busca}). */
+    /** Id, sem acentos, do serviço do Catálogo que fez a chamada (ex.: {@code cardapio}). */
     public static final String CABECALHO_ORIGEM = "X-Origem-Servico";
 
     private static final Logger log = LoggerFactory.getLogger(LogRequisicoesFilter.class);
@@ -81,7 +81,7 @@ public class LogRequisicoesFilter extends OncePerRequestFilter {
     static String origem(HttpServletRequest request) {
         String servicoOrigem = request.getHeader(CABECALHO_ORIGEM);
         if (servicoOrigem != null && !servicoOrigem.isBlank()) {
-            return limitar(servicoOrigem.strip());
+            return limitar(IdentificadorServico.nomeDe(servicoOrigem.strip()));
         }
         String agente = request.getHeader(HttpHeaders.USER_AGENT);
         String cliente = agente == null || agente.isBlank() ? "desconhecida" : resumirAgente(agente);

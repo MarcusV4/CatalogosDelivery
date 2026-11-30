@@ -95,7 +95,8 @@ Com o Restaurantes fora do ar:
 ```
 
 - **Origem:** entre os nossos serviços, quem chama se identifica no cabeçalho `X-Origem-Servico`
-  (enviado pelo `ClienteHttp`). Sem ele (Postman, navegador, serviços de outras equipes), aparecem
+  (enviado pelo `ClienteHttp`) com um id sem acentos (`restaurantes`, `cardapio` ou `busca`), que
+  o log mostra com o nome do serviço (`Cardápio`). Sem ele (Postman, navegador, serviços de outras equipes), aparecem
   o `User-Agent` e o IP.
 - **Identidade:** aparecem a validação do token no RBAC (`-> POST /v1/tokens/validar`) e o
   download das chaves públicas (`-> GET .../jwks.json`), que acontece na primeira escrita

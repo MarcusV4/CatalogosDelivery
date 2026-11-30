@@ -35,7 +35,7 @@ class ClienteHttpTest {
     void setUp() {
         RestClient.Builder builder = RestClient.builder().baseUrl(BASE);
         servidor = MockRestServiceServer.bindTo(builder).build();
-        cliente = new ClienteHttp("Teste", "Restaurantes", BASE, builder.build());
+        cliente = new ClienteHttp("Cardápio", "Restaurantes", BASE, builder.build());
     }
 
     @Test
@@ -49,13 +49,13 @@ class ClienteHttpTest {
     }
 
     @Test
-    void identificaOServicoDeOrigemNoCabecalho() {
+    void identificaOServicoDeOrigemNoCabecalhoSemAcentos() {
         servidor.expect(requestTo(BASE + "/api/restaurantes/10"))
-                .andExpect(header("X-Origem-Servico", "Teste"))
+                .andExpect(header("X-Origem-Servico", "cardapio"))
                 .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
         servidor.expect(requestTo(BASE + "/api/restaurantes/10"))
                 .andExpect(method(HttpMethod.DELETE))
-                .andExpect(header("X-Origem-Servico", "Teste"))
+                .andExpect(header("X-Origem-Servico", "cardapio"))
                 .andRespond(withStatus(HttpStatus.NO_CONTENT));
 
         cliente.get("/api/restaurantes/{id}", Map.class, "não encontrado", 10);
