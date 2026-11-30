@@ -196,7 +196,7 @@ describe('PainelRestaurantes', () => {
     abrirPainel();
     expect(
       await screen.findByText(
-        'O serviço está indisponível no momento. Tente novamente em instantes.',
+        'A lista de restaurantes está indisponível no momento. Tente novamente em instantes.',
         {},
         { timeout: 5_000 },
       ),

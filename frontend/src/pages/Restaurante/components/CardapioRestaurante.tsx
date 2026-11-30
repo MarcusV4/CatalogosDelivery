@@ -2,7 +2,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { Carregando } from '../../../components/Carregando';
 import { EstadoMensagem } from '../../../components/EstadoMensagem';
 import type { Produto } from '../../../services/cardapio';
-import { mensagemDoErro } from '../../../utils/mensagensErro';
+import { mensagemAoCarregar } from '../../../utils/mensagensErro';
 import { agruparPorCategoria, idDaSecaoCategoria } from '../../../utils/cardapio';
 import { SecaoCategoria } from './SecaoCategoria';
 
@@ -20,7 +20,7 @@ export function CardapioRestaurante({ cardapio }: CardapioRestauranteProps) {
       <EstadoMensagem
         tipo="erro"
         titulo="Não foi possível carregar o cardápio."
-        descricao={mensagemDoErro(cardapio.error)}
+        descricao={mensagemAoCarregar(cardapio.error, 'O cardápio')}
         onTentarDeNovo={() => void cardapio.refetch()}
       />
     );

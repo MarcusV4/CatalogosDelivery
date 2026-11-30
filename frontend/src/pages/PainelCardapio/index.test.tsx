@@ -7,6 +7,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { NotificacaoProvider } from '../../context/NotificacaoProvider';
 import type { Produto } from '../../services/cardapio';
 import { criarQueryClient } from '../../services/consultas';
+import { ALTERACAO_NAO_CONFIRMADA } from '../../utils/mensagensErro';
 import { PainelCardapio } from './index';
 
 const ORIGEM = 'http://localhost:8005';
@@ -37,6 +38,8 @@ describe('PainelCardapio', () => {
   let produtosServidor: Produto[];
   let falharProximoCadastro: boolean;
   let falharProximaLeitura: boolean;
+  /** O back salva, mas a resposta não chega (ex.: timeout). */
+  let perderRespostaDoCadastro: boolean;
 
   beforeEach(() => {
     vi.stubEnv('VITE_API_CARDAPIO_URL', ORIGEM);
@@ -44,6 +47,7 @@ describe('PainelCardapio', () => {
     produtosServidor = [produtoBase()];
     falharProximoCadastro = false;
     falharProximaLeitura = false;
+    perderRespostaDoCadastro = false;
     fetchFalso.mockImplementation(async (input, init) => {
       const url = String(input);
       const metodo = init?.method ?? 'GET';
@@ -73,6 +77,9 @@ describe('PainelCardapio', () => {
           adicionais: [],
         };
         produtosServidor = [...produtosServidor, produto];
+        if (perderRespostaDoCadastro) {
+          throw new TypeError('Failed to fetch');
+        }
         return resposta(produto, 201);
       }
       if (url === `${ORIGEM}/api/produtos/7` && metodo === 'PUT') {
@@ -103,8 +110,7 @@ describe('PainelCardapio', () => {
     vi.restoreAllMocks();
   });
 
-  function abrirPainel(restauranteId = '3') {
-    const cliente = criarQueryClient(vi.fn());
+  function abrirPainel(restauranteId = '3', cliente = criarQueryClient(vi.fn())) {
     render(
       <NotificacaoProvider>
         <QueryClientProvider client={cliente}>
@@ -269,6 +275,30 @@ describe('PainelCardapio', () => {
 
     expect(await screen.findByText('Preço inválido.')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Novo item' })).toBeTruthy();
+  });
+
+  it('cadastro sem resposta: pede para conferir, e voltar ao painel mostra o que foi salvo', async () => {
+    const usuario = userEvent.setup();
+    const cliente = criarQueryClient(vi.fn());
+    perderRespostaDoCadastro = true;
+    abrirPainel('3', cliente);
+
+    await screen.findByText('Pizza Recife');
+    await usuario.click(screen.getByRole('button', { name: 'Novo item' }));
+    await usuario.type(screen.getByLabelText('Nome'), 'Suco');
+    await usuario.type(screen.getByLabelText('Preço (R$)'), '5,00');
+    await usuario.selectOptions(screen.getByLabelText('Categoria'), 'BEBIDA');
+    await usuario.click(screen.getByRole('button', { name: 'Cadastrar item' }));
+
+    expect(await screen.findByText(ALTERACAO_NAO_CONFIRMADA)).toBeTruthy();
+    // O formulário continua aberto, com o que foi digitado, e a lista não é recarregada.
+    expect(screen.getByLabelText<HTMLInputElement>('Nome').value).toBe('Suco');
+    expect(screen.queryByText('Suco')).toBeNull();
+
+    // Sair do painel e voltar, com o mesmo cache: os dados são buscados de novo.
+    cleanup();
+    abrirPainel('3', cliente);
+    expect(await screen.findByText('Suco')).toBeTruthy();
   });
 
   it('impede cadastro com preço inválido antes de chamar a API', async () => {

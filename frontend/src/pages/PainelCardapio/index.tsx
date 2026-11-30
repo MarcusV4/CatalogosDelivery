@@ -7,7 +7,7 @@ import { ImagemComFallback } from '../../components/ImagemComFallback';
 import { useCardapioAdmin } from '../../hooks/useCardapioAdmin';
 import { useTituloPagina } from '../../hooks/useTituloPagina';
 import { type CategoriaProduto, type Produto, type ProdutoCadastro } from '../../services/cardapio';
-import { mensagemDoErro } from '../../utils/mensagensErro';
+import { mensagemDoErro, mensagemDoErroAoSalvar } from '../../utils/mensagensErro';
 import { lerIdDaRota } from '../../utils/identificador';
 import {
   centavosParaReais,
@@ -56,7 +56,7 @@ function ConteudoPainel({ restauranteId }: { restauranteId: number }) {
       <EstadoMensagem
         tipo="erro"
         titulo="Não foi possível carregar o painel do cardápio."
-        descricao={mensagemDoErro(erroConsulta)}
+        descricao={mensagemDoErro(erroConsulta, 'O painel do cardápio')}
         onTentarDeNovo={() => {
           void cardapio.refetch();
           void categorias.refetch();
@@ -90,7 +90,7 @@ function ConteudoPainel({ restauranteId }: { restauranteId: number }) {
     try {
       await disponibilidade.mutateAsync({ id: produto.id, disponivel: !produto.disponivel });
     } catch (erro) {
-      setErroAcao(mensagemDoErro(erro));
+      setErroAcao(mensagemDoErroAoSalvar(erro));
     }
   };
 
@@ -104,14 +104,14 @@ function ConteudoPainel({ restauranteId }: { restauranteId: number }) {
         fecharFormulario();
       }
     } catch (erro) {
-      setErroAcao(mensagemDoErro(erro));
+      setErroAcao(mensagemDoErroAoSalvar(erro));
     }
   };
 
   const categoriasVazias = categorias.data.length === 0;
-  // Sem erro não há mensagem: mensagemDoErro(null) devolveria o texto de "erro inesperado".
+  // Sem erro não há mensagem: mensagemDoErroAoSalvar(null) devolveria o texto de "erro inesperado".
   const erroMutacao = produtoEmEdicao ? atualizar.error : criar.error;
-  const erroFormulario = erroMutacao ? mensagemDoErro(erroMutacao) : null;
+  const erroFormulario = erroMutacao ? mensagemDoErroAoSalvar(erroMutacao) : null;
 
   return (
     <section className="painel-cardapio" aria-labelledby="painel-cardapio-titulo">

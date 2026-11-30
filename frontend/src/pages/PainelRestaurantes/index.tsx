@@ -16,7 +16,7 @@ import {
   listarHorariosGerenciamento,
   substituirHorarios,
 } from '../../services/restaurantes';
-import { mensagemDoErro } from '../../utils/mensagensErro';
+import { mensagemDoErro, mensagemDoErroAoSalvar } from '../../utils/mensagensErro';
 import { ROTULOS_CATEGORIA_RESTAURANTE, ROTULOS_STATUS_RESTAURANTE } from '../../utils/rotulos';
 import { FormularioHorarios } from './FormularioHorarios';
 import { FormularioRestaurante } from './FormularioRestaurante';
@@ -90,7 +90,7 @@ function ConteudoPainel({
         <EstadoMensagem
           tipo="erro"
           titulo="Não foi possível carregar seus restaurantes."
-          descricao={mensagemDoErro(restaurantes.error)}
+          descricao={mensagemDoErro(restaurantes.error, 'A lista de restaurantes')}
           onTentarDeNovo={() => void restaurantes.refetch()}
         />
       </section>
@@ -150,7 +150,7 @@ function ConteudoPainel({
       {mostrarCadastro ? (
         <FormularioRestaurante
           salvando={criar.isPending}
-          erro={criar.error ? mensagemDoErro(criar.error) : null}
+          erro={criar.error ? mensagemDoErroAoSalvar(criar.error) : null}
           aoSalvar={salvarCadastro}
           aoCancelar={fecharCadastro}
         />
@@ -160,7 +160,7 @@ function ConteudoPainel({
           key={restauranteEditando.restauranteId}
           restaurante={restauranteEditando}
           salvando={atualizar.isPending}
-          erro={atualizar.error ? mensagemDoErro(atualizar.error) : null}
+          erro={atualizar.error ? mensagemDoErroAoSalvar(atualizar.error) : null}
           aoSalvar={salvarEdicao}
           aoCancelar={fecharEdicao}
         />
@@ -234,7 +234,7 @@ function ConteudoPainel({
                           onError: (erro) =>
                             setErrosStatus((atuais) => ({
                               ...atuais,
-                              [restaurante.restauranteId]: mensagemDoErro(erro),
+                              [restaurante.restauranteId]: mensagemDoErroAoSalvar(erro),
                             })),
                         },
                       );
@@ -299,7 +299,7 @@ function PainelHorarios({ restaurante }: { restaurante: Restaurante }) {
       <EstadoMensagem
         tipo="erro"
         titulo="Não foi possível carregar os horários."
-        descricao={mensagemDoErro(consulta.error)}
+        descricao={mensagemDoErro(consulta.error, 'A consulta de horários')}
         onTentarDeNovo={() => void consulta.refetch()}
       />
     );
@@ -309,7 +309,7 @@ function PainelHorarios({ restaurante }: { restaurante: Restaurante }) {
       key={`${restaurante.restauranteId}-${consulta.dataUpdatedAt}`}
       horarios={consulta.data ?? []}
       salvando={mutacao.isPending}
-      erro={mutacao.error ? mensagemDoErro(mutacao.error) : null}
+      erro={mutacao.error ? mensagemDoErroAoSalvar(mutacao.error) : null}
       aoSalvar={(horarios) => mutacao.mutate(horarios)}
     />
   );
