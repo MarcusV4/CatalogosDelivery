@@ -80,17 +80,23 @@ describe('criarQueryClient', () => {
       const cliente = criarQueryClient(notificar);
       const buscar = vi.fn(() => Promise.resolve('dados'));
       const chave = ['painel'];
+      const outraChave = ['outro-painel'];
+      cliente.setQueryData(outraChave, 'outros dados');
       const observador = new QueryObserver(cliente, { queryKey: chave, queryFn: buscar });
       const parar = observador.subscribe(() => undefined);
       await vi.waitFor(() => expect(cliente.getQueryData(chave)).toBe('dados'));
 
       await cliente
         .getMutationCache()
-        .build(cliente, { mutationFn: () => Promise.reject(erro) })
+        .build(cliente, {
+          mutationFn: () => Promise.reject(erro),
+          meta: { revalidarAoReabrir: [chave] },
+        })
         .execute(undefined)
         .catch(() => undefined);
 
       expect(cliente.getQueryState(chave)?.isInvalidated).toBe(desatualizados);
+      expect(cliente.getQueryState(outraChave)?.isInvalidated).toBe(false);
       expect(buscar).toHaveBeenCalledTimes(1); // a tela aberta não é recarregada
       expect(notificar).toHaveBeenCalledWith(
         desatualizados ? ALTERACAO_NAO_CONFIRMADA : 'Usuário não é proprietário.',

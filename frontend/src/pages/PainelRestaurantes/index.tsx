@@ -276,18 +276,21 @@ function EditorHorarios({ restaurante }: { restaurante: Restaurante }) {
 function PainelHorarios({ restaurante }: { restaurante: Restaurante }) {
   const cliente = useQueryClient();
   const { notificar } = useNotificacao();
+  const chaveHorarios = chavesRestaurantes.horarios(restaurante.restauranteId);
   const consulta = useQuery({
-    queryKey: chavesRestaurantes.horarios(restaurante.restauranteId),
+    queryKey: chaveHorarios,
     queryFn: ({ signal }) => listarHorariosGerenciamento(restaurante.restauranteId, signal),
     meta: { silenciarErro: true },
+    // Uma gravação incerta não deve recarregar o formulário aberto ao reconectar.
+    refetchOnReconnect: (consulta) => !consulta.state.isInvalidated,
   });
   const mutacao = useMutation({
     mutationFn: (horarios: HorarioFuncionamento[]) =>
       substituirHorarios(restaurante.restauranteId, horarios),
-    meta: { silenciarErro: true },
+    meta: { silenciarErro: true, revalidarAoReabrir: [chaveHorarios] },
     onSuccess: async () => {
       await cliente.invalidateQueries({
-        queryKey: chavesRestaurantes.horarios(restaurante.restauranteId),
+        queryKey: chaveHorarios,
       });
       notificar('Horários atualizados.', 'sucesso');
     },

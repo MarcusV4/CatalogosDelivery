@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { onlineManager, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ContextoAutenticacao } from '../../context/autenticacaoContexto';
 import { NotificacaoProvider } from '../../context/NotificacaoProvider';
 import { criarQueryClient } from '../../services/consultas';
 import { definirSessaoAtual, limparSessaoAtual } from '../../services/oauth';
+import { ALTERACAO_NAO_CONFIRMADA } from '../../utils/mensagensErro';
 import type { Restaurante } from '../../services/restaurantes';
 import { PainelRestaurantes } from './index';
 
@@ -51,6 +52,8 @@ function resposta(dados: unknown, status = 200): Response {
 describe('PainelRestaurantes', () => {
   const fetchFalso = vi.fn<typeof fetch>();
   let restaurantesServidor: Restaurante[];
+  let perderRespostaDoCadastro: boolean;
+  let perderRespostaDosHorarios: boolean;
   let negarStatus: boolean;
   let falharCadastro: boolean;
   let falharEdicao: boolean;
@@ -71,6 +74,8 @@ describe('PainelRestaurantes', () => {
       restaurante(1, DONO, 'Cantina da Praça'),
       restaurante(2, OUTRA_CONTA, 'Loja de outra pessoa'),
     ];
+    perderRespostaDoCadastro = false;
+    perderRespostaDosHorarios = false;
     negarStatus = false;
     falharCadastro = false;
     falharEdicao = false;
@@ -95,6 +100,7 @@ describe('PainelRestaurantes', () => {
         >;
         const novo = { ...restaurante(3, DONO, dados.restauranteNome), ...dados };
         restaurantesServidor = [...restaurantesServidor, novo];
+        if (perderRespostaDoCadastro) throw new TypeError('Failed to fetch');
         return resposta(novo, 201);
       }
       if (url === `${ORIGEM}/api/restaurantes/1` && metodo === 'PUT') {
@@ -127,6 +133,7 @@ describe('PainelRestaurantes', () => {
       if (url === `${ORIGEM}/api/restaurantes/1/horarios` && metodo === 'GET')
         return resposta(horariosServidor);
       if (url === `${ORIGEM}/api/restaurantes/1/horarios` && metodo === 'PUT') {
+        if (perderRespostaDosHorarios) throw new TypeError('Failed to fetch');
         horariosServidor = (JSON.parse(String(init?.body)) as { horarios: typeof horariosServidor })
           .horarios;
         return resposta(horariosServidor);
@@ -137,14 +144,14 @@ describe('PainelRestaurantes', () => {
 
   afterEach(() => {
     cleanup();
+    onlineManager.setOnline(true);
     limparSessaoAtual();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     fetchFalso.mockReset();
   });
 
-  function abrirPainel() {
-    const cliente = criarQueryClient(vi.fn());
+  function abrirPainel(cliente = criarQueryClient(vi.fn())) {
     render(
       <ContextoAutenticacao.Provider
         value={{
@@ -204,11 +211,7 @@ describe('PainelRestaurantes', () => {
     expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeTruthy();
   });
 
-  it('cadastra restaurante enviando dados e token sem ownerUserId', async () => {
-    const usuario = userEvent.setup();
-    abrirPainel();
-    await screen.findByRole('heading', { name: 'Cantina da Praça' });
-    await usuario.click(screen.getByRole('button', { name: 'Novo restaurante' }));
+  async function preencherCadastro(usuario: ReturnType<typeof userEvent.setup>) {
     const valores: Record<string, string> = {
       'restaurante-nome': 'Bistrô do Recife',
       'restaurante-descricao': 'Pratos regionais',
@@ -226,6 +229,60 @@ describe('PainelRestaurantes', () => {
     for (const [id, valor] of Object.entries(valores)) {
       await usuario.type(document.getElementById(id) as HTMLElement, valor);
     }
+  }
+
+  it('busca o cadastro sem confirmação ao reabrir, mesmo após uma edição bem-sucedida', async () => {
+    const usuario = userEvent.setup();
+    const cliente = criarQueryClient(vi.fn());
+    perderRespostaDoCadastro = true;
+    abrirPainel(cliente);
+    await screen.findByRole('heading', { name: 'Cantina da Praça' });
+
+    await usuario.click(screen.getByRole('button', { name: 'Novo restaurante' }));
+    await preencherCadastro(usuario);
+    await usuario.click(screen.getByRole('button', { name: 'Cadastrar restaurante' }));
+    await screen.findByText(ALTERACAO_NAO_CONFIRMADA);
+    await usuario.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    await usuario.click(screen.getByRole('button', { name: 'Editar dados' }));
+    await usuario.click(screen.getByRole('button', { name: 'Salvar alterações' }));
+    await screen.findByText('Restaurante atualizado.');
+
+    cleanup();
+    abrirPainel(cliente);
+    expect(await screen.findByRole('heading', { name: 'Bistrô do Recife' })).toBeTruthy();
+  });
+
+  it('preserva os horários digitados ao reconectar após um envio sem confirmação', async () => {
+    const usuario = userEvent.setup();
+    perderRespostaDosHorarios = true;
+    abrirPainel();
+    await screen.findByRole('heading', { name: 'Cantina da Praça' });
+    await usuario.click(screen.getByRole('button', { name: 'Editar horários' }));
+    const abertura = await screen.findByLabelText('Abre');
+    await usuario.clear(abertura);
+    await usuario.type(abertura, '08:00');
+    await usuario.click(screen.getByRole('button', { name: 'Salvar horários' }));
+    await screen.findByText(ALTERACAO_NAO_CONFIRMADA);
+
+    await act(async () => {
+      onlineManager.setOnline(false);
+      onlineManager.setOnline(true);
+    });
+
+    const leituras = fetchFalso.mock.calls.filter(
+      ([url, opcoes]) => String(url).endsWith('/horarios') && opcoes?.method === 'GET',
+    );
+    expect(leituras).toHaveLength(1);
+    expect(screen.getByLabelText('Abre')).toHaveProperty('value', '08:00');
+  });
+
+  it('cadastra restaurante enviando dados e token sem ownerUserId', async () => {
+    const usuario = userEvent.setup();
+    abrirPainel();
+    await screen.findByRole('heading', { name: 'Cantina da Praça' });
+    await usuario.click(screen.getByRole('button', { name: 'Novo restaurante' }));
+    await preencherCadastro(usuario);
     await usuario.selectOptions(screen.getByLabelText('Categoria'), 'COMIDA_REGIONAL');
     await usuario.click(screen.getByRole('button', { name: 'Cadastrar restaurante' }));
 

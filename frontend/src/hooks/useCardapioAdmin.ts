@@ -15,10 +15,12 @@ import {
 export function useCardapioAdmin(restauranteId: number) {
   const cliente = useQueryClient();
   const { notificar } = useNotificacao();
+  const chaveCardapio = chavesCardapio.doRestaurante(restauranteId);
   const cardapio = useQuery({
-    queryKey: chavesCardapio.doRestaurante(restauranteId),
+    queryKey: chaveCardapio,
     queryFn: ({ signal }) => listarCardapio(restauranteId, signal),
     meta: { silenciarErro: true },
+    refetchOnReconnect: (consulta) => !consulta.state.isInvalidated,
   });
   const categorias = useQuery({
     queryKey: chavesCardapio.categorias,
@@ -26,11 +28,13 @@ export function useCardapioAdmin(restauranteId: number) {
     meta: { silenciarErro: true },
   });
   const atualizarLista = () =>
-    cliente.invalidateQueries({ queryKey: chavesCardapio.doRestaurante(restauranteId) });
+    cliente.invalidateQueries({ queryKey: chaveCardapio });
+
+  const metaGravacao = { silenciarErro: true, revalidarAoReabrir: [chaveCardapio] };
 
   const criar = useMutation({
     mutationFn: (produto: ProdutoCadastro) => criarProduto(restauranteId, produto),
-    meta: { silenciarErro: true },
+    meta: metaGravacao,
     onSuccess: async () => {
       await atualizarLista();
       notificar('Item cadastrado.', 'sucesso');
@@ -39,7 +43,7 @@ export function useCardapioAdmin(restauranteId: number) {
   const atualizar = useMutation({
     mutationFn: ({ id, produto }: { id: number; produto: ProdutoCadastro }) =>
       atualizarProduto(id, produto),
-    meta: { silenciarErro: true },
+    meta: metaGravacao,
     onSuccess: async () => {
       await atualizarLista();
       notificar('Item atualizado.', 'sucesso');
@@ -48,7 +52,7 @@ export function useCardapioAdmin(restauranteId: number) {
   const disponibilidade = useMutation({
     mutationFn: ({ id, disponivel }: { id: number; disponivel: boolean }) =>
       alterarDisponibilidadeProduto(id, disponivel),
-    meta: { silenciarErro: true },
+    meta: metaGravacao,
     onSuccess: async () => {
       await atualizarLista();
       notificar('Disponibilidade atualizada.', 'sucesso');
@@ -56,7 +60,7 @@ export function useCardapioAdmin(restauranteId: number) {
   });
   const excluir = useMutation({
     mutationFn: (id: number) => excluirProduto(id),
-    meta: { silenciarErro: true },
+    meta: metaGravacao,
     onSuccess: async () => {
       await atualizarLista();
       notificar('Item excluído.', 'sucesso');

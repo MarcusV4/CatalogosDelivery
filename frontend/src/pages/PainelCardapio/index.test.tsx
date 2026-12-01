@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { NotificacaoProvider } from '../../context/NotificacaoProvider';
 import type { Produto } from '../../services/cardapio';
+import { chavesRestaurantes } from '../../services/restaurantes';
 import { criarQueryClient } from '../../services/consultas';
 import { ALTERACAO_NAO_CONFIRMADA } from '../../utils/mensagensErro';
 import { PainelCardapio } from './index';
@@ -280,6 +281,8 @@ describe('PainelCardapio', () => {
   it('cadastro sem resposta: pede para conferir, e voltar ao painel mostra o que foi salvo', async () => {
     const usuario = userEvent.setup();
     const cliente = criarQueryClient(vi.fn());
+    const chaveRestaurantes = chavesRestaurantes.doUsuario('loja');
+    cliente.setQueryData(chaveRestaurantes, [{ statusRestaurante: 'INDISPONIVEL' }]);
     perderRespostaDoCadastro = true;
     abrirPainel('3', cliente);
 
@@ -294,6 +297,8 @@ describe('PainelCardapio', () => {
     // O formulário continua aberto, com o que foi digitado, e a lista não é recarregada.
     expect(screen.getByLabelText<HTMLInputElement>('Nome').value).toBe('Suco');
     expect(screen.queryByText('Suco')).toBeNull();
+
+    expect(cliente.getQueryState(chaveRestaurantes)?.isInvalidated).toBe(false);
 
     // Sair do painel e voltar, com o mesmo cache: os dados são buscados de novo.
     cleanup();

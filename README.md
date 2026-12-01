@@ -512,9 +512,9 @@ A seed não cadastra horários; para ver a semana preenchida, use
     públicas mostram uma mensagem genérica, exceto no 404 do restaurante;
   - **resposta ilegível ou erro desconhecido:** mensagem genérica;
   - **ao salvar ou excluir, sem resposta, com 5xx ou com resposta ilegível:** o back pode ter
-    salvado (ex.: timeout), então a mensagem pede para conferir antes de tentar de novo. Os dados
-    em cache são marcados como desatualizados e buscados de novo quando a pessoa sai do painel e
-    volta pelos links. A tela aberta não é recarregada, para não fechar o formulário.
+    salvado (ex.: timeout), então a mensagem pede para conferir antes de tentar de novo. As consultas afetadas
+    são marcadas como desatualizadas e refeitas ao reabrir o painel. A tela em edição preserva
+    o formulário durante a reconexão.
 - O `QueryClient` mostra os erros num toast automaticamente, com essas mesmas mensagens. Uma tela
   que trata o erro por conta própria passa `meta: { silenciarErro: true }` na consulta.
   Erros 4xx não são repetidos; falhas de rede e 5xx são tentadas mais duas vezes.

@@ -1,4 +1,4 @@
-import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
+import { MutationCache, QueryCache, QueryClient, type QueryKey } from '@tanstack/react-query';
 import {
   gravacaoSemConfirmacao,
   mensagemDoErro,
@@ -9,10 +9,12 @@ import { ApiError } from './http';
 /** `meta: { silenciarErro: true }` desliga o toast automático quando a tela trata o erro. */
 export type MetaConsulta = Record<string, unknown> & { silenciarErro?: boolean };
 
+type MetaMutacao = MetaConsulta & { revalidarAoReabrir?: readonly QueryKey[] };
+
 declare module '@tanstack/react-query' {
   interface Register {
     queryMeta: MetaConsulta;
-    mutationMeta: MetaConsulta;
+    mutationMeta: MetaMutacao;
   }
 }
 
@@ -43,9 +45,10 @@ export function criarQueryClient(notificarErro: (mensagem: string) => void): Que
     mutationCache: new MutationCache({
       onError: (erro, _variaveis, _resultado, mutacao) => {
         if (gravacaoSemConfirmacao(erro)) {
-          // Pode ter sido salvo: a próxima tela aberta busca os dados de novo. Nada é refeito
-          // agora, porque uma nova falha trocaria o formulário aberto pela tela de erro.
-          void cliente.invalidateQueries({ refetchType: 'none' });
+          // A gravação pode ter sido salva. Revalide só as consultas afetadas ao reabrir.
+          for (const queryKey of mutacao.meta?.revalidarAoReabrir ?? []) {
+            void cliente.invalidateQueries({ queryKey, exact: true, refetchType: 'none' });
+          }
         }
         avisar(mensagemDoErroAoSalvar(erro), mutacao.meta);
       },
