@@ -5,7 +5,7 @@ import { useCardapio } from '../../hooks/useCardapio';
 import { useHorarios } from '../../hooks/useHorarios';
 import { useRestaurante } from '../../hooks/useRestaurante';
 import { useTituloPagina } from '../../hooks/useTituloPagina';
-import { mensagemDoErro } from '../../services/consultas';
+import { mensagemAoCarregar } from '../../utils/mensagensErro';
 import { ApiError } from '../../services/http';
 import { previsaoDeFuncionamento } from '../../utils/horarios';
 import { lerIdDaRota } from '../../utils/identificador';
@@ -67,7 +67,7 @@ function ConteudoRestaurante({ id }: ConteudoRestauranteProps) {
       <EstadoMensagem
         tipo="erro"
         titulo="Não foi possível carregar o restaurante."
-        descricao={mensagemDoErro(restaurante.error)}
+        descricao={mensagemAoCarregar(restaurante.error, 'A página do restaurante')}
         onTentarDeNovo={tentarDeNovo}
       />
     );

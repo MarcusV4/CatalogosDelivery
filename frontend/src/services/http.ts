@@ -5,12 +5,18 @@ import { limparSessaoAtual, lerSessaoAtual } from './oauth';
 export const STATUS_SEM_RESPOSTA = 0;
 export const TIMEOUT_PADRAO_MS = 10_000;
 
+/** A API respondeu, mas depende de outro serviço que está fora do ar. */
+export const STATUS_SERVICO_INDISPONIVEL = 503;
+
 const STATUS_SEM_CONTEUDO = 204;
 const STATUS_NAO_ENCONTRADO = 404;
 const PRIMEIRO_STATUS_DE_ERRO_DO_SERVIDOR = 500;
 const PRIMEIRO_STATUS_DE_ERRO_DO_CLIENTE = 400;
 
-/** Erro de uma chamada às APIs, com a mensagem pronta para mostrar ao usuário. */
+/**
+ * Erro de uma chamada às APIs. Nos 4xx, `message` pode ir para a tela; nos demais, ela cita o
+ * serviço e só ajuda a depurar: na tela, use `utils/mensagensErro.ts`.
+ */
 export class ApiError extends Error {
   readonly status: number;
 
@@ -134,7 +140,7 @@ async function erroDaResposta(servico: Servico, resposta: Response): Promise<Api
   const mensagem =
     resposta.status >= PRIMEIRO_STATUS_DE_ERRO_DO_SERVIDOR
       ? `O serviço de ${nome} está indisponível no momento. Tente novamente em instantes.`
-      : `Não foi possível concluir a requisição ao serviço de ${nome}.`;
+      : 'Não foi possível concluir a solicitação.';
   return new ApiError(resposta.status, mensagem);
 }
 

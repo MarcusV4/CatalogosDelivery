@@ -16,7 +16,7 @@ import {
   listarHorariosGerenciamento,
   substituirHorarios,
 } from '../../services/restaurantes';
-import { mensagemDoErro } from '../../services/consultas';
+import { mensagemDoErro, mensagemDoErroAoSalvar } from '../../utils/mensagensErro';
 import { ROTULOS_CATEGORIA_RESTAURANTE, ROTULOS_STATUS_RESTAURANTE } from '../../utils/rotulos';
 import { FormularioHorarios } from './FormularioHorarios';
 import { FormularioRestaurante } from './FormularioRestaurante';
@@ -84,13 +84,13 @@ function ConteudoPainel({
   const salvandoDados = criar.isPending || atualizar.isPending;
 
   if (restaurantes.isPending) return <Carregando mensagem="Carregando seus restaurantes…" />;
-  if (restaurantes.error) {
+  if (restaurantes.isLoadingError) {
     return (
       <section className="painel-restaurantes">
         <EstadoMensagem
           tipo="erro"
           titulo="Não foi possível carregar seus restaurantes."
-          descricao={mensagemDoErro(restaurantes.error)}
+          descricao={mensagemDoErro(restaurantes.error, 'A lista de restaurantes')}
           onTentarDeNovo={() => void restaurantes.refetch()}
         />
       </section>
@@ -142,18 +142,24 @@ function ConteudoPainel({
           <h1>Meus restaurantes</h1>
           <p>Atualize os dados, o status e os horários dos seus restaurantes.</p>
         </div>
-        <Botao
-          disabled={mostrarCadastro || salvandoDados}
-          onClick={abrirCadastro}
-        >
+        <Botao disabled={mostrarCadastro || salvandoDados} onClick={abrirCadastro}>
           Novo restaurante
         </Botao>
       </header>
 
+      {restaurantes.isRefetchError ? (
+        <EstadoMensagem
+          tipo="erro"
+          titulo="Não foi possível atualizar a lista de restaurantes."
+          descricao="A lista abaixo mostra os últimos dados carregados."
+          onTentarDeNovo={() => void restaurantes.refetch()}
+        />
+      ) : null}
+
       {mostrarCadastro ? (
         <FormularioRestaurante
           salvando={criar.isPending}
-          erro={criar.error ? mensagemDoErro(criar.error) : null}
+          erro={criar.error ? mensagemDoErroAoSalvar(criar.error) : null}
           aoSalvar={salvarCadastro}
           aoCancelar={fecharCadastro}
         />
@@ -163,13 +169,13 @@ function ConteudoPainel({
           key={restauranteEditando.restauranteId}
           restaurante={restauranteEditando}
           salvando={atualizar.isPending}
-          erro={atualizar.error ? mensagemDoErro(atualizar.error) : null}
+          erro={atualizar.error ? mensagemDoErroAoSalvar(atualizar.error) : null}
           aoSalvar={salvarEdicao}
           aoCancelar={fecharEdicao}
         />
       ) : null}
 
-      {itens.length === 0 && !mostrarCadastro ? (
+      {itens.length === 0 && !mostrarCadastro && !restaurantes.isRefetchError ? (
         <div className="painel-cardapio__vazio cartao">
           <EstadoMensagem
             tipo="vazio"
@@ -198,10 +204,7 @@ function ConteudoPainel({
                   </p>
                 </div>
                 <div className="painel-restaurantes__acoes">
-                  <Botao
-                    variante="contorno"
-                    onClick={() => abrirEdicao(restaurante)}
-                  >
+                  <Botao variante="contorno" onClick={() => abrirEdicao(restaurante)}>
                     Editar dados
                   </Botao>
                   <Botao
@@ -240,7 +243,7 @@ function ConteudoPainel({
                           onError: (erro) =>
                             setErrosStatus((atuais) => ({
                               ...atuais,
-                              [restaurante.restauranteId]: mensagemDoErro(erro),
+                              [restaurante.restauranteId]: mensagemDoErroAoSalvar(erro),
                             })),
                         },
                       );
@@ -282,18 +285,21 @@ function EditorHorarios({ restaurante }: { restaurante: Restaurante }) {
 function PainelHorarios({ restaurante }: { restaurante: Restaurante }) {
   const cliente = useQueryClient();
   const { notificar } = useNotificacao();
+  const chaveHorarios = chavesRestaurantes.horarios(restaurante.restauranteId);
   const consulta = useQuery({
-    queryKey: chavesRestaurantes.horarios(restaurante.restauranteId),
+    queryKey: chaveHorarios,
     queryFn: ({ signal }) => listarHorariosGerenciamento(restaurante.restauranteId, signal),
     meta: { silenciarErro: true },
+    // Uma gravação incerta não deve recarregar o formulário aberto ao reconectar.
+    refetchOnReconnect: (consulta) => !consulta.state.isInvalidated,
   });
   const mutacao = useMutation({
     mutationFn: (horarios: HorarioFuncionamento[]) =>
       substituirHorarios(restaurante.restauranteId, horarios),
-    meta: { silenciarErro: true },
+    meta: { silenciarErro: true, revalidarAoReabrir: [chaveHorarios] },
     onSuccess: async () => {
       await cliente.invalidateQueries({
-        queryKey: chavesRestaurantes.horarios(restaurante.restauranteId),
+        queryKey: chaveHorarios,
       });
       notificar('Horários atualizados.', 'sucesso');
     },
@@ -305,7 +311,7 @@ function PainelHorarios({ restaurante }: { restaurante: Restaurante }) {
       <EstadoMensagem
         tipo="erro"
         titulo="Não foi possível carregar os horários."
-        descricao={mensagemDoErro(consulta.error)}
+        descricao={mensagemDoErro(consulta.error, 'A consulta de horários')}
         onTentarDeNovo={() => void consulta.refetch()}
       />
     );
@@ -315,7 +321,7 @@ function PainelHorarios({ restaurante }: { restaurante: Restaurante }) {
       key={`${restaurante.restauranteId}-${consulta.dataUpdatedAt}`}
       horarios={consulta.data ?? []}
       salvando={mutacao.isPending}
-      erro={mutacao.error ? mensagemDoErro(mutacao.error) : null}
+      erro={mutacao.error ? mensagemDoErroAoSalvar(mutacao.error) : null}
       aoSalvar={(horarios) => mutacao.mutate(horarios)}
     />
   );

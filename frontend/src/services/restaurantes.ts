@@ -1,4 +1,4 @@
-import { requisitar } from './http';
+import { ApiError, requisitar } from './http';
 
 export type StatusRestaurante = 'ABERTO' | 'FECHADO' | 'INDISPONIVEL';
 
@@ -73,17 +73,32 @@ export const chavesRestaurantes = {
   horarios: (id: number) => [...chavesRestaurantes.detalhe(id), 'horarios'] as const,
 };
 
-/** Lista os restaurantes ativos e filtra os do usuário autenticado para a interface do painel. */
+/** Lista os restaurantes da conta e confirma por ID os conhecidos que a listagem omitiu. */
 export async function listarRestaurantesDoUsuario(
   usuarioId: string,
   signal?: AbortSignal,
+  idsConhecidos: readonly number[] = [],
 ): Promise<Restaurante[]> {
   const restaurantes = await requisitar<Restaurante[]>('restaurantes', '/api/restaurantes', {
     signal,
     exigirAutenticacao: true,
   });
+  // A listagem pública omite desativados. O detalhe ainda permite confirmar o novo status.
+  const idsListados = new Set(restaurantes.map((restaurante) => restaurante.restauranteId));
+  const omitidos = await Promise.all(
+    idsConhecidos.filter((id) => !idsListados.has(id)).map(async (id) => {
+      try {
+        return await buscarRestaurante(id, signal);
+      } catch (erro) {
+        if (erro instanceof ApiError && erro.ehNaoEncontrado) return null;
+        throw erro;
+      }
+    }),
+  );
   const conta = usuarioId.toLowerCase();
-  return restaurantes.filter((restaurante) => restaurante.ownerUserId?.toLowerCase() === conta);
+  return [...restaurantes, ...omitidos].filter(
+    (restaurante): restaurante is Restaurante => restaurante?.ownerUserId?.toLowerCase() === conta,
+  );
 }
 
 /** Cadastra restaurante; o serviço deve obter o proprietário do token, nunca do corpo. */

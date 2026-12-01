@@ -174,6 +174,15 @@ describe('requisitar', () => {
     );
   });
 
+  it('não cita o serviço quando o 4xx não vem no formato padrão (o texto pode ir para a tela)', async () => {
+    fetchFalso.mockResolvedValue(new Response('negado', { status: 403 }));
+
+    const erro = await capturarErro(requisitar('restaurantes', '/api/restaurantes'));
+
+    expect(erro.status).toBe(403);
+    expect(erro.message).toBe('Não foi possível concluir a solicitação.');
+  });
+
   it('converte falha de rede em ApiError com status 0', async () => {
     fetchFalso.mockRejectedValue(new TypeError('Failed to fetch'));
 

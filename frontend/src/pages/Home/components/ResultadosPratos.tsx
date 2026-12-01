@@ -2,7 +2,9 @@ import { useBuscaItens } from '../../../hooks/useBuscaItens';
 import { paraParametrosItens, temFiltros, type FiltrosBusca } from '../../../utils/filtrosBusca';
 import {
   AVISO_DADOS_DO_RESTAURANTE,
+  MENSAGEM_FILTROS_DO_RESTAURANTE,
   faltamDadosDoRestaurante,
+  podeBuscarSemFiltrosDoRestaurante,
 } from '../../../utils/mensagensBusca';
 import { CartaoPrato } from './CartaoPrato';
 import { ResultadosBusca, type OpcoesNavegacao } from './ResultadosBusca';
@@ -11,9 +13,15 @@ interface ResultadosPratosProps {
   filtros: FiltrosBusca;
   aoMudarPagina: (pagina: number, opcoes?: OpcoesNavegacao) => void;
   aoLimpar: () => void;
+  aoBuscarSemFiltrosDoRestaurante: () => void;
 }
 
-export function ResultadosPratos({ filtros, aoMudarPagina, aoLimpar }: ResultadosPratosProps) {
+export function ResultadosPratos({
+  filtros,
+  aoMudarPagina,
+  aoLimpar,
+  aoBuscarSemFiltrosDoRestaurante,
+}: ResultadosPratosProps) {
   const consulta = useBuscaItens(paraParametrosItens(filtros));
 
   return (
@@ -29,6 +37,15 @@ export function ResultadosPratos({ filtros, aoMudarPagina, aoLimpar }: Resultado
       aviso={
         consulta.data && faltamDadosDoRestaurante(consulta.data.conteudo)
           ? AVISO_DADOS_DO_RESTAURANTE
+          : null
+      }
+      alternativaAoErro={
+        podeBuscarSemFiltrosDoRestaurante(consulta.error, filtros)
+          ? {
+              mensagem: MENSAGEM_FILTROS_DO_RESTAURANTE,
+              rotulo: 'Buscar sem esses filtros',
+              aoEscolher: aoBuscarSemFiltrosDoRestaurante,
+            }
           : null
       }
       chave={(item) => item.id}

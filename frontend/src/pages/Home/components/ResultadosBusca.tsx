@@ -5,12 +5,20 @@ import { Botao } from '../../../components/Botao';
 import { EstadoMensagem } from '../../../components/EstadoMensagem';
 import type { Pagina } from '../../../services/busca';
 import { mensagemDeErroDaBusca, mensagemDeVazio } from '../../../utils/mensagensBusca';
+import type { Mensagem } from '../../../utils/mensagensErro';
 import { corrigirPagina, textoTotal } from '../../../utils/paginacao';
 import { Paginacao } from './Paginacao';
 
 export interface OpcoesNavegacao {
   /** Troca a entrada atual do histórico em vez de criar outra. */
   substituir?: boolean;
+}
+
+/** Troca a mensagem de erro e oferece outra busca (ex.: sem os filtros indisponíveis). */
+export interface AlternativaAoErro {
+  mensagem: Mensagem;
+  rotulo: string;
+  aoEscolher: () => void;
 }
 
 interface ResultadosBuscaProps<T> {
@@ -28,6 +36,7 @@ interface ResultadosBuscaProps<T> {
   aoLimpar: () => void;
   /** Aviso acima da lista (ex.: dados parciais). */
   aviso?: string | null;
+  alternativaAoErro?: AlternativaAoErro | null;
 }
 
 /**
@@ -46,6 +55,7 @@ export function ResultadosBusca<T>({
   comFiltros,
   aoLimpar,
   aviso,
+  alternativaAoErro,
 }: ResultadosBuscaProps<T>) {
   const tituloRef = useRef<HTMLHeadingElement>(null);
   const { data, error, isPending, isError, isPlaceholderData, refetch } = consulta;
@@ -81,14 +91,28 @@ export function ResultadosBusca<T>({
   if (isPending || paginaCorrigida !== null) {
     conteudo = <Carregando mensagem={`Buscando ${plural}…`} />;
   } else if (isError) {
-    const { titulo: tituloErro, descricao } = mensagemDeErroDaBusca(error);
+    const { titulo: tituloErro, descricao } =
+      alternativaAoErro?.mensagem ?? mensagemDeErroDaBusca(error);
+    const escolherAlternativa = () => {
+      alternativaAoErro?.aoEscolher();
+      tituloRef.current?.focus(); // o botão some: o foco não pode se perder
+    };
     conteudo = (
       <EstadoMensagem
         tipo="erro"
         titulo={tituloErro}
         descricao={descricao}
         onTentarDeNovo={() => void refetch()}
-        acoes={botaoLimpar}
+        acoes={
+          <>
+            {alternativaAoErro ? (
+              <Botao variante="contorno" onClick={escolherAlternativa}>
+                {alternativaAoErro.rotulo}
+              </Botao>
+            ) : null}
+            {botaoLimpar}
+          </>
+        }
       />
     );
   } else if (data.conteudo.length === 0) {

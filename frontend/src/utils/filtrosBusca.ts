@@ -192,6 +192,22 @@ export function limparFiltros(filtros: FiltrosBusca): FiltrosBusca {
   return { ...FILTROS_INICIAIS, aba: filtros.aba };
 }
 
+/** O que a Busca só consegue filtrar com os dados do serviço de Restaurantes. */
+const SEM_FILTROS_DO_RESTAURANTE = {
+  categoria: null,
+  abertoAgora: false,
+  entregaGratis: false,
+} as const;
+
+export function temFiltrosDoRestaurante(filtros: FiltrosBusca): boolean {
+  return filtros.categoria !== null || filtros.abertoAgora || filtros.entregaGratis;
+}
+
+/** Tira só os filtros do restaurante; termo, preço, "só disponíveis" e ordenação continuam. */
+export function semFiltrosDoRestaurante(filtros: FiltrosBusca): FiltrosBusca {
+  return comFiltro(filtros, SEM_FILTROS_DO_RESTAURANTE);
+}
+
 /** Há algo restringindo os resultados? A ordenação não conta: ela não esconde resultados. */
 export function temFiltros(filtros: FiltrosBusca): boolean {
   return (

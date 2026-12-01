@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { gravacaoSemConfirmacao } from '../utils/mensagensErro';
 import { useNotificacao } from './useNotificacao';
 import {
   atualizarRestaurante,
@@ -7,6 +8,7 @@ import {
   criarRestaurante,
   listarRestaurantesDoUsuario,
   type DadosRestaurante,
+  type Restaurante,
   type StatusRestaurante,
 } from '../services/restaurantes';
 
@@ -17,28 +19,55 @@ export function useRestaurantesAdmin(usuarioId: string) {
   const chave = chavesRestaurantes.doUsuario(usuarioId);
   const restaurantes = useQuery({
     queryKey: chave,
-    queryFn: ({ signal }) => listarRestaurantesDoUsuario(usuarioId, signal),
+    queryFn: ({ signal }) => {
+      const conhecidos = cliente.getQueryData<Restaurante[]>(chave) ?? [];
+      return listarRestaurantesDoUsuario(
+        usuarioId,
+        signal,
+        conhecidos.map((restaurante) => restaurante.restauranteId),
+      );
+    },
     meta: { silenciarErro: true },
+    refetchOnReconnect: (consulta) => !consulta.state.isInvalidated,
   });
+
+  const metaGravacao = { silenciarErro: true, revalidarAoReabrir: [chave] };
+
+  const atualizarListaLocal = (atualizar: (atuais: Restaurante[]) => Restaurante[]) => {
+    const estavaInvalidada = cliente.getQueryState(chave)?.isInvalidated;
+    cliente.setQueryData<Restaurante[]>(chave, (atuais) => atualizar(atuais ?? []));
+    if (estavaInvalidada) {
+      // Uma atualização local não confirma outras gravações que podem ter sido salvas.
+      void cliente.invalidateQueries({ queryKey: chave, exact: true, refetchType: 'none' });
+    }
+  };
+
+  const revalidarDetalheAoReabrir = (erro: unknown, { id }: { id: number }) => {
+    if (gravacaoSemConfirmacao(erro)) {
+      void cliente.invalidateQueries({
+        queryKey: chavesRestaurantes.detalhe(id),
+        exact: true,
+        refetchType: 'none',
+      });
+    }
+  };
 
   const criar = useMutation({
     mutationFn: (dados: DadosRestaurante) => criarRestaurante(dados),
-    meta: { silenciarErro: true },
+    meta: metaGravacao,
     onSuccess: (restaurante) => {
-      cliente.setQueryData<typeof restaurantes.data>(chave, (atuais) => [
-        ...(atuais ?? []),
-        restaurante,
-      ]);
+      atualizarListaLocal((atuais) => [...atuais, restaurante]);
       notificar('Restaurante cadastrado.', 'sucesso');
     },
   });
   const atualizar = useMutation({
     mutationFn: ({ id, dados }: { id: number; dados: DadosRestaurante }) =>
       atualizarRestaurante(id, dados),
-    meta: { silenciarErro: true },
+    meta: metaGravacao,
+    onError: revalidarDetalheAoReabrir,
     onSuccess: async (restaurante) => {
-      cliente.setQueryData<typeof restaurantes.data>(chave, (atuais) =>
-        atuais?.map((item) =>
+      atualizarListaLocal((atuais) =>
+        atuais.map((item) =>
           item.restauranteId === restaurante.restauranteId ? restaurante : item,
         ),
       );
@@ -51,18 +80,17 @@ export function useRestaurantesAdmin(usuarioId: string) {
   const status = useMutation({
     mutationFn: ({ id, valor }: { id: number; valor: StatusRestaurante }) =>
       atualizarStatusRestaurante(id, valor),
-    meta: { silenciarErro: true },
+    meta: metaGravacao,
+    onError: revalidarDetalheAoReabrir,
     onSuccess: async (restaurante) => {
-      // Mantém o item INDISPONIVEL visível na sessão atual, pois a listagem pública do serviço
-      // ainda omite restaurantes desativados. A listagem completa do dono depende do back-end.
-      cliente.setQueryData<typeof restaurantes.data>(chave, (atuais) => {
-        const lista = atuais ?? [];
-        return lista.some((item) => item.restauranteId === restaurante.restauranteId)
-          ? lista.map((item) =>
+      // Atualiza o status no painel assim que a gravação é confirmada.
+      atualizarListaLocal((atuais) =>
+        atuais.some((item) => item.restauranteId === restaurante.restauranteId)
+          ? atuais.map((item) =>
               item.restauranteId === restaurante.restauranteId ? restaurante : item,
             )
-          : [...lista, restaurante];
-      });
+          : [...atuais, restaurante],
+      );
       // A página pública do restaurante também mostra o status. `exact` preserva a consulta
       // de horários (chave filha), para não descartar edições de horário ainda não salvas.
       await cliente.invalidateQueries({

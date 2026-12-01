@@ -449,7 +449,11 @@ Cada cartão (restaurante ou prato) abre a página do restaurante.
   Uma página além da última (por exemplo, num link antigo) leva para a última.
 - **Estados:** carregando; lista vazia com "Limpar filtros"; Busca fora do ar, ou `503`
   por Restaurantes/Cardápio fora do ar, mostram "A busca está indisponível no momento."
-  com "Tentar de novo", sem detalhes técnicos. Se a Busca devolver pratos sem
+  com "Tentar de novo", sem detalhes técnicos. Em Pratos, um `503` com categoria, "Abertos
+  agora" ou "Entrega grátis" avisa que esses filtros podem estar indisponíveis, porque dependem
+  do Restaurantes (o Cardápio fora do ar responde o mesmo `503`). "Buscar sem esses filtros"
+  remove só eles, e o resto da busca continua; se o erro persistir, aparece a mensagem comum,
+  sem repetir a oferta. Se a Busca devolver pratos sem
   `restauranteNome` (Restaurantes fora do ar e nenhum filtro de restaurante), os cartões
   aparecem sem o restaurante e com um aviso. Pratos indisponíveis aparecem esmaecidos.
 - **Visual:** as categorias aparecem em cartões roláveis com nomes curtos ("Brasileira",
@@ -487,8 +491,8 @@ bloqueia a tela.
   Adicionais e o botão de adicionar à sacola ficam para a issue da sacola.
 - **Estados:** carregando; id inválido (ex.: `/restaurante/abc`, sem chamar o back) ou
   404 de Restaurantes mostram "Restaurante não encontrado"; falha de Restaurantes mostra
-  erro com "Tentar de novo"; falha do Cardápio ou dos horários afeta só a respectiva
-  parte. O Cardápio responde `[]` (nunca 404) para restaurante sem itens, e a tela mostra
+  erro com "Tentar de novo" ("A página do restaurante está indisponível…", para não parecer o
+  status da loja); falha do Cardápio ou dos horários afeta só a respectiva parte. O Cardápio responde `[]` (nunca 404) para restaurante sem itens, e a tela mostra
   "Este restaurante ainda não cadastrou o cardápio."
 
 A seed não cadastra horários; para ver a semana preenchida, use
@@ -499,8 +503,20 @@ A seed não cadastra horários; para ver a semana preenchida, use
 - Todo acesso às APIs passa por `services/http.ts`, que converte o erro padrão
   `{"erro": true, "mensagem": "..."}`, respostas 5xx, falhas de rede e timeout
   (10 s) em `ApiError` (`status` e `message` em português; status `0` sem resposta).
-- O `QueryClient` mostra esses erros num toast automaticamente. Uma tela que trata
-  o erro por conta própria passa `meta: { silenciarErro: true }` na consulta.
+- **Mensagens na tela** saem sempre de `utils/mensagensErro.ts`, nunca direto de `message`, que
+  pode citar o serviço ou a falha de rede:
+  - **sem resposta ou 5xx** (`ehIndisponivel`): "{O que} está indisponível no momento. Tente
+    novamente em instantes.", em que "{O que}" é o que a pessoa tentou ver ("O cardápio"), e não
+    o nome do serviço;
+  - **4xx:** os painéis e os toasts mostram a explicação do back (validação, permissão); as telas
+    públicas mostram uma mensagem genérica, exceto no 404 do restaurante;
+  - **resposta ilegível ou erro desconhecido:** mensagem genérica;
+  - **ao salvar ou excluir, sem resposta, com 5xx ou com resposta ilegível:** o back pode ter
+    salvado (ex.: timeout), então a mensagem pede para conferir antes de tentar de novo. As consultas afetadas
+    são marcadas como desatualizadas e refeitas ao reabrir o painel. A tela em edição preserva
+    o formulário durante a reconexão.
+- O `QueryClient` mostra os erros num toast automaticamente, com essas mesmas mensagens. Uma tela
+  que trata o erro por conta própria passa `meta: { silenciarErro: true }` na consulta.
   Erros 4xx não são repetidos; falhas de rede e 5xx são tentadas mais duas vezes.
 - Preços chegam em centavos: use `formatarPreco(2590)` → `R$ 25,90`. Datas e horas
   usam `formatarDataHora` / `formatarHorario` (fuso `America/Recife`).

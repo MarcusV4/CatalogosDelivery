@@ -1,19 +1,26 @@
 import type { ItemBusca } from '../services/busca';
-import { ApiError } from '../services/http';
+import { ApiError, STATUS_SERVICO_INDISPONIVEL } from '../services/http';
+import { temFiltrosDoRestaurante, type FiltrosBusca } from './filtrosBusca';
+import { ERRO_INESPERADO, mensagemDeIndisponibilidade, type Mensagem } from './mensagensErro';
 
-export interface Mensagem {
-  titulo: string;
-  descricao: string;
-}
-
-export const MENSAGEM_BUSCA_INDISPONIVEL: Mensagem = {
-  titulo: 'A busca está indisponível no momento.',
-  descricao: 'Tente novamente em instantes.',
-};
+export const MENSAGEM_BUSCA_INDISPONIVEL = mensagemDeIndisponibilidade('A busca');
 
 export const MENSAGEM_ERRO_BUSCA: Mensagem = {
   titulo: 'Não foi possível fazer a busca.',
   descricao: 'Confira os filtros ou tente de novo.',
+};
+
+export const MENSAGEM_ERRO_INESPERADO_NA_BUSCA: Mensagem = {
+  titulo: MENSAGEM_ERRO_BUSCA.titulo,
+  descricao: ERRO_INESPERADO,
+};
+
+/** "Podem estar": o mesmo 503 também acontece com o Cardápio fora do ar. */
+export const MENSAGEM_FILTROS_DO_RESTAURANTE: Mensagem = {
+  titulo: 'Alguns filtros podem estar indisponíveis no momento.',
+  descricao:
+    'Categoria, "Abertos agora" e "Entrega grátis" dependem dos dados dos restaurantes. ' +
+    'Tente de novo ou busque sem esses filtros.',
 };
 
 export const AVISO_DADOS_DO_RESTAURANTE =
@@ -21,11 +28,29 @@ export const AVISO_DADOS_DO_RESTAURANTE =
 
 /**
  * Mensagem amigável, sem detalhes técnicos. Busca fora do ar (sem resposta) e 5xx (inclusive
- * 503 quando Restaurantes ou Cardápio caem) contam como indisponibilidade.
+ * 503 quando Restaurantes ou Cardápio caem) contam como indisponibilidade; 4xx sugere conferir
+ * os filtros; o resto (erro desconhecido, resposta ilegível) é inesperado.
  */
 export function mensagemDeErroDaBusca(erro: unknown): Mensagem {
-  const indisponivel = !(erro instanceof ApiError) || erro.ehIndisponivel;
-  return indisponivel ? MENSAGEM_BUSCA_INDISPONIVEL : MENSAGEM_ERRO_BUSCA;
+  if (erro instanceof ApiError && erro.ehIndisponivel) {
+    return MENSAGEM_BUSCA_INDISPONIVEL;
+  }
+  return erro instanceof ApiError && erro.ehErroDoCliente
+    ? MENSAGEM_ERRO_BUSCA
+    : MENSAGEM_ERRO_INESPERADO_NA_BUSCA;
+}
+
+/**
+ * Em Pratos, a Busca responde 503 se não consegue aplicar os filtros do restaurante; sem eles,
+ * a mesma busca pode funcionar. Sem resposta (status 0), quem caiu foi a própria Busca.
+ */
+export function podeBuscarSemFiltrosDoRestaurante(erro: unknown, filtros: FiltrosBusca): boolean {
+  return (
+    filtros.aba === 'pratos' &&
+    temFiltrosDoRestaurante(filtros) &&
+    erro instanceof ApiError &&
+    erro.status === STATUS_SERVICO_INDISPONIVEL
+  );
 }
 
 /** Lista vazia: com filtros, sugere mudar ou limpar; sem filtros, não há o que mostrar. */
