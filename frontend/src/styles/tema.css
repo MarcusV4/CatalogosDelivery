@@ -4,6 +4,7 @@
 
   /* Cores */
   --marca: #e8202f;
+  --marca-menu: #e7202f; /* Branco sobre o fundo do menu mantém 4,52:1. */
   /*
    * Contraste: branco sobre --marca dá ≈ 4,49:1, abaixo dos 4,5:1 exigidos para texto normal.
    * Botões mantêm --marca (texto 16px/800) como no protótipo; hover e texto pequeno sobre
@@ -37,6 +38,8 @@
   --fonte-h2: 19px;
   --fonte-destaque: 17px;
   --fonte-marca: 28px;
+  --fonte-emoji-categoria: 28px;
+  --fonte-emoji-loja: 40px;
   --peso-normal: 400;
   --peso-medio: 600;
   --peso-forte: 700;
@@ -44,11 +47,14 @@
   --altura-linha: 1.5;
 
   /* Espaçamentos */
+  --esp-2px: 2px;
   --esp-1: 4px;
   --esp-2: 6px;
   --esp-3: 8px;
+  --esp-10px: 10px;
   --esp-4: 12px;
   --esp-5: 16px;
+  --esp-18px: 18px;
   --esp-6: 20px;
   --esp-7: 24px;
   --esp-8: 32px;
@@ -70,6 +76,10 @@
   --margem-lateral: max(16px, env(safe-area-inset-left, 0px));
   --largura-cartao-grade: 300px;
   --largura-formulario: 440px;
+  --largura-formulario-painel: 640px;
+  --largura-categoria: 84px;
+  --altura-categoria: 95px;
+  --tamanho-logo-loja: 96px;
   /* Folga para âncoras (#secao) não ficarem sob a Navbar fixa. */
   --margem-ancora: 90px;
   --camada-topo: 10;

@@ -1,5 +1,5 @@
 .topo {
-  background: var(--marca);
+  background: var(--marca-menu);
   color: var(--texto-invertido);
   position: sticky;
   top: 0;
@@ -29,7 +29,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--esp-4);
+  gap: var(--esp-18px);
 }
 
 .topo__link {
