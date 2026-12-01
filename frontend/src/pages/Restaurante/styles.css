@@ -22,20 +22,19 @@
 }
 
 .loja__logo {
-  width: 88px;
-  height: 88px;
+  width: var(--tamanho-logo-loja);
+  height: var(--tamanho-logo-loja);
   flex: none;
+  border: 3px solid var(--papel);
   border-radius: var(--raio-circulo);
   object-fit: cover;
   background: var(--papel);
 }
 
-.loja__logo--inicial {
+.loja__logo--emoji {
   display: grid;
   place-items: center;
-  color: var(--marca-escura);
-  font-size: 40px;
-  font-weight: var(--peso-extra);
+  font-size: var(--fonte-emoji-loja);
 }
 
 .loja__dados {
@@ -54,6 +53,17 @@
 /* O fundo do selo "fechado" é a mesma cor do cabeçalho (--marca-clara); o branco o destaca. */
 .loja__topo .selo--fechado {
   background: var(--papel);
+}
+
+@media (max-width: 760px) {
+  .loja__topo {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .loja__dados {
+    flex: none;
+  }
 }
 
 /* Informações */

@@ -19,7 +19,6 @@ body {
   font-family: var(--fonte);
   font-size: var(--fonte-base);
   line-height: var(--altura-linha);
-  -webkit-font-smoothing: antialiased;
 }
 
 h1,

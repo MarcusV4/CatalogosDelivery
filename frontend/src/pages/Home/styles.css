@@ -1,7 +1,7 @@
 .home {
   display: flex;
   flex-direction: column;
-  gap: var(--esp-5);
+  gap: var(--esp-7);
 }
 
 /* Faixa com título e busca (protótipo: fundo claro da marca). */
@@ -16,9 +16,17 @@
   gap: var(--esp-6);
 }
 
-.home__faixa h1 {
-  margin: 0;
+.home__titulo {
   flex: 1 1 260px;
+}
+
+.home__titulo h1 {
+  margin: 0 0 var(--esp-1);
+}
+
+.home__titulo p {
+  color: var(--mudo);
+  margin: 0;
 }
 
 .busca {
@@ -28,7 +36,7 @@
 .busca input {
   width: 100%;
   padding: 14px var(--esp-5);
-  border: 1px solid var(--borda-campo);
+  border: 1px solid var(--linha);
   border-radius: var(--raio-pilula);
   background: var(--papel);
 }
@@ -58,8 +66,18 @@
 .painel-busca {
   display: flex;
   flex-direction: column;
-  gap: var(--esp-5);
+  gap: var(--esp-7);
   padding-top: var(--esp-4);
+}
+
+@media (min-width: 761px) {
+  .home__faixa {
+    padding-block: var(--esp-5);
+  }
+
+  .painel-busca {
+    padding-top: var(--esp-3);
+  }
 }
 
 /* Filtros */
@@ -70,10 +88,10 @@
   gap: var(--esp-3);
 }
 
-/* Categorias em cartões, como no protótipo, mas só com texto (sem emojis: decisão da #65). */
+/* Categorias em cartões com emoji e nome, como no protótipo. */
 .categorias {
   display: flex;
-  gap: var(--esp-3);
+  gap: var(--esp-10px);
   overflow-x: auto;
   padding-bottom: var(--esp-1);
 }
@@ -81,10 +99,12 @@
 .categoria {
   flex: none;
   display: grid;
-  place-items: center;
-  min-width: 96px;
-  min-height: 64px;
-  padding: var(--esp-4) 14px;
+  place-content: center;
+  justify-items: center;
+  gap: var(--esp-2);
+  min-width: var(--largura-categoria);
+  min-height: var(--altura-categoria);
+  padding: var(--esp-4) var(--esp-10px);
   border: 1px solid var(--linha);
   border-radius: var(--raio);
   background: var(--papel);
@@ -93,6 +113,11 @@
   font-weight: var(--peso-forte);
   white-space: nowrap;
   cursor: pointer;
+}
+
+.categoria__emoji {
+  font-size: var(--fonte-emoji-categoria);
+  line-height: 1;
 }
 
 .categoria:hover {
@@ -111,8 +136,39 @@
   outline-offset: -4px;
 }
 
+.filtros-busca__controles {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3) var(--esp-5);
+}
+
+.filtros-busca__controles .chips {
+  flex: 1;
+  min-width: 0;
+}
+
 .ordenar-por {
+  flex-direction: row;
+  align-items: center;
+  flex: none;
+  gap: var(--esp-3);
   max-width: var(--largura-cartao-grade);
+}
+
+.ordenar-por label {
+  white-space: nowrap;
+}
+
+.ordenar-por select {
+  min-width: 0;
+  padding-block: var(--esp-3);
+}
+
+@media (max-width: 760px) {
+  .filtros-busca__controles {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 
 .faixa-preco {

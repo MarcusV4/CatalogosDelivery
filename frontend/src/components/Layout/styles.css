@@ -30,9 +30,3 @@
 .layout__pular:focus {
   top: var(--esp-3);
 }
-
-@media (max-width: 760px) {
-  .layout__conteudo {
-    padding-top: var(--esp-5);
-  }
-}

@@ -124,7 +124,7 @@ export function FormularioHorarios({
         </p>
       ) : null}
       <div className="painel-formulario__acoes">
-        <Botao type="submit" disabled={salvando}>
+        <Botao tamanho="pequeno" type="submit" disabled={salvando}>
           {salvando ? 'Salvando horários…' : 'Salvar horários'}
         </Botao>
       </div>

@@ -3,7 +3,7 @@
   align-items: center;
   font-size: var(--fonte-mini);
   font-weight: var(--peso-extra);
-  padding: 3px 10px;
+  padding: var(--esp-2px) var(--esp-10px);
   border-radius: var(--raio-pilula);
   white-space: nowrap;
 }

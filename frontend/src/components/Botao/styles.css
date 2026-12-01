@@ -21,11 +21,24 @@
 .botao--contorno {
   background: var(--papel);
   color: var(--marca-escura);
-  border: 1px solid var(--marca-escura);
+  border: 1px solid var(--marca);
 }
 
 .botao--contorno:hover:not(:disabled) {
   background: var(--marca-clara);
+}
+
+.botao--pequeno {
+  font-size: var(--fonte-pequena);
+  padding: var(--esp-3) var(--esp-5);
+}
+
+.botao--pequeno.botao--principal {
+  background: var(--marca-escura);
+}
+
+.botao--pequeno.botao--principal:hover:not(:disabled) {
+  box-shadow: var(--sombra-leve);
 }
 
 .botao--largura-total {

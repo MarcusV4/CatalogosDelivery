@@ -47,6 +47,29 @@ export const ROTULOS_CATEGORIA_RESTAURANTE_CURTOS: Record<CategoriaRestaurante, 
   OUTROS: 'Outros',
 };
 
+/** Emojis decorativos dos filtros e dos restaurantes sem foto. */
+export const EMOJIS_CATEGORIA_RESTAURANTE: Record<CategoriaRestaurante, string> = {
+  HAMBURGUERIA: '🍔',
+  PIZZARIA: '🍕',
+  COMIDA_BRASILEIRA: '🍲',
+  COMIDA_REGIONAL: '🍛',
+  COMIDA_JAPONESA: '🍣',
+  COMIDA_CHINESA: '🥡',
+  COMIDA_ITALIANA: '🍝',
+  COMIDA_MEXICANA: '🌮',
+  COMIDA_ARABE: '🥙',
+  LANCHONETE: '🥪',
+  MARMITARIA: '🍱',
+  CHURRASCARIA: '🥩',
+  COMIDA_SAUDAVEL: '🥗',
+  COMIDA_VEGETARIANA_E_VEGANA: '🥦',
+  PADARIA: '🥐',
+  DOCERIA: '🍰',
+  SORVETERIA: '🍦',
+  ACAI: '🍧',
+  OUTROS: '🍽️',
+};
+
 export const ROTULOS_STATUS_RESTAURANTE: Record<StatusRestaurante, string> = {
   ABERTO: 'Aberto',
   FECHADO: 'Fechado',
