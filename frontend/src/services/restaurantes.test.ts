@@ -89,6 +89,26 @@ describe('serviço de Restaurantes', () => {
     });
   });
 
+  it('recupera desativados conhecidos e descarta detalhes inexistentes ou de outra conta', async () => {
+    const desativado = { restauranteId: 2, ownerUserId: DONO, statusRestaurante: 'INDISPONIVEL' };
+    fetchFalso
+      .mockResolvedValueOnce(respostaJson(200, [{ restauranteId: 1, ownerUserId: DONO }]))
+      .mockResolvedValueOnce(respostaJson(200, desativado))
+      .mockResolvedValueOnce(respostaJson(404, { erro: true, mensagem: 'Restaurante não encontrado.' }))
+      .mockResolvedValueOnce(respostaJson(200, { restauranteId: 4, ownerUserId: OUTRA_CONTA }));
+
+    await expect(listarRestaurantesDoUsuario(DONO, undefined, [1, 2, 3, 4])).resolves.toEqual([
+      { restauranteId: 1, ownerUserId: DONO },
+      desativado,
+    ]);
+    expect(fetchFalso.mock.calls.map(([url]) => url)).toEqual([
+      `${ORIGEM}/api/restaurantes`,
+      `${ORIGEM}/api/restaurantes/2`,
+      `${ORIGEM}/api/restaurantes/3`,
+      `${ORIGEM}/api/restaurantes/4`,
+    ]);
+  });
+
   it('cadastra restaurante sem aceitar ownerUserId vindo do front', async () => {
     definirSessaoAtual({
       accessToken: 'token-loja',

@@ -19,7 +19,14 @@ export function useRestaurantesAdmin(usuarioId: string) {
   const chave = chavesRestaurantes.doUsuario(usuarioId);
   const restaurantes = useQuery({
     queryKey: chave,
-    queryFn: ({ signal }) => listarRestaurantesDoUsuario(usuarioId, signal),
+    queryFn: ({ signal }) => {
+      const conhecidos = cliente.getQueryData<Restaurante[]>(chave) ?? [];
+      return listarRestaurantesDoUsuario(
+        usuarioId,
+        signal,
+        conhecidos.map((restaurante) => restaurante.restauranteId),
+      );
+    },
     meta: { silenciarErro: true },
     refetchOnReconnect: (consulta) => !consulta.state.isInvalidated,
   });
@@ -76,8 +83,7 @@ export function useRestaurantesAdmin(usuarioId: string) {
     meta: metaGravacao,
     onError: revalidarDetalheAoReabrir,
     onSuccess: async (restaurante) => {
-      // Mantém o item INDISPONIVEL visível na sessão atual, pois a listagem pública do serviço
-      // ainda omite restaurantes desativados. A listagem completa do dono depende do back-end.
+      // Atualiza o status no painel assim que a gravação é confirmada.
       atualizarListaLocal((atuais) =>
         atuais.some((item) => item.restauranteId === restaurante.restauranteId)
           ? atuais.map((item) =>

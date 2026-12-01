@@ -54,6 +54,8 @@ describe('PainelRestaurantes', () => {
   let restaurantesServidor: Restaurante[];
   let perderRespostaDoCadastro: boolean;
   let perderRespostaDosHorarios: boolean;
+  let perderRespostaDoStatus: boolean;
+  let falharDetalhe: boolean;
   let negarStatus: boolean;
   let falharCadastro: boolean;
   let falharEdicao: boolean;
@@ -76,6 +78,8 @@ describe('PainelRestaurantes', () => {
     ];
     perderRespostaDoCadastro = false;
     perderRespostaDosHorarios = false;
+    perderRespostaDoStatus = false;
+    falharDetalhe = false;
     negarStatus = false;
     falharCadastro = false;
     falharEdicao = false;
@@ -90,7 +94,7 @@ describe('PainelRestaurantes', () => {
         if (falharListagem) {
           return resposta({ erro: true, mensagem: 'Serviço indisponível.' }, 503);
         }
-        return resposta(restaurantesServidor);
+        return resposta(restaurantesServidor.filter((r) => r.statusRestaurante !== 'INDISPONIVEL'));
       }
       if (url === `${ORIGEM}/api/restaurantes` && metodo === 'POST') {
         if (falharCadastro) return resposta({ erro: true, mensagem: 'CEP inválido.' }, 400);
@@ -102,6 +106,10 @@ describe('PainelRestaurantes', () => {
         restaurantesServidor = [...restaurantesServidor, novo];
         if (perderRespostaDoCadastro) throw new TypeError('Failed to fetch');
         return resposta(novo, 201);
+      }
+      if (url === `${ORIGEM}/api/restaurantes/1` && metodo === 'GET') {
+        if (falharDetalhe) return resposta({ erro: true, mensagem: 'Indisponível.' }, 503);
+        return resposta(restaurantesServidor.find((r) => r.restauranteId === 1));
       }
       if (url === `${ORIGEM}/api/restaurantes/1` && metodo === 'PUT') {
         if (falharEdicao) {
@@ -128,6 +136,7 @@ describe('PainelRestaurantes', () => {
         restaurantesServidor = restaurantesServidor.map((r) =>
           r.restauranteId === 1 ? { ...r, statusRestaurante: body.statusRestaurante } : r,
         );
+        if (perderRespostaDoStatus) throw new TypeError('Failed to fetch');
         return resposta(restaurantesServidor[0]);
       }
       if (url === `${ORIGEM}/api/restaurantes/1/horarios` && metodo === 'GET')
@@ -391,6 +400,44 @@ describe('PainelRestaurantes', () => {
       pedidoMinimo: 2000,
     });
     expect(JSON.parse(String(chamada?.[1]?.body))).not.toHaveProperty('ownerUserId');
+  });
+
+  it('permite confirmar e reverter uma desativação cuja resposta não chegou', async () => {
+    const usuario = userEvent.setup();
+    const cliente = criarQueryClient(vi.fn());
+    perderRespostaDoStatus = true;
+    abrirPainel(cliente);
+    await screen.findByRole('heading', { name: 'Cantina da Praça' });
+
+    await usuario.selectOptions(screen.getByLabelText('Status'), 'INDISPONIVEL');
+    await screen.findByText(ALTERACAO_NAO_CONFIRMADA);
+
+    cleanup();
+    abrirPainel(cliente);
+    await waitFor(() => expect(screen.getByLabelText('Status')).toHaveProperty('value', 'INDISPONIVEL'));
+
+    perderRespostaDoStatus = false;
+    await usuario.selectOptions(screen.getByLabelText('Status'), 'ABERTO');
+    await screen.findByText('Status do restaurante atualizado.');
+    expect(screen.getByLabelText('Status')).toHaveProperty('value', 'ABERTO');
+  });
+
+  it('mantém a lista anterior e avisa quando um detalhe não pode ser confirmado', async () => {
+    const usuario = userEvent.setup();
+    const cliente = criarQueryClient(vi.fn());
+    cliente.setDefaultOptions({ queries: { ...cliente.getDefaultOptions().queries, retry: false } });
+    perderRespostaDoStatus = true;
+    falharDetalhe = true;
+    abrirPainel(cliente);
+    await screen.findByRole('heading', { name: 'Cantina da Praça' });
+    await usuario.selectOptions(screen.getByLabelText('Status'), 'INDISPONIVEL');
+    await screen.findByText(ALTERACAO_NAO_CONFIRMADA);
+
+    cleanup();
+    abrirPainel(cliente);
+    await screen.findByText('Não foi possível atualizar a lista de restaurantes.');
+    expect(screen.getByRole('heading', { name: 'Cantina da Praça' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeTruthy();
   });
 
   it('envia a alteração de status autenticada e exibe a mensagem 403 da API', async () => {

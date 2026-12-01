@@ -84,7 +84,7 @@ function ConteudoPainel({
   const salvandoDados = criar.isPending || atualizar.isPending;
 
   if (restaurantes.isPending) return <Carregando mensagem="Carregando seus restaurantes…" />;
-  if (restaurantes.error) {
+  if (restaurantes.isLoadingError) {
     return (
       <section className="painel-restaurantes">
         <EstadoMensagem
@@ -147,6 +147,15 @@ function ConteudoPainel({
         </Botao>
       </header>
 
+      {restaurantes.isRefetchError ? (
+        <EstadoMensagem
+          tipo="erro"
+          titulo="Não foi possível atualizar a lista de restaurantes."
+          descricao="A lista abaixo mostra os últimos dados carregados."
+          onTentarDeNovo={() => void restaurantes.refetch()}
+        />
+      ) : null}
+
       {mostrarCadastro ? (
         <FormularioRestaurante
           salvando={criar.isPending}
@@ -166,7 +175,7 @@ function ConteudoPainel({
         />
       ) : null}
 
-      {itens.length === 0 && !mostrarCadastro ? (
+      {itens.length === 0 && !mostrarCadastro && !restaurantes.isRefetchError ? (
         <div className="painel-cardapio__vazio cartao">
           <EstadoMensagem
             tipo="vazio"
