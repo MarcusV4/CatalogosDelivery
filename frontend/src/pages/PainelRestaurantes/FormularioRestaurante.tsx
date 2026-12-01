@@ -344,10 +344,10 @@ export function FormularioRestaurante({
         </p>
       ) : null}
       <div className="painel-formulario__acoes">
-        <Botao type="submit" disabled={salvando}>
+        <Botao tamanho="pequeno" type="submit" disabled={salvando}>
           {salvando ? 'Salvando…' : restaurante ? 'Salvar alterações' : 'Cadastrar restaurante'}
         </Botao>
-        <Botao variante="contorno" disabled={salvando} onClick={aoCancelar}>
+        <Botao tamanho="pequeno" variante="contorno" disabled={salvando} onClick={aoCancelar}>
           Cancelar
         </Botao>
       </div>

@@ -121,7 +121,7 @@ function ConteudoPainel({ restauranteId }: { restauranteId: number }) {
           <h1 id="painel-cardapio-titulo">{TITULO_PAGINA}</h1>
           <p className="mudo">Cadastre e mantenha os itens deste cardápio.</p>
         </div>
-        <Botao onClick={iniciarCadastro} disabled={mutacaoPendente || categoriasVazias}>
+        <Botao tamanho="pequeno" onClick={iniciarCadastro} disabled={mutacaoPendente || categoriasVazias}>
           Novo item
         </Botao>
       </header>
@@ -165,7 +165,7 @@ function ConteudoPainel({ restauranteId }: { restauranteId: number }) {
       {cardapio.data.length === 0 ? (
         <div className="painel-cardapio__vazio">
           <EstadoMensagem tipo="vazio" titulo="Este cardápio ainda não tem itens." />
-          <Botao onClick={iniciarCadastro} disabled={categoriasVazias}>
+          <Botao tamanho="pequeno" onClick={iniciarCadastro} disabled={categoriasVazias}>
             Cadastrar primeiro item
           </Botao>
         </div>
@@ -202,6 +202,7 @@ function ConteudoPainel({ restauranteId }: { restauranteId: number }) {
               </div>
               <div className="painel-produto__acoes" aria-label={`Ações de ${produto.nome}`}>
                 <Botao
+                  tamanho="pequeno"
                   variante="contorno"
                   disabled={mutacaoPendente || categoriasVazias}
                   onClick={() => iniciarEdicao(produto)}
@@ -210,6 +211,7 @@ function ConteudoPainel({ restauranteId }: { restauranteId: number }) {
                   Editar
                 </Botao>
                 <Botao
+                  tamanho="pequeno"
                   variante="contorno"
                   disabled={mutacaoPendente}
                   onClick={() => void alternarDisponibilidade(produto)}
@@ -218,6 +220,7 @@ function ConteudoPainel({ restauranteId }: { restauranteId: number }) {
                   {produto.disponivel ? 'Desativar' : 'Ativar'}
                 </Botao>
                 <Botao
+                  tamanho="pequeno"
                   variante="contorno"
                   disabled={mutacaoPendente}
                   onClick={() => void excluirProduto(produto)}
@@ -381,10 +384,10 @@ function FormularioProduto({
         </p>
       ) : null}
       <div className="painel-formulario__acoes">
-        <Botao type="submit" disabled={salvando}>
+        <Botao tamanho="pequeno" type="submit" disabled={salvando}>
           {salvando ? 'Salvando…' : produto ? 'Salvar alterações' : 'Cadastrar item'}
         </Botao>
-        <Botao variante="contorno" disabled={salvando} onClick={aoCancelar}>
+        <Botao tamanho="pequeno" variante="contorno" disabled={salvando} onClick={aoCancelar}>
           Cancelar
         </Botao>
       </div>
