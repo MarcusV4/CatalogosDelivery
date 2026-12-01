@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Restaurante } from '../../services/restaurantes';
@@ -78,6 +78,22 @@ describe('PaginaRestaurante: serviços fora do ar', () => {
       </QueryClientProvider>,
     );
   }
+
+  it.each([null, 'https://example.test/logo.png'])(
+    'usa o emoji decorativo no cabeçalho quando a foto falta ou falha (%s)',
+    async (urlImagem) => {
+      respostas[`${RESTAURANTES}/api/restaurantes/1`] = () => resposta({ ...CANTINA, urlImagem });
+      abrirPagina();
+      await screen.findByRole('heading', { name: 'Cantina da Praça' });
+      if (urlImagem) {
+        const imagem = screen.getByRole('img', { name: 'Logo de Cantina da Praça' });
+        expect(imagem.getAttribute('src')).toBe(urlImagem);
+        fireEvent.error(imagem);
+      }
+      expect(screen.queryByRole('img', { name: 'Logo de Cantina da Praça' })).toBeNull();
+      expect(screen.getByText('🍕').getAttribute('aria-hidden')).toBe('true');
+    },
+  );
 
   it('Restaurantes sem resposta: fala da página, para não parecer o status da loja', async () => {
     respostas[`${RESTAURANTES}/api/restaurantes/1`] = () => {

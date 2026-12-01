@@ -58,7 +58,10 @@ export function Home() {
   return (
     <section className="home" aria-labelledby="home-titulo">
       <div className="home__faixa">
-        <h1 id="home-titulo">Fome de quê hoje?</h1>
+        <div className="home__titulo">
+          <h1 id="home-titulo">Fome de quê hoje?</h1>
+          <p>Encontre restaurantes e pratos.</p>
+        </div>
         <CampoBusca
           nome={filtros.nome}
           placeholder={PLACEHOLDER[filtros.aba]}
@@ -87,6 +90,13 @@ export function Home() {
                 : undefined
             }
             aoLimpar={limpar}
+            ordenacao={
+              <OrdenarPor
+                aba={filtros.aba}
+                ordem={filtros.ordem}
+                aoMudar={(ordem) => aplicar(comFiltro(filtros, { ordem }))}
+              />
+            }
           />
           {filtros.aba === 'pratos' ? (
             <FaixaPreco
@@ -95,11 +105,6 @@ export function Home() {
               aoAplicar={(faixa) => aplicar(comFiltro(filtros, faixa), { substituir: true })}
             />
           ) : null}
-          <OrdenarPor
-            aba={filtros.aba}
-            ordem={filtros.ordem}
-            aoMudar={(ordem) => aplicar(comFiltro(filtros, { ordem }))}
-          />
         </div>
 
         {filtros.aba === 'restaurantes' ? (

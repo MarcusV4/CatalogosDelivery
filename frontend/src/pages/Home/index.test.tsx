@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ItemBusca } from '../../services/busca';
+import type { ItemBusca, RestauranteBusca } from '../../services/busca';
 import {
   AVISO_DADOS_DO_RESTAURANTE,
   MENSAGEM_BUSCA_INDISPONIVEL,
@@ -89,6 +89,56 @@ describe('Home: 503 com filtros do restaurante', () => {
   }
 
   const urlAtual = () => new URLSearchParams(screen.getByLabelText('URL').textContent ?? '');
+
+  it('mostra as 19 categorias com emojis decorativos e mantém a seleção na URL', async () => {
+    responder = () => resposta({ conteudo: [], pagina: 0, totalPaginas: 0, totalElementos: 0 });
+    abrirHome('/');
+    const categorias = within(screen.getByRole('group', { name: 'Categoria do restaurante' }));
+    const botoes = categorias.getAllByRole('button');
+    expect(botoes).toHaveLength(19);
+    for (const botao of botoes) {
+      const emoji = botao.querySelector('[aria-hidden="true"]')?.textContent ?? '';
+      expect(emoji).toMatch(/\p{Extended_Pictographic}/u);
+    }
+    const pizzaria = categorias.getByRole('button', { name: 'Pizzaria', pressed: false });
+    expect(within(pizzaria).getByText('🍕')).toBeTruthy();
+    await userEvent.click(pizzaria);
+    expect(pizzaria.getAttribute('aria-pressed')).toBe('true');
+    expect(urlAtual().get('categoria')).toBe('PIZZARIA');
+  });
+
+  it.each([null, 'https://example.test/logo.png'])(
+    'usa o emoji decorativo no cartão quando a foto falta ou falha (%s)',
+    async (urlImagem) => {
+      const restaurante: RestauranteBusca = {
+        restauranteId: 1,
+        restauranteNome: 'Cantina da Praça',
+        restauranteDesc: null,
+        cidade: null,
+        estado: null,
+        urlImagem,
+        statusRestaurante: 'ABERTO',
+        categoriaRestaurante: 'PIZZARIA',
+        taxaEntrega: 0,
+        pedidoMinimo: null,
+        tempoEstimadoMin: null,
+        tempoEstimadoMax: null,
+        abertoAgora: true,
+      };
+      responder = () =>
+        resposta({ conteudo: [restaurante], pagina: 0, totalPaginas: 1, totalElementos: 1 });
+      abrirHome('/');
+      const cartao = await screen.findByRole('link', { name: /Cantina da Praça/ });
+      if (urlImagem) {
+        const imagem = within(cartao).getByRole('presentation');
+        expect(imagem.getAttribute('src')).toBe(urlImagem);
+        fireEvent.error(imagem);
+      }
+      expect(cartao.querySelector('img')).toBeNull();
+      const emoji = within(cartao).getByText('🍕');
+      expect(emoji.getAttribute('aria-hidden')).toBe('true');
+    },
+  );
 
   it('Restaurantes fora do ar: busca sem esses filtros, mantém os outros e cuida do foco', async () => {
     const usuario = userEvent.setup();

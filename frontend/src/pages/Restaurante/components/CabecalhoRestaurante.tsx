@@ -3,7 +3,7 @@ import { SeloSituacao } from '../../../components/SeloSituacao';
 import type { Restaurante } from '../../../services/restaurantes';
 import type { Previsao } from '../../../utils/horarios';
 import { textoEntrega, textoPedidoMinimo, textoTempo } from '../../../utils/restaurante';
-import { ROTULOS_CATEGORIA_RESTAURANTE } from '../../../utils/rotulos';
+import { EMOJIS_CATEGORIA_RESTAURANTE, ROTULOS_CATEGORIA_RESTAURANTE } from '../../../utils/rotulos';
 import { avisoDeFechado } from '../../../utils/situacao';
 
 interface CabecalhoRestauranteProps {
@@ -35,8 +35,8 @@ export function CabecalhoRestaurante({
           alt={`Logo de ${restauranteNome}`}
           className="loja__logo"
           fallback={
-            <span className="loja__logo loja__logo--inicial" aria-hidden="true">
-              {restauranteNome.charAt(0).toUpperCase()}
+            <span className="loja__logo loja__logo--emoji" aria-hidden="true">
+              {EMOJIS_CATEGORIA_RESTAURANTE[restaurante.categoriaRestaurante]}
             </span>
           }
         />

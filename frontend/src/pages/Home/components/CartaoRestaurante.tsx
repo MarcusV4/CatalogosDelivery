@@ -4,7 +4,7 @@ import { SeloSituacao } from '../../../components/SeloSituacao';
 import type { RestauranteBusca } from '../../../services/busca';
 import { caminhos } from '../../../utils/caminhos';
 import { textoEntrega, textoTempo } from '../../../utils/restaurante';
-import { ROTULOS_CATEGORIA_RESTAURANTE } from '../../../utils/rotulos';
+import { EMOJIS_CATEGORIA_RESTAURANTE, ROTULOS_CATEGORIA_RESTAURANTE } from '../../../utils/rotulos';
 import './CartaoRestaurante.css';
 
 /** Só os campos que o cartão mostra (servem o restaurante da Busca e o de Restaurantes). */
@@ -27,7 +27,6 @@ interface CartaoRestauranteProps {
 
 export function CartaoRestaurante({ restaurante }: CartaoRestauranteProps) {
   const tempo = textoTempo(restaurante);
-  const inicial = restaurante.restauranteNome.charAt(0).toUpperCase();
 
   return (
     <Link to={caminhos.restaurante(restaurante.restauranteId)} className="restaurante__link">
@@ -39,7 +38,7 @@ export function CartaoRestaurante({ restaurante }: CartaoRestauranteProps) {
           className="restaurante__logo"
           fallback={
             <span className="restaurante__logo" aria-hidden="true">
-              {inicial}
+              {EMOJIS_CATEGORIA_RESTAURANTE[restaurante.categoriaRestaurante]}
             </span>
           }
         />

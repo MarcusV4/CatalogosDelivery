@@ -440,7 +440,8 @@ Cada cartão (restaurante ou prato) abre a página do restaurante.
   sem ponto flutuante. Limites incluídos. Valor inválido ou "De" maior que "Até" mostra a
   mensagem no campo e não chama a API. Ao voltar para a aba Restaurantes, a faixa e "Só
   disponíveis" são limpos; o termo, a categoria, "Abertos agora" e "Entrega grátis" continuam.
-- **Ordenação:** "Ordenar por" mostra as opções da aba; a padrão é "Nome (A–Z)", que não
+- **Ordenação:** "Ordenar por" fica na linha dos filtros rápidos no computador e abaixo deles no celular.
+  As opções variam por aba. A ordem padrão é "Nome (A–Z)", que não
   envia `sort`. A URL guarda uma chave do front (`ordem`), e uma chave inválida ou de outra
   aba é ignorada. Trocar de aba volta para a ordenação padrão. "Limpar filtros" também zera a
   ordenação, mas ordenar sozinho não faz o botão aparecer (não esconde resultados).
@@ -457,7 +458,9 @@ Cada cartão (restaurante ou prato) abre a página do restaurante.
   `restauranteNome` (Restaurantes fora do ar e nenhum filtro de restaurante), os cartões
   aparecem sem o restaurante e com um aviso. Pratos indisponíveis aparecem esmaecidos.
 - **Visual:** as categorias aparecem em cartões roláveis com nomes curtos ("Brasileira",
-  "Japonesa"), sem emojis. Restaurantes fechados aparecem esmaecidos, com cores (e não
+  "Japonesa") e emojis decorativos. A foto do restaurante aparece no cartão e na página da loja.
+  Quando falta ou falha, o emoji da categoria ocupa o lugar. Restaurantes fechados aparecem
+  esmaecidos, com cores (e não
   `opacity`) para manter o contraste AA.
 - **Diferenças para o protótipo:** o texto não encontra restaurantes pelos pratos nem pela
   categoria (a API procura no nome e na descrição); não há ordenação por nota nem
