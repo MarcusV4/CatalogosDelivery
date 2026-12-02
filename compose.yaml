@@ -30,8 +30,8 @@ x-identidade-env: &identidade-env
   CATALOGO_IDENTIDADE_AUDIENCIAS: ${CATALOGO_IDENTIDADE_AUDIENCIAS:-}
   CATALOGO_IDENTIDADE_RBAC_URL: ${CATALOGO_IDENTIDADE_RBAC_URL:-}
   CATALOGO_IDENTIDADE_VALIDACAO_ONLINE: ${CATALOGO_IDENTIDADE_VALIDACAO_ONLINE:-true}
-  # Limite das chamadas ao JWKS e ao RBAC. No staging (Render), a primeira chamada depois de um
-  # tempo parado pode levar dezenas de segundos para acordar o serviço.
+  # Limite das chamadas ao JWKS e ao RBAC. Mantenha abaixo dos 10 s do front (as duas chamadas
+  # podem acontecer na mesma escrita): com mais, o front desiste e o back grava depois.
   CATALOGO_IDENTIDADE_TIMEOUT: ${CATALOGO_IDENTIDADE_TIMEOUT:-3s}
 
 x-db-healthcheck: &db-healthcheck

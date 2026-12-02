@@ -164,7 +164,7 @@ corpo da requisição.
 | `CATALOGO_IDENTIDADE_AUDIENCIAS` | vazio | Valores aceitos em `aud`, separados por vírgula. **Obrigatório** |
 | `CATALOGO_IDENTIDADE_RBAC_URL` | vazio | Base do serviço de Autorização/RBAC. **Obrigatório** com a validação online |
 | `CATALOGO_IDENTIDADE_VALIDACAO_ONLINE` | `true` | O contrato exige `true` para tokens de usuário |
-| `CATALOGO_IDENTIDADE_TIMEOUT` | `3s` | Limite das chamadas ao JWKS e ao RBAC (no staging, use `60s`) |
+| `CATALOGO_IDENTIDADE_TIMEOUT` | `3s` | Limite das chamadas ao JWKS e ao RBAC. Mantenha até `4s` (veja [Staging da Identidade](#staging-da-identidade)) |
 
 Sem `AUDIENCIAS` e `RBAC_URL`, os serviços sobem, as leituras funcionam e as escritas respondem
 `503` dizendo o que falta.
@@ -226,7 +226,11 @@ docker compose up -d --build
 | Cadastro de conta LOJA | <https://front-delivery-identidade.pages.dev/cadastro?tipo=loja> |
 
 - **Render parado:** os serviços do staging dormem sem uso e a primeira chamada pode levar perto
-  de 1 minuto. Por isso o `.env.staging.example` usa `CATALOGO_IDENTIDADE_TIMEOUT=60s`.
+  de 1 minuto. A primeira escrita depois disso responde `503`, mas acorda o RBAC; tente de novo em
+  instantes. **Não aumente `CATALOGO_IDENTIDADE_TIMEOUT`** (padrão `3s`, no máximo `4s`): o front
+  desiste de cada requisição em 10 s, e o JWKS e o RBAC podem ser chamados em sequência na mesma
+  escrita. Com um limite maior, o front mostra erro, o back grava quando a Identidade responde e a
+  nova tentativa duplica o restaurante ou o produto.
 - **Login pelo nosso front:** o cliente `delivery-app` do staging precisa ter os callbacks
   `http://localhost:3000/oauth/callback` e `http://localhost:5173/oauth/callback` registrados, e o
   CORS do Auth precisa aceitar essas origens. Enquanto não estiverem, a página de login da Identidade
