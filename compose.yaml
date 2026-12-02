@@ -22,6 +22,7 @@ x-cors-env: &cors-env
 # (127.0.0.1:18001 no ambiente local da Equipe 1), mas de dentro do contêiner a máquina é
 # host.docker.internal: por isso o JWKS tem endereço próprio. Sem AUDIENCIAS e RBAC_URL, as
 # escritas respondem 503. Para desenvolver sem a Identidade: CATALOGO_IDENTIDADE_MODO=mock.
+# Para usar o staging da Equipe 1: cp .env.staging.example .env (ver README).
 x-identidade-env: &identidade-env
   CATALOGO_IDENTIDADE_MODO: ${CATALOGO_IDENTIDADE_MODO:-identidade}
   CATALOGO_IDENTIDADE_EMISSOR: ${CATALOGO_IDENTIDADE_EMISSOR:-http://127.0.0.1:18001}
@@ -29,6 +30,9 @@ x-identidade-env: &identidade-env
   CATALOGO_IDENTIDADE_AUDIENCIAS: ${CATALOGO_IDENTIDADE_AUDIENCIAS:-}
   CATALOGO_IDENTIDADE_RBAC_URL: ${CATALOGO_IDENTIDADE_RBAC_URL:-}
   CATALOGO_IDENTIDADE_VALIDACAO_ONLINE: ${CATALOGO_IDENTIDADE_VALIDACAO_ONLINE:-true}
+  # Limite das chamadas ao JWKS e ao RBAC. No staging (Render), a primeira chamada depois de um
+  # tempo parado pode levar dezenas de segundos para acordar o serviço.
+  CATALOGO_IDENTIDADE_TIMEOUT: ${CATALOGO_IDENTIDADE_TIMEOUT:-3s}
 
 x-db-healthcheck: &db-healthcheck
   interval: 5s
