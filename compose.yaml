@@ -145,6 +145,7 @@ services:
         VITE_IDENTIDADE_CLIENT_ID: ${VITE_IDENTIDADE_CLIENT_ID:-delivery-app}
         VITE_IDENTIDADE_REDIRECT_URI: ${VITE_IDENTIDADE_REDIRECT_URI:-http://localhost:3000/oauth/callback}
         VITE_IDENTIDADE_SCOPES: ${VITE_IDENTIDADE_SCOPES:-}
+        VITE_IDENTIDADE_CADASTRO_URL: ${VITE_IDENTIDADE_CADASTRO_URL:-}
     restart: unless-stopped
     ports:
       - "${FRONTEND_PORT:-3000}:80"

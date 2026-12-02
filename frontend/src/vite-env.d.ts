@@ -9,6 +9,8 @@ interface ImportMetaEnv {
   readonly VITE_IDENTIDADE_CLIENT_ID?: string;
   readonly VITE_IDENTIDADE_REDIRECT_URI?: string;
   readonly VITE_IDENTIDADE_SCOPES?: string;
+  /** Tela de cadastro de conta LOJA da Identidade; sem ela, o link "Criar conta de loja" some. */
+  readonly VITE_IDENTIDADE_CADASTRO_URL?: string;
 }
 
 interface ImportMeta {

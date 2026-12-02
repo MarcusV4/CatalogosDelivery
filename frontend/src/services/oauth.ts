@@ -97,6 +97,23 @@ export function configuracaoOAuth(env: AmbienteOAuth = import.meta.env): Configu
   return { emissor, clientId, redirectUri, escopos };
 }
 
+/**
+ * Tela de cadastro de conta LOJA, mantida pela Identidade (Equipe 1). Opcional: sem a variável,
+ * ou com um endereço que não seja http(s), devolve `null` e o link não aparece.
+ */
+export function urlCadastroLoja(
+  env: Pick<ImportMetaEnv, 'VITE_IDENTIDADE_CADASTRO_URL'> = import.meta.env,
+): string | null {
+  const valor = env.VITE_IDENTIDADE_CADASTRO_URL?.trim();
+  if (!valor) return null;
+  try {
+    const url = new URL(valor);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Obtém os endpoints do Authorization Server por descoberta OAuth. */
 export async function obterMetadadosOAuth(
   config: ConfiguracaoOAuth,
