@@ -31,8 +31,19 @@ describe('rotas do painel', () => {
     const rotaInicial = rotaPainel?.children?.find((rota) => rota.index);
 
     expect(tipoDoElemento(rotaInicial?.element)).toBe(Navigate);
-    expect(isValidElement<{ to: string }>(rotaInicial?.element) && rotaInicial.element.props.to).toBe(
-      'restaurantes',
+    expect(
+      isValidElement<{ to: string }>(rotaInicial?.element) && rotaInicial.element.props.to,
+    ).toBe('restaurantes');
+  });
+});
+
+describe('rotas de login', () => {
+  it('aceita /entrar, para onde o front da Identidade manda depois do cadastro', () => {
+    const rotaEntrar = roteador.routes[0]?.children?.find((rota) => rota.path === 'entrar');
+
+    expect(tipoDoElemento(rotaEntrar?.element)).toBe(Navigate);
+    expect(isValidElement<{ to: string }>(rotaEntrar?.element) && rotaEntrar.element.props.to).toBe(
+      '/login',
     );
   });
 });
