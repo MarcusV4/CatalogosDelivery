@@ -164,6 +164,7 @@ corpo da requisição.
 | `CATALOGO_IDENTIDADE_AUDIENCIAS` | vazio | Valores aceitos em `aud`, separados por vírgula. **Obrigatório** |
 | `CATALOGO_IDENTIDADE_RBAC_URL` | vazio | Base do serviço de Autorização/RBAC. **Obrigatório** com a validação online |
 | `CATALOGO_IDENTIDADE_VALIDACAO_ONLINE` | `true` | O contrato exige `true` para tokens de usuário |
+| `CATALOGO_IDENTIDADE_TIMEOUT` | `3s` | Limite das chamadas ao JWKS e ao RBAC. Mantenha até `4s` (veja [Staging da Identidade](#staging-da-identidade)) |
 
 Sem `AUDIENCIAS` e `RBAC_URL`, os serviços sobem, as leituras funcionam e as escritas respondem
 `503` dizendo o que falta.
@@ -179,7 +180,8 @@ CATALOGO_IDENTIDADE_AUDIENCIAS=delivery-api
 CATALOGO_IDENTIDADE_RBAC_URL=http://host.docker.internal:18003
 ```
 
-Os valores publicados (`iss`, `aud` e URLs com HTTPS) serão enviados pela Equipe 1 no deploy.
+> **Atenção:** sem `.env`, o Compose aponta para a pilha **local** da Equipe 1 (`127.0.0.1:18001`).
+> Para o staging, use o `.env.staging.example` (abaixo).
 
 **Desenvolvendo sem a Identidade (modo mock):** suba com `CATALOGO_IDENTIDADE_MODO=mock`. Os
 serviços avisam no log e aceitam um JWT sem assinatura com `sub` (UUID) e `role`, como
@@ -204,6 +206,47 @@ encaixam nisso:
   para tratar cada resposta como o contrato pede e nunca registra o token no log.
 
 A busca de itens continua funcionando sem o serviço de Restaurantes: os itens voltam apenas sem `restauranteNome`/`restauranteStatus`/`restauranteAbertoAgora`. Com o serviço no ar, itens de restaurantes que não existem mais são descartados. A exceção são os filtros que dependem do restaurante (`categoriaRestaurante`, `abertoAgora` e `entregaGratis` em `/api/busca/itens`): sem o serviço não há como aplicá-los, e a busca responde `503`.
+
+### Staging da Identidade
+
+A Equipe 1 publicou a Identidade no Render. Para rodar o Catálogo integrado a ela:
+
+```bash
+cp .env.staging.example .env
+docker compose up -d --build
+```
+
+| Item | Staging |
+|---|---|
+| Emissor (`iss`) | `https://identidade-auth-staging.onrender.com` |
+| JWKS | `https://identidade-auth-staging.onrender.com/.well-known/jwks.json` |
+| RBAC | `https://identidade-rbac-staging.onrender.com` |
+| `aud` | `delivery-api` (aguardando a Equipe 1 confirmar) |
+| Cliente OAuth do front | `delivery-app` |
+| Cadastro de conta LOJA | <https://front-delivery-identidade.pages.dev/cadastro?tipo=loja> |
+
+- **Render parado:** os serviços do staging dormem sem uso e a primeira chamada pode levar perto
+  de 1 minuto. A primeira escrita depois disso responde `503`, mas acorda o RBAC; tente de novo em
+  instantes. **Não aumente `CATALOGO_IDENTIDADE_TIMEOUT`** (padrão `3s`, no máximo `4s`): o front
+  desiste de cada requisição em 10 s, e o JWKS e o RBAC podem ser chamados em sequência na mesma
+  escrita. Com um limite maior, o front mostra erro, o back grava quando a Identidade responde e a
+  nova tentativa duplica o restaurante ou o produto.
+- **Login pelo nosso front:** o cliente `delivery-app` do staging precisa ter os callbacks
+  `http://localhost:3000/oauth/callback` e `http://localhost:5173/oauth/callback` registrados, e o
+  CORS do Auth precisa aceitar essas origens. Enquanto não estiverem, a página de login da Identidade
+  responde `400 Cliente ou endereço de retorno inválido`.
+- **Token pelo terminal:** para testar as escritas (curl, Postman, Swagger) ou preencher o
+  `SEED_TOKEN` sem depender do front, use o script abaixo. Ele faz o mesmo fluxo PKCE do front e
+  pede a senha no terminal, sem gravá-la. O script mostra `sub`, `role` e `aud` no stderr e imprime
+  só o token no stdout:
+
+  ```bash
+  TOKEN=$(python3 scripts/token_identidade.py loja@exemplo.com)
+  curl -X POST http://localhost:8004/api/restaurantes -H "Authorization: Bearer $TOKEN" \
+       -H "Content-Type: application/json" -d @restaurante.json
+  ```
+
+Os valores de produção (`iss`, `aud` e URLs com HTTPS) serão enviados pela Equipe 1 no deploy.
 
 ## Executando
 
@@ -332,6 +375,10 @@ frontend/src/
 | `VITE_IDENTIDADE_CLIENT_ID` | `delivery-app` | Cliente público registrado para o front na Identidade |
 | `VITE_IDENTIDADE_REDIRECT_URI` | `http://localhost:5173/oauth/callback` | Callback que também precisa estar registrado no serviço |
 | `VITE_IDENTIDADE_SCOPES` | vazio | Escopos opcionais de usuário publicados pelo serviço |
+| `VITE_IDENTIDADE_CADASTRO_URL` | vazio | Tela de cadastro de conta LOJA da Equipe 1; com ela, o login mostra "Criar conta de loja" |
+
+Para o staging da Identidade, use `cp .env.staging.example .env` (em `frontend/` ou na raiz, para o
+Compose). Veja [Staging da Identidade](#staging-da-identidade).
 
 > As `VITE_*` são **gravadas no JavaScript durante o build** e quem chama as APIs
 > é o **navegador**. Por isso elas apontam para `localhost` com as portas

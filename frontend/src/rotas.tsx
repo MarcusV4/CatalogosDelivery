@@ -24,6 +24,8 @@ export const roteador = createBrowserRouter([
     children: [
       { index: true, element: <Home /> },
       { path: 'login', element: <Login /> },
+      // O front da Identidade manda para <nosso domínio>/entrar depois do cadastro e do "Entrar".
+      { path: 'entrar', element: <Navigate to="/login" replace /> },
       { path: 'oauth/callback', element: <RetornoOAuth /> },
       { path: 'restaurante/:id', element: <PaginaRestaurante /> },
       {
