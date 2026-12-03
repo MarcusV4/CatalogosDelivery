@@ -5,6 +5,10 @@ on:
     branches:
       - dev
       - main
+  push:
+    branches:
+      - dev
+      - main
 
 permissions:
   contents: read
@@ -28,3 +32,66 @@ jobs:
 
       - name: Executar testes e verificar cobertura
         run: bash ./mvnw --batch-mode --no-transfer-progress verify
+
+      # Roda mesmo se o verify falhar por cobertura, para mostrar qual módulo ficou abaixo de 75%.
+      - name: Resumir a cobertura no job
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo "## Cobertura do back-end (JaCoCo)"
+            echo
+            echo "| Módulo | Linhas | Branches |"
+            echo "|---|---|---|"
+            for csv in */target/site/jacoco/jacoco.csv; do
+              [ -f "$csv" ] || continue
+              awk -F, -v modulo="${csv%%/*}" '
+                NR > 1 { bm += $6; bc += $7; lm += $8; lc += $9 }
+                function pct(c, m) { return (c + m) ? sprintf("%.1f%%", 100 * c / (c + m)) : "—" }
+                END { printf "| `%s` | %s | %s |\n", modulo, pct(lc, lm), pct(bc, bm) }
+              ' "$csv"
+            done
+            echo
+            echo "O mínimo é 75% de linhas por módulo e por classe de service."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar os relatórios de cobertura
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: cobertura-backend
+          path: '*/target/site/jacoco/'
+          if-no-files-found: warn
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Configurar Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Formatação
+        run: npm run format:check
+
+      - name: Testes
+        run: npm run test
+
+      - name: Build
+        run: npm run build

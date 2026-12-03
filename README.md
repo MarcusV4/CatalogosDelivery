@@ -1,3 +1,5 @@
+[![CI](https://github.com/MarcusV4/CatalogosDelivery/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MarcusV4/CatalogosDelivery/actions/workflows/ci.yml)
+
 ## Equipe
 
 - Pedro Vinicius
@@ -339,6 +341,21 @@ Abra o `index.html` do módulo que deseja consultar:
 
 O `verify` falha se algum módulo, ou qualquer classe de service, ficar abaixo de
 75% de cobertura de linhas.
+
+### Integração contínua
+
+O workflow `.github/workflows/ci.yml` roda em todo pull request para `dev` ou `main`
+e em todo push nessas duas branches. Ele tem dois jobs:
+
+| Job | O que verifica |
+|---|---|
+| `Maven verify` | `./mvnw verify` (testes e cobertura mínima do back) |
+| `Frontend` | `npm ci`, `npm run lint`, `npm run format:check`, `npm run test` e `npm run build` |
+
+Na página de cada execução (aba **Actions**), o resumo do job `Maven verify` mostra a
+cobertura de linhas e branches de cada módulo. Os relatórios HTML do JaCoCo ficam no
+artefato `cobertura-backend`. Antes de abrir um PR do front, rode `npm run format`
+para o job `Frontend` não falhar na formatação.
 
 ## Frontend
 
