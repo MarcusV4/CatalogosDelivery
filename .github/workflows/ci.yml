@@ -94,8 +94,27 @@ jobs:
       - name: Formatação
         run: npm run format:check
 
-      - name: Testes
-        run: npm run test
+      - name: Testes e cobertura
+        run: npm run test:coverage
+
+      # Roda mesmo se a cobertura ficar abaixo de 75%, para mostrar qual métrica falhou.
+      - name: Resumir a cobertura no job
+        if: ${{ !cancelled() && hashFiles('frontend/coverage/coverage-summary.json') != '' }}
+        run: |
+          node -e '
+            const total = require("./coverage/coverage-summary.json").total;
+            const metricas = { lines: "Linhas", statements: "Statements", functions: "Funções", branches: "Branches" };
+            const linhas = Object.entries(metricas).map(([chave, nome]) => `| ${nome} | ${total[chave].pct}% |`);
+            console.log(["## Cobertura do front-end (Vitest)", "", "| Métrica | Cobertura |", "|---|---|", ...linhas, "", "O mínimo é 75% em cada métrica."].join("\n"));
+          ' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar o relatório de cobertura
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: cobertura-frontend
+          path: frontend/coverage/
+          if-no-files-found: warn
 
       - name: Build
         run: npm run build
