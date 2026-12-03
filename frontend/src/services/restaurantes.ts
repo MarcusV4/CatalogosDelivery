@@ -86,14 +86,16 @@ export async function listarRestaurantesDoUsuario(
   // A listagem pública omite desativados. O detalhe ainda permite confirmar o novo status.
   const idsListados = new Set(restaurantes.map((restaurante) => restaurante.restauranteId));
   const omitidos = await Promise.all(
-    idsConhecidos.filter((id) => !idsListados.has(id)).map(async (id) => {
-      try {
-        return await buscarRestaurante(id, signal);
-      } catch (erro) {
-        if (erro instanceof ApiError && erro.ehNaoEncontrado) return null;
-        throw erro;
-      }
-    }),
+    idsConhecidos
+      .filter((id) => !idsListados.has(id))
+      .map(async (id) => {
+        try {
+          return await buscarRestaurante(id, signal);
+        } catch (erro) {
+          if (erro instanceof ApiError && erro.ehNaoEncontrado) return null;
+          throw erro;
+        }
+      }),
   );
   const conta = usuarioId.toLowerCase();
   return [...restaurantes, ...omitidos].filter(

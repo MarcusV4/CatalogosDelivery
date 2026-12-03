@@ -22,6 +22,7 @@ x-cors-env: &cors-env
 # (127.0.0.1:18001 no ambiente local da Equipe 1), mas de dentro do contêiner a máquina é
 # host.docker.internal: por isso o JWKS tem endereço próprio. Sem AUDIENCIAS e RBAC_URL, as
 # escritas respondem 503. Para desenvolver sem a Identidade: CATALOGO_IDENTIDADE_MODO=mock.
+# Para usar o staging da Equipe 1: cp .env.staging.example .env (ver README).
 x-identidade-env: &identidade-env
   CATALOGO_IDENTIDADE_MODO: ${CATALOGO_IDENTIDADE_MODO:-identidade}
   CATALOGO_IDENTIDADE_EMISSOR: ${CATALOGO_IDENTIDADE_EMISSOR:-http://127.0.0.1:18001}
@@ -29,6 +30,9 @@ x-identidade-env: &identidade-env
   CATALOGO_IDENTIDADE_AUDIENCIAS: ${CATALOGO_IDENTIDADE_AUDIENCIAS:-}
   CATALOGO_IDENTIDADE_RBAC_URL: ${CATALOGO_IDENTIDADE_RBAC_URL:-}
   CATALOGO_IDENTIDADE_VALIDACAO_ONLINE: ${CATALOGO_IDENTIDADE_VALIDACAO_ONLINE:-true}
+  # Limite das chamadas ao JWKS e ao RBAC. Mantenha abaixo dos 10 s do front (as duas chamadas
+  # podem acontecer na mesma escrita): com mais, o front desiste e o back grava depois.
+  CATALOGO_IDENTIDADE_TIMEOUT: ${CATALOGO_IDENTIDADE_TIMEOUT:-3s}
 
 x-db-healthcheck: &db-healthcheck
   interval: 5s
@@ -145,6 +149,7 @@ services:
         VITE_IDENTIDADE_CLIENT_ID: ${VITE_IDENTIDADE_CLIENT_ID:-delivery-app}
         VITE_IDENTIDADE_REDIRECT_URI: ${VITE_IDENTIDADE_REDIRECT_URI:-http://localhost:3000/oauth/callback}
         VITE_IDENTIDADE_SCOPES: ${VITE_IDENTIDADE_SCOPES:-}
+        VITE_IDENTIDADE_CADASTRO_URL: ${VITE_IDENTIDADE_CADASTRO_URL:-}
     restart: unless-stopped
     ports:
       - "${FRONTEND_PORT:-3000}:80"

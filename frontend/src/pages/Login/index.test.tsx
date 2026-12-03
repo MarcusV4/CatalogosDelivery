@@ -48,6 +48,31 @@ describe('Login', () => {
     expect(mocks.entrar).toHaveBeenCalledWith('/painel');
   });
 
+  it('mostra o link de cadastro de loja quando a tela da Identidade está configurada', () => {
+    vi.stubEnv('VITE_IDENTIDADE_CADASTRO_URL', 'https://identidade.exemplo/cadastro?tipo=loja');
+    render(
+      <MemoryRouter>
+        <Login />
+      </MemoryRouter>,
+    );
+
+    const link = screen.getByRole('link', { name: 'Criar conta de loja' });
+    expect(link.getAttribute('href')).toBe('https://identidade.exemplo/cadastro?tipo=loja');
+    vi.unstubAllEnvs();
+  });
+
+  it('esconde o link de cadastro de loja sem a variável', () => {
+    vi.stubEnv('VITE_IDENTIDADE_CADASTRO_URL', '');
+    render(
+      <MemoryRouter>
+        <Login />
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByRole('link', { name: 'Criar conta de loja' })).toBeNull();
+    vi.unstubAllEnvs();
+  });
+
   it('exibe uma falha amigável quando o serviço de autenticação está indisponível', () => {
     mocks.erro = 'O serviço de autenticação está indisponível no momento.';
     render(

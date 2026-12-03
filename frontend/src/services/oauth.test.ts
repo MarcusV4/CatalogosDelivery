@@ -11,6 +11,7 @@ import {
   definirSessaoAtual,
   lerSessaoAtual,
   limparSessaoAtual,
+  urlCadastroLoja,
   type ConfiguracaoOAuth,
   type MetadadosOAuth,
   type SessaoOAuth,
@@ -189,9 +190,9 @@ describe('cliente OAuth', () => {
   });
 
   it('normaliza o papel como o back-end: maiúsculas e sem o prefixo ROLE_', () => {
-    expect(decodificarClaims(jwt({ sub: '57', role: 'ROLE_lojista', exp: 1_900_000_000 })).role).toBe(
-      'LOJISTA',
-    );
+    expect(
+      decodificarClaims(jwt({ sub: '57', role: 'ROLE_lojista', exp: 1_900_000_000 })).role,
+    ).toBe('LOJISTA');
     expect(decodificarClaims(jwt({ sub: '57', role: ' loja ', exp: 1_900_000_000 })).role).toBe(
       'LOJA',
     );
@@ -269,5 +270,22 @@ describe('cliente OAuth', () => {
     await expect(obterMetadadosOAuth(config, fetchFalso)).rejects.toThrow(
       'Não foi possível conectar ao serviço de autenticação.',
     );
+  });
+});
+
+describe('urlCadastroLoja', () => {
+  it('devolve a tela de cadastro configurada', () => {
+    expect(
+      urlCadastroLoja({
+        VITE_IDENTIDADE_CADASTRO_URL: ' https://identidade.exemplo/cadastro?tipo=loja ',
+      }),
+    ).toBe('https://identidade.exemplo/cadastro?tipo=loja');
+  });
+
+  it('não mostra link sem a variável ou com endereço que não é http(s)', () => {
+    expect(urlCadastroLoja({})).toBeNull();
+    expect(urlCadastroLoja({ VITE_IDENTIDADE_CADASTRO_URL: '  ' })).toBeNull();
+    expect(urlCadastroLoja({ VITE_IDENTIDADE_CADASTRO_URL: 'javascript:alert(1)' })).toBeNull();
+    expect(urlCadastroLoja({ VITE_IDENTIDADE_CADASTRO_URL: 'não é url' })).toBeNull();
   });
 });

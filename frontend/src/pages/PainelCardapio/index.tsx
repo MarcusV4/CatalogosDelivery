@@ -121,7 +121,11 @@ function ConteudoPainel({ restauranteId }: { restauranteId: number }) {
           <h1 id="painel-cardapio-titulo">{TITULO_PAGINA}</h1>
           <p className="mudo">Cadastre e mantenha os itens deste cardápio.</p>
         </div>
-        <Botao tamanho="pequeno" onClick={iniciarCadastro} disabled={mutacaoPendente || categoriasVazias}>
+        <Botao
+          tamanho="pequeno"
+          onClick={iniciarCadastro}
+          disabled={mutacaoPendente || categoriasVazias}
+        >
           Novo item
         </Botao>
       </header>

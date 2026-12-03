@@ -94,7 +94,9 @@ describe('serviço de Restaurantes', () => {
     fetchFalso
       .mockResolvedValueOnce(respostaJson(200, [{ restauranteId: 1, ownerUserId: DONO }]))
       .mockResolvedValueOnce(respostaJson(200, desativado))
-      .mockResolvedValueOnce(respostaJson(404, { erro: true, mensagem: 'Restaurante não encontrado.' }))
+      .mockResolvedValueOnce(
+        respostaJson(404, { erro: true, mensagem: 'Restaurante não encontrado.' }),
+      )
       .mockResolvedValueOnce(respostaJson(200, { restauranteId: 4, ownerUserId: OUTRA_CONTA }));
 
     await expect(listarRestaurantesDoUsuario(DONO, undefined, [1, 2, 3, 4])).resolves.toEqual([
@@ -140,7 +142,9 @@ describe('serviço de Restaurantes', () => {
     await criarRestaurante(cadastro);
 
     expect(fetchFalso.mock.calls[0]?.[0]).toBe(`${ORIGEM}/api/restaurantes`);
-    expect(JSON.parse(String(fetchFalso.mock.calls[0]?.[1]?.body))).not.toHaveProperty('ownerUserId');
+    expect(JSON.parse(String(fetchFalso.mock.calls[0]?.[1]?.body))).not.toHaveProperty(
+      'ownerUserId',
+    );
   });
 
   it('atualiza dados, status e horários em rotas protegidas sem ownerUserId no corpo', async () => {

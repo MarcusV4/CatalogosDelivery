@@ -4,7 +4,7 @@ import { Botao } from '../../components/Botao';
 import { Carregando } from '../../components/Carregando';
 import { useAutenticacao } from '../../hooks/useAutenticacao';
 import { useTituloPagina } from '../../hooks/useTituloPagina';
-import { ehContaDeLoja } from '../../services/oauth';
+import { ehContaDeLoja, urlCadastroLoja } from '../../services/oauth';
 import './styles.css';
 
 /** Inicia o fluxo interativo hospedado pelo serviço de autenticação. */
@@ -12,6 +12,7 @@ export function Login() {
   useTituloPagina('Entrar');
   const localizacao = useLocation();
   const { sessao, erro, entrar, sair, limparErro } = useAutenticacao();
+  const cadastro = urlCadastroLoja();
   const returnTo =
     typeof localizacao.state === 'object' &&
     localizacao.state !== null &&
@@ -52,6 +53,11 @@ export function Login() {
       >
         Entrar com sua conta
       </Botao>
+      {cadastro ? (
+        <p className="login__cadastro mudo">
+          Ainda não tem conta de loja? <a href={cadastro}>Criar conta de loja</a>
+        </p>
+      ) : null}
     </section>
   );
 }
