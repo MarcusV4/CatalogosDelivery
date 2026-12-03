@@ -29,7 +29,6 @@ export function PainelRestaurantes() {
   useTituloPagina('Meus restaurantes');
   const { sessao } = useAutenticacao();
   const usuarioId = lerUsuarioId(sessao?.usuarioId);
-  console.log("MEU USUARIO ID:", usuarioId);
   const [mostrarCadastro, setMostrarCadastro] = useState(false);
   const [restauranteEditando, setRestauranteEditando] = useState<Restaurante | null>(null);
   const [horariosDoRestaurante, setHorariosDoRestaurante] = useState<Restaurante | null>(null);
