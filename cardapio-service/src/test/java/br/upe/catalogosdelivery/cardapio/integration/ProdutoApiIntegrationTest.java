@@ -1,13 +1,16 @@
 
 package br.upe.catalogosdelivery.cardapio.integration;
 
+import br.upe.catalogosdelivery.cardapio.CardapioApplication;
 import br.upe.catalogosdelivery.cardapio.entities.Cardapio;
 import br.upe.catalogosdelivery.cardapio.entities.Produto;
 import br.upe.catalogosdelivery.cardapio.repositories.CardapioRepo;
 import br.upe.catalogosdelivery.cardapio.repositories.ProdutoRepo;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
@@ -21,6 +24,11 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -50,6 +58,24 @@ class ProdutoApiIntegrationTest {
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
+    }
+
+    @Test
+    void falhaDeMigracaoImpedeASubida(@TempDir Path migracoes) throws IOException {
+        Files.writeString(migracoes.resolve("V999__migracao_invalida.sql"),
+                "select * from tabela_inexistente_para_teste;");
+
+        assertThatThrownBy(() -> {
+            try (var contexto = new SpringApplicationBuilder(CardapioApplication.class).run(
+                    "--server.port=0",
+                    "--spring.datasource.url=" + postgres.getJdbcUrl(),
+                    "--spring.datasource.username=" + postgres.getUsername(),
+                    "--spring.datasource.password=" + postgres.getPassword(),
+                    "--spring.flyway.locations=classpath:db/migration,filesystem:" + migracoes.toAbsolutePath().toString().replace('\\', '/'))) {
+                // Fecha o servidor se a inicialização passar inesperadamente.
+            }
+        }).hasStackTraceContaining("V999__migracao_invalida.sql")
+                .hasRootCauseInstanceOf(org.postgresql.util.PSQLException.class);
     }
 
     @Test
