@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ItemBusca, RestauranteBusca } from '../../services/busca';
 import {
   AVISO_DADOS_DO_RESTAURANTE,
+  AVISO_SERVICOS_INICIANDO,
   MENSAGEM_BUSCA_INDISPONIVEL,
   MENSAGEM_FILTROS_DO_RESTAURANTE,
 } from '../../utils/mensagensBusca';
@@ -76,8 +77,10 @@ describe('Home: 503 com filtros do restaurante', () => {
     fetchFalso.mockReset();
   });
 
-  function abrirHome(rota: string) {
-    const cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  function abrirHome(
+    rota: string,
+    cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+  ) {
     render(
       <QueryClientProvider client={cliente}>
         <MemoryRouter initialEntries={[rota]}>
@@ -200,5 +203,29 @@ describe('Home: 503 com filtros do restaurante', () => {
 
     expect(await screen.findByText(MENSAGEM_BUSCA_INDISPONIVEL.titulo)).toBeTruthy();
     expect(screen.queryByRole('button', { name: ACAO })).toBeNull();
+  });
+
+  it('serviço acordando: avisa que está iniciando enquanto tenta de novo e depois mostra os itens', async () => {
+    let chamadas = 0;
+    responder = () =>
+      ++chamadas === 1
+        ? indisponivel()
+        : resposta({
+            conteudo: [PIZZA],
+            pagina: 0,
+            tamanho: 12,
+            totalElementos: 1,
+            totalPaginas: 1,
+          });
+    // Uma nova tentativa, com espera curta, no lugar das 15 de produção (2 s a 10 s cada).
+    const cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    cliente.setQueryDefaults(['busca'], { retry: 1, retryDelay: 300 });
+    abrirHome(`/?tipo=pratos&${OUTROS_FILTROS}`, cliente);
+
+    expect(await screen.findByText(AVISO_SERVICOS_INICIANDO)).toBeTruthy();
+    expect(await screen.findByText('Pizza Margherita')).toBeTruthy();
+    expect(screen.queryByText(AVISO_SERVICOS_INICIANDO)).toBeNull();
+    expect(screen.queryByText(MENSAGEM_BUSCA_INDISPONIVEL.titulo)).toBeNull();
+    expect(chamadas).toBe(2);
   });
 });
