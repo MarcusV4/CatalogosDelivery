@@ -51,7 +51,8 @@ function camposIniciais(restaurante?: Restaurante | null): CamposFormulario {
     cep: restaurante?.cep ?? '',
     restauranteTelefone: restaurante?.restauranteTelefone ?? '',
     taxaEntrega: restaurante ? centavosParaReais(restaurante.taxaEntrega) : '',
-    pedidoMinimo: restaurante?.pedidoMinimo != null ? centavosParaReais(restaurante.pedidoMinimo) : '',
+    pedidoMinimo:
+      restaurante?.pedidoMinimo != null ? centavosParaReais(restaurante.pedidoMinimo) : '',
     tempoEstimadoMin: restaurante?.tempoEstimadoMin?.toString() ?? '',
     tempoEstimadoMax: restaurante?.tempoEstimadoMax?.toString() ?? '',
     urlImagem: restaurante?.urlImagem ?? '',

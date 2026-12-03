@@ -27,8 +27,7 @@ export function useCardapioAdmin(restauranteId: number) {
     queryFn: ({ signal }) => listarCategorias(signal),
     meta: { silenciarErro: true },
   });
-  const atualizarLista = () =>
-    cliente.invalidateQueries({ queryKey: chaveCardapio });
+  const atualizarLista = () => cliente.invalidateQueries({ queryKey: chaveCardapio });
 
   const metaGravacao = { silenciarErro: true, revalidarAoReabrir: [chaveCardapio] };
 
