@@ -1,0 +1,122 @@
+version: "1"
+services:
+- type: web
+  name: catalogo-cardapio
+  runtime: docker
+  repo: https://github.com/MarcusV4/CatalogosDelivery
+  branch: main
+  plan: free
+  envVars:
+  - key: CATALOGO_IDENTIDADE_TIMEOUT
+    value: "60s"
+  - key: CATALOGO_IDENTIDADE_RBAC_URL
+    value: "https://identidade-rbac-staging.onrender.com"
+  - key: CATALOGO_IDENTIDADE_AUDIENCIAS
+    value: "delivery-api"
+  - key: CATALOGO_IDENTIDADE_EMISSOR
+    value: "https://identidade-auth-staging.onrender.com"
+  - key: CATALOGO_CORS_ORIGENS_PERMITIDAS
+    value: "https://catalogo-delivery.onrender.com"
+  - key: CARDAPIO_DB_PASSWORD
+    sync: false
+  - key: CATALOGO_IDENTIDADE_MODO
+    value: "identidade"
+  - key: RESTAURANTES_URL
+    value: "https://catalogo-restaurantes.onrender.com"
+  - key: CARDAPIO_DB_USERNAME
+    sync: false
+  - key: CARDAPIO_DB_URL
+    sync: false
+  - key: SERVER_PORT
+    value: "10000"
+  - key: SERVICE
+    value: "cardapio-service"
+  region: oregon
+  healthCheckPath: /actuator/health
+  dockerContext: .
+  dockerfilePath: ./Dockerfile
+  autoDeployTrigger: "off"
+- type: web
+  name: catalogo-restaurantes
+  runtime: docker
+  repo: https://github.com/MarcusV4/CatalogosDelivery
+  branch: main
+  plan: free
+  envVars:
+  - key: CATALOGO_IDENTIDADE_TIMEOUT
+    value: "60s"
+  - key: CATALOGO_IDENTIDADE_RBAC_URL
+    value: "https://identidade-rbac-staging.onrender.com"
+  - key: CATALOGO_IDENTIDADE_AUDIENCIAS
+    value: "delivery-api"
+  - key: CATALOGO_IDENTIDADE_EMISSOR
+    value: "https://identidade-auth-staging.onrender.com"
+  - key: CATALOGO_CORS_ORIGENS_PERMITIDAS
+    value: "https://catalogo-delivery.onrender.com"
+  - key: CATALOGO_IDENTIDADE_MODO
+    value: "identidade"
+  - key: RESTAURANTES_DB_PASSWORD
+    sync: false
+  - key: RESTAURANTES_DB_USERNAME
+    sync: false
+  - key: RESTAURANTES_DB_URL
+    sync: false
+  - key: SERVER_PORT
+    value: "10000"
+  - key: SERVICE
+    value: "restaurantes-service"
+  region: oregon
+  healthCheckPath: /actuator/health
+  dockerContext: .
+  dockerfilePath: ./Dockerfile
+  autoDeployTrigger: "off"
+- type: web
+  name: catalogo-busca
+  runtime: docker
+  repo: https://github.com/MarcusV4/CatalogosDelivery
+  branch: main
+  plan: free
+  envVars:
+  - key: CATALOGO_CORS_ORIGENS_PERMITIDAS
+    value: "https://catalogo-delivery.onrender.com"
+  - key: CARDAPIO_URL
+    value: "https://catalogo-cardapio.onrender.com"
+  - key: RESTAURANTES_URL
+    value: "https://catalogo-restaurantes.onrender.com"
+  - key: SERVER_PORT
+    value: "10000"
+  - key: SERVICE
+    value: "busca-service"
+  region: oregon
+  healthCheckPath: /actuator/health
+  dockerContext: .
+  dockerfilePath: ./Dockerfile
+  autoDeployTrigger: "off"
+- type: web
+  name: catalogo-delivery
+  runtime: static
+  repo: https://github.com/MarcusV4/CatalogosDelivery
+  branch: main
+  envVars:
+  - key: VITE_IDENTIDADE_REDIRECT_URI
+    value: "https://catalogo-delivery.onrender.com/oauth/callback"
+  - key: VITE_IDENTIDADE_CLIENT_ID
+    value: "delivery-app"
+  - key: VITE_API_IDENTIDADE_URL
+    value: "https://identidade-auth-staging.onrender.com"
+  - key: VITE_API_BUSCA_URL
+    value: "https://catalogo-busca.onrender.com"
+  - key: VITE_API_CARDAPIO_URL
+    value: "https://catalogo-cardapio.onrender.com"
+  - key: VITE_API_RESTAURANTES_URL
+    value: "https://catalogo-restaurantes.onrender.com"
+  - key: NODE_VERSION
+    value: "24"
+  buildCommand: npm ci && npm run build
+  staticPublishPath: dist
+  routes:
+  - type: rewrite
+    source: /*
+    destination: /index.html
+  autoDeployTrigger: "off"
+  rootDir: frontend

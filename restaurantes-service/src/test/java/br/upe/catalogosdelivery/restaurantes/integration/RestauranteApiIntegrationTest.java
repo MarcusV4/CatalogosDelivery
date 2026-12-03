@@ -1,6 +1,8 @@
 package br.upe.catalogosdelivery.restaurantes.integration;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.http.HttpHeaders;
@@ -16,10 +18,16 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
 
+import br.upe.catalogosdelivery.restaurantes.RestaurantesApplication;
+
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -81,6 +89,24 @@ class RestauranteApiIntegrationTest {
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
+    }
+
+    @Test
+    void falhaDeMigracaoImpedeASubida(@TempDir Path migracoes) throws IOException {
+        Files.writeString(migracoes.resolve("V999__migracao_invalida.sql"),
+                "select * from tabela_inexistente_para_teste;");
+
+        assertThatThrownBy(() -> {
+            try (var contexto = new SpringApplicationBuilder(RestaurantesApplication.class).run(
+                    "--server.port=0",
+                    "--spring.datasource.url=" + postgres.getJdbcUrl(),
+                    "--spring.datasource.username=" + postgres.getUsername(),
+                    "--spring.datasource.password=" + postgres.getPassword(),
+                    "--spring.flyway.locations=classpath:db/migration,filesystem:" + migracoes.toAbsolutePath().toString().replace('\\', '/'))) {
+                // Fecha o servidor se a inicialização passar inesperadamente.
+            }
+        }).hasStackTraceContaining("V999__migracao_invalida.sql")
+                .hasRootCauseInstanceOf(org.postgresql.util.PSQLException.class);
     }
 
     @Test
