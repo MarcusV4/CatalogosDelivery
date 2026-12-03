@@ -414,7 +414,9 @@ describe('PainelRestaurantes', () => {
 
     cleanup();
     abrirPainel(cliente);
-    await waitFor(() => expect(screen.getByLabelText('Status')).toHaveProperty('value', 'INDISPONIVEL'));
+    await waitFor(() =>
+      expect(screen.getByLabelText('Status')).toHaveProperty('value', 'INDISPONIVEL'),
+    );
 
     perderRespostaDoStatus = false;
     await usuario.selectOptions(screen.getByLabelText('Status'), 'ABERTO');
@@ -425,7 +427,9 @@ describe('PainelRestaurantes', () => {
   it('mantém a lista anterior e avisa quando um detalhe não pode ser confirmado', async () => {
     const usuario = userEvent.setup();
     const cliente = criarQueryClient(vi.fn());
-    cliente.setDefaultOptions({ queries: { ...cliente.getDefaultOptions().queries, retry: false } });
+    cliente.setDefaultOptions({
+      queries: { ...cliente.getDefaultOptions().queries, retry: false },
+    });
     perderRespostaDoStatus = true;
     falharDetalhe = true;
     abrirPainel(cliente);
