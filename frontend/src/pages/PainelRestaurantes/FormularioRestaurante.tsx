@@ -14,6 +14,7 @@ interface FormularioRestauranteProps {
   erro?: string | null;
   aoSalvar: (dados: DadosRestaurante) => void;
   aoCancelar: () => void;
+  valoresIniciais?: Partial<DadosRestaurante>;
 }
 
 interface CamposFormulario {
@@ -38,25 +39,43 @@ interface CamposFormulario {
 const CATEGORIAS = Object.keys(ROTULOS_CATEGORIA_RESTAURANTE) as CategoriaRestaurante[];
 const CAMPOS_OPCIONAIS: ReadonlySet<string> = new Set(['complemento', 'urlImagem', 'pedidoMinimo']);
 
-function camposIniciais(restaurante?: Restaurante | null): CamposFormulario {
+function camposIniciais(
+    restaurante?: Restaurante | null,
+    sugestao?: Partial<DadosRestaurante>,
+): CamposFormulario {
   return {
-    restauranteNome: restaurante?.restauranteNome ?? '',
-    restauranteDesc: restaurante?.restauranteDesc ?? '',
-    logradouro: restaurante?.logradouro ?? '',
-    numero: restaurante?.numero ?? '',
-    complemento: restaurante?.complemento ?? '',
-    bairro: restaurante?.bairro ?? '',
-    cidade: restaurante?.cidade ?? '',
-    estado: restaurante?.estado ?? '',
-    cep: restaurante?.cep ?? '',
-    restauranteTelefone: restaurante?.restauranteTelefone ?? '',
-    taxaEntrega: restaurante ? centavosParaReais(restaurante.taxaEntrega) : '',
+    restauranteNome: restaurante?.restauranteNome ?? sugestao?.restauranteNome ?? '',
+    restauranteDesc: restaurante?.restauranteDesc ?? sugestao?.restauranteDesc ?? '',
+    logradouro: restaurante?.logradouro ?? sugestao?.logradouro ?? '',
+    numero: restaurante?.numero ?? sugestao?.numero ?? '',
+    complemento: restaurante?.complemento ?? sugestao?.complemento ?? '',
+    bairro: restaurante?.bairro ?? sugestao?.bairro ?? '',
+    cidade: restaurante?.cidade ?? sugestao?.cidade ?? '',
+    estado: restaurante?.estado ?? sugestao?.estado ?? '',
+    cep: restaurante?.cep ?? sugestao?.cep ?? '',
+    restauranteTelefone: restaurante?.restauranteTelefone ?? sugestao?.restauranteTelefone ?? '',
+    taxaEntrega: restaurante
+        ? centavosParaReais(restaurante.taxaEntrega)
+        : sugestao?.taxaEntrega != null
+            ? centavosParaReais(sugestao.taxaEntrega)
+            : '',
     pedidoMinimo:
-      restaurante?.pedidoMinimo != null ? centavosParaReais(restaurante.pedidoMinimo) : '',
-    tempoEstimadoMin: restaurante?.tempoEstimadoMin?.toString() ?? '',
-    tempoEstimadoMax: restaurante?.tempoEstimadoMax?.toString() ?? '',
-    urlImagem: restaurante?.urlImagem ?? '',
-    categoriaRestaurante: restaurante?.categoriaRestaurante ?? 'OUTROS',
+        restaurante?.pedidoMinimo != null
+            ? centavosParaReais(restaurante.pedidoMinimo)
+            : sugestao?.pedidoMinimo != null
+                ? centavosParaReais(sugestao.pedidoMinimo)
+                : '',
+    tempoEstimadoMin:
+        restaurante?.tempoEstimadoMin?.toString() ??
+        sugestao?.tempoEstimadoMin?.toString() ??
+        '',
+    tempoEstimadoMax:
+        restaurante?.tempoEstimadoMax?.toString() ??
+        sugestao?.tempoEstimadoMax?.toString() ??
+        '',
+    urlImagem: restaurante?.urlImagem ?? sugestao?.urlImagem ?? '',
+    categoriaRestaurante:
+        restaurante?.categoriaRestaurante ?? sugestao?.categoriaRestaurante ?? 'OUTROS',
   };
 }
 
@@ -65,10 +84,11 @@ export function FormularioRestaurante({
   restaurante,
   salvando,
   erro,
+  valoresIniciais,
   aoSalvar,
   aoCancelar,
 }: FormularioRestauranteProps) {
-  const [campos, setCampos] = useState(() => camposIniciais(restaurante));
+  const [campos, setCampos] = useState(() => camposIniciais(restaurante, valoresIniciais),);
   const [erroLocal, setErroLocal] = useState<string | null>(null);
   const alterar = (chave: keyof CamposFormulario, valor: string) =>
     setCampos((atuais) => ({ ...atuais, [chave]: valor }));

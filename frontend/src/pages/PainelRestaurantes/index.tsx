@@ -1,3 +1,4 @@
+import { buscarSugestaoRestaurante } from '../../services/perfis';
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -12,6 +13,7 @@ import {
   type Restaurante,
   type StatusRestaurante,
   type HorarioFuncionamento,
+  type DadosRestaurante,
   chavesRestaurantes,
   listarHorariosGerenciamento,
   substituirHorarios,
@@ -32,6 +34,7 @@ export function PainelRestaurantes() {
   const [restauranteEditando, setRestauranteEditando] = useState<Restaurante | null>(null);
   const [horariosDoRestaurante, setHorariosDoRestaurante] = useState<Restaurante | null>(null);
   const [errosStatus, setErrosStatus] = useState<Record<number, string>>({});
+
 
   if (usuarioId === null) {
     return (
@@ -84,6 +87,11 @@ function ConteudoPainel({
   const { restaurantes, criar, atualizar, status } = useRestaurantesAdmin(usuarioId);
   const salvandoDados = criar.isPending || atualizar.isPending;
 
+  const [sugestaoRestaurante, setSugestaoRestaurante] =
+      useState<Partial<DadosRestaurante> | undefined>(undefined);
+
+  const [carregandoSugestao, setCarregandoSugestao] = useState(false);
+
   if (restaurantes.isPending) return <Carregando mensagem="Carregando seus restaurantes…" />;
   if (restaurantes.isLoadingError) {
     return (
@@ -100,10 +108,19 @@ function ConteudoPainel({
 
   const itens = restaurantes.data ?? [];
   // Abrir ou fechar um formulário descarta o erro da API de um envio anterior.
-  const abrirCadastro = () => {
+  const abrirCadastro = async () => {
     setRestauranteEditando(null);
     criar.reset();
-    setMostrarCadastro(true);
+    setSugestaoRestaurante(undefined);
+    setCarregandoSugestao(true);
+
+    try {
+      const sugestao = await buscarSugestaoRestaurante(usuarioId);
+      setSugestaoRestaurante(sugestao ?? undefined);
+    } finally {
+      setCarregandoSugestao(false);
+      setMostrarCadastro(true);
+    }
   };
   const fecharCadastro = () => {
     criar.reset();
@@ -145,7 +162,7 @@ function ConteudoPainel({
         </div>
         <Botao
           tamanho="pequeno"
-          disabled={mostrarCadastro || salvandoDados}
+          disabled={mostrarCadastro || salvandoDados || carregandoSugestao}
           onClick={abrirCadastro}
         >
           Novo restaurante
@@ -167,6 +184,7 @@ function ConteudoPainel({
           erro={criar.error ? mensagemDoErroAoSalvar(criar.error) : null}
           aoSalvar={salvarCadastro}
           aoCancelar={fecharCadastro}
+          valoresIniciais={sugestaoRestaurante}
         />
       ) : null}
       {restauranteEditando ? (
@@ -185,7 +203,7 @@ function ConteudoPainel({
           <EstadoMensagem
             tipo="vazio"
             titulo="Você ainda não tem restaurantes cadastrados."
-            descricao="Cadastre seu primeiro restaurante para começar a gerenciá-lo."
+            descricao="Sua conta foi criada. Agora cadastre seu restaurante para aparecer no Catálogo."
             acoes={
               <Botao tamanho="pequeno" onClick={abrirCadastro}>
                 Cadastrar restaurante
