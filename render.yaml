@@ -8,7 +8,7 @@ services:
   plan: free
   envVars:
   - key: CATALOGO_IDENTIDADE_TIMEOUT
-    value: "60s"
+    value: "3s"
   - key: CATALOGO_IDENTIDADE_RBAC_URL
     value: "https://identidade-rbac-staging.onrender.com"
   - key: CATALOGO_IDENTIDADE_AUDIENCIAS
@@ -44,7 +44,7 @@ services:
   plan: free
   envVars:
   - key: CATALOGO_IDENTIDADE_TIMEOUT
-    value: "60s"
+    value: "3s"
   - key: CATALOGO_IDENTIDADE_RBAC_URL
     value: "https://identidade-rbac-staging.onrender.com"
   - key: CATALOGO_IDENTIDADE_AUDIENCIAS
@@ -102,6 +102,10 @@ services:
     value: "https://catalogo-delivery.onrender.com/oauth/callback"
   - key: VITE_IDENTIDADE_CLIENT_ID
     value: "delivery-app"
+  - key: VITE_IDENTIDADE_CADASTRO_URL
+    value: "https://front-delivery-identidade.pages.dev/cadastro?tipo=loja"
+  - key: VITE_IDENTIDADE_SCOPES
+    value: ""
   - key: VITE_API_IDENTIDADE_URL
     value: "https://identidade-auth-staging.onrender.com"
   - key: VITE_API_BUSCA_URL

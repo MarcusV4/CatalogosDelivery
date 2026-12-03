@@ -11,11 +11,15 @@ const failedStatuses = new Set([
   'build_failed', 'pre_deploy_failed', 'update_failed', 'canceled', 'deactivated',
 ]);
 
-export async function confirmDeploy(listDeploys, sha, pause, timeoutMs = 20 * 60_000) {
+export async function confirmDeploy(
+  listDeploys, sha, pause, { previousDeployIds = new Set(), timeoutMs = 20 * 60_000 } = {},
+) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const entries = await listDeploys();
-    const expected = entries.find(({ deploy }) => deploy.commit?.id === sha)?.deploy;
+    const expected = entries.find(({ deploy }) =>
+      deploy.commit?.id === sha && !previousDeployIds.has(deploy.id),
+    )?.deploy;
     if (expected?.status === 'live') return;
     if (failedStatuses.has(expected?.status)) {
       throw new Error(`Deploy ${sha}: ${expected.status}`);
@@ -64,13 +68,14 @@ async function deployAll(env) {
     if (current.name !== service.name) {
       throw new Error(`${service.hookKey} aponta para outro serviço`);
     }
-    await renderApi(`${apiPath}/deploys?limit=1`, apiKey);
+    const deploysPath = `${apiPath}/deploys?limit=20`;
+    const previousDeploys = await renderApi(deploysPath, apiKey);
+    const previousDeployIds = new Set(previousDeploys.map(({ deploy }) => deploy.id));
     hook.searchParams.set('ref', sha);
-    return { ...service, hook, apiPath };
+    return { ...service, hook, deploysPath, previousDeployIds };
   }));
 
-  const createdAfter = new Date().toISOString();
-  const results = await Promise.allSettled(targets.map(async ({ name, path, hook, apiPath }) => {
+  const results = await Promise.allSettled(targets.map(async ({ name, path, hook, deploysPath, previousDeployIds }) => {
     const response = await fetch(hook, {
       method: 'POST',
       redirect: 'error',
@@ -79,11 +84,11 @@ async function deployAll(env) {
     if (!response.ok) throw new Error(`Deploy hook retornou HTTP ${response.status}`);
     console.log(`${name}: deploy solicitado para ${sha}`);
 
-    const query = new URLSearchParams({ createdAfter, limit: '20' });
     await confirmDeploy(
-      () => renderApi(`${apiPath}/deploys?${query}`, apiKey),
+      () => renderApi(deploysPath, apiKey),
       sha,
       () => delay(15_000),
+      { previousDeployIds },
     );
     const health = await fetch(`https://${name}.onrender.com${path}`, {
       redirect: 'manual',

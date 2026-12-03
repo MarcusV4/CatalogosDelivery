@@ -4,6 +4,8 @@ O GitHub Actions valida o commit da `main` com Maven e com os checks do frontend
 
 O Blueprint mantém **Auto-Deploy em Off** porque o GitHub Actions dispara os deploys. Mantenha **Auto Sync** do Blueprint desativado e revise e sincronize mudanças de infraestrutura separadamente, após o CI passar.
 
+Para executar o script de publicação localmente na linha Node 24, use a versão 24.2.0 ou posterior, que inclui `import.meta.main`.
+
 ## Ativar nos serviços existentes
 
 1. No Render, acesse **Settings → Deploy → Deploy Hook** de cada serviço. Os hooks serão cadastrados no GitHub após a adoção do Blueprint, com estes nomes.
@@ -15,9 +17,9 @@ O Blueprint mantém **Auto-Deploy em Off** porque o GitHub Actions dispara os de
    | `catalogo-cardapio` | `RENDER_HOOK_CARDAPIO` |
    | `catalogo-busca` | `RENDER_HOOK_BUSCA` |
 
-2. Crie uma chave no workspace do Render com permissões de leitura dos serviços e deploys. Cadastre-a como `RENDER_API_KEY` no GitHub. Obtenha acesso de um mantenedor se necessário.
+2. Em **Account Settings → API Keys**, crie uma chave para o workspace do Catálogo. Nas permissões, selecione **Read** para **Web and private services, static sites, background workers, and cron jobs** e para **Deployment information**. O workflow usa a chave para consultar serviços e deploys. Cadastre-a como `RENDER_API_KEY` nos secrets do GitHub. [Permissões das chaves no Render](https://render.com/docs/api-keys#permissions)
 3. Integre a implementação à `dev` e aguarde os checks dessa branch. Antes de promover a release de `dev` para `main`, coloque **Auto-Deploy** em **Off** nos quatro serviços. Para ativar o fluxo pela primeira vez, deixe os hooks indisponíveis ao workflow até concluir o passo seguinte, cadastrando-os no GitHub somente depois da adoção do Blueprint. A execução inicial pode falhar no job de deploy por falta dos secrets.
-4. Após a promoção da release e os dois checks verdes na `main`, vincule o Blueprint ao repositório e à branch `main`. Confira na prévia a adoção dos quatro serviços existentes e a preservação dos tipos, planos e conexões. Aplique o Blueprint, mantenha **Auto-Deploy em Off** e desative **Auto Sync**.
+4. Após a promoção da release e os dois checks verdes na `main`, vincule o Blueprint ao repositório e à branch `main`. Confira na prévia a adoção dos quatro serviços existentes e a preservação dos tipos, planos e conexões. Aplique o Blueprint, mantenha **Auto-Deploy em Off** e desative **Auto Sync**. Em **Environment** de Restaurantes e Cardápio, confira se `CATALOGO_IDENTIDADE_TIMEOUT` ficou em `3s`. O limite mantém a espera do backend abaixo do timeout do frontend.
 5. No GitHub, cadastre os hooks em **Settings → Secrets and variables → Actions → New repository secret** e execute novamente o job de deploy do commit atual da `main`, ou valide com o próximo merge. Na aba **Actions**, confira as quatro mensagens de SHA ativo e HTTP 200. As APIs também devem retornar `UP`.
 
 ## Recriar os bancos no Neon
