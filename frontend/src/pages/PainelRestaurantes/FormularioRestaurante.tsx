@@ -40,8 +40,8 @@ const CATEGORIAS = Object.keys(ROTULOS_CATEGORIA_RESTAURANTE) as CategoriaRestau
 const CAMPOS_OPCIONAIS: ReadonlySet<string> = new Set(['complemento', 'urlImagem', 'pedidoMinimo']);
 
 function camposIniciais(
-    restaurante?: Restaurante | null,
-    sugestao?: Partial<DadosRestaurante>,
+  restaurante?: Restaurante | null,
+  sugestao?: Partial<DadosRestaurante>,
 ): CamposFormulario {
   return {
     restauranteNome: restaurante?.restauranteNome ?? sugestao?.restauranteNome ?? '',
@@ -55,27 +55,23 @@ function camposIniciais(
     cep: restaurante?.cep ?? sugestao?.cep ?? '',
     restauranteTelefone: restaurante?.restauranteTelefone ?? sugestao?.restauranteTelefone ?? '',
     taxaEntrega: restaurante
-        ? centavosParaReais(restaurante.taxaEntrega)
-        : sugestao?.taxaEntrega != null
-            ? centavosParaReais(sugestao.taxaEntrega)
-            : '',
+      ? centavosParaReais(restaurante.taxaEntrega)
+      : sugestao?.taxaEntrega != null
+        ? centavosParaReais(sugestao.taxaEntrega)
+        : '',
     pedidoMinimo:
-        restaurante?.pedidoMinimo != null
-            ? centavosParaReais(restaurante.pedidoMinimo)
-            : sugestao?.pedidoMinimo != null
-                ? centavosParaReais(sugestao.pedidoMinimo)
-                : '',
+      restaurante?.pedidoMinimo != null
+        ? centavosParaReais(restaurante.pedidoMinimo)
+        : sugestao?.pedidoMinimo != null
+          ? centavosParaReais(sugestao.pedidoMinimo)
+          : '',
     tempoEstimadoMin:
-        restaurante?.tempoEstimadoMin?.toString() ??
-        sugestao?.tempoEstimadoMin?.toString() ??
-        '',
+      restaurante?.tempoEstimadoMin?.toString() ?? sugestao?.tempoEstimadoMin?.toString() ?? '',
     tempoEstimadoMax:
-        restaurante?.tempoEstimadoMax?.toString() ??
-        sugestao?.tempoEstimadoMax?.toString() ??
-        '',
+      restaurante?.tempoEstimadoMax?.toString() ?? sugestao?.tempoEstimadoMax?.toString() ?? '',
     urlImagem: restaurante?.urlImagem ?? sugestao?.urlImagem ?? '',
     categoriaRestaurante:
-        restaurante?.categoriaRestaurante ?? sugestao?.categoriaRestaurante ?? 'OUTROS',
+      restaurante?.categoriaRestaurante ?? sugestao?.categoriaRestaurante ?? 'OUTROS',
   };
 }
 
@@ -88,7 +84,7 @@ export function FormularioRestaurante({
   aoSalvar,
   aoCancelar,
 }: FormularioRestauranteProps) {
-  const [campos, setCampos] = useState(() => camposIniciais(restaurante, valoresIniciais),);
+  const [campos, setCampos] = useState(() => camposIniciais(restaurante, valoresIniciais));
   const [erroLocal, setErroLocal] = useState<string | null>(null);
   const alterar = (chave: keyof CamposFormulario, valor: string) =>
     setCampos((atuais) => ({ ...atuais, [chave]: valor }));

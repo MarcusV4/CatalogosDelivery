@@ -34,7 +34,6 @@ export function PainelRestaurantes() {
   const [horariosDoRestaurante, setHorariosDoRestaurante] = useState<Restaurante | null>(null);
   const [errosStatus, setErrosStatus] = useState<Record<number, string>>({});
 
-
   if (usuarioId === null) {
     return (
       <section className="painel-restaurantes">
@@ -86,8 +85,9 @@ function ConteudoPainel({
   const { restaurantes, criar, atualizar, status } = useRestaurantesAdmin(usuarioId);
   const salvandoDados = criar.isPending || atualizar.isPending;
 
-  const [sugestaoRestaurante, setSugestaoRestaurante] =
-      useState<Partial<DadosRestaurante> | undefined>(undefined);
+  const [sugestaoRestaurante, setSugestaoRestaurante] = useState<
+    Partial<DadosRestaurante> | undefined
+  >(undefined);
 
   const [carregandoSugestao, setCarregandoSugestao] = useState(false);
 
