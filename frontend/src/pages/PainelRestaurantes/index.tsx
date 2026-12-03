@@ -142,7 +142,11 @@ function ConteudoPainel({
           <h1>Meus restaurantes</h1>
           <p>Atualize os dados, o status e os horários dos seus restaurantes.</p>
         </div>
-        <Botao tamanho="pequeno" disabled={mostrarCadastro || salvandoDados} onClick={abrirCadastro}>
+        <Botao
+          tamanho="pequeno"
+          disabled={mostrarCadastro || salvandoDados}
+          onClick={abrirCadastro}
+        >
           Novo restaurante
         </Botao>
       </header>
@@ -181,7 +185,11 @@ function ConteudoPainel({
             tipo="vazio"
             titulo="Você ainda não tem restaurantes cadastrados."
             descricao="Cadastre seu primeiro restaurante para começar a gerenciá-lo."
-            acoes={<Botao tamanho="pequeno" onClick={abrirCadastro}>Cadastrar restaurante</Botao>}
+            acoes={
+              <Botao tamanho="pequeno" onClick={abrirCadastro}>
+                Cadastrar restaurante
+              </Botao>
+            }
           />
         </div>
       ) : null}
@@ -204,7 +212,11 @@ function ConteudoPainel({
                   </p>
                 </div>
                 <div className="painel-restaurantes__acoes">
-                  <Botao tamanho="pequeno" variante="contorno" onClick={() => abrirEdicao(restaurante)}>
+                  <Botao
+                    tamanho="pequeno"
+                    variante="contorno"
+                    onClick={() => abrirEdicao(restaurante)}
+                  >
                     Editar dados
                   </Botao>
                   <Botao

@@ -16,8 +16,8 @@ O Blueprint mantém **Auto-Deploy em Off** porque o GitHub Actions dispara os de
    | `catalogo-busca` | `RENDER_HOOK_BUSCA` |
 
 2. Crie uma chave no workspace do Render com permissões de leitura dos serviços e deploys. Cadastre-a como `RENDER_API_KEY` no GitHub. Obtenha acesso de um mantenedor se necessário.
-3. Antes de integrar esta mudança, coloque **Auto-Deploy** em **Off** nos quatro serviços. Para ativar o fluxo pela primeira vez, deixe os hooks indisponíveis ao workflow até concluir o passo seguinte, cadastrando-os no GitHub somente depois da adoção do Blueprint. A execução inicial pode falhar no job de deploy por falta dos secrets.
-4. Após o merge e os dois checks verdes na `main`, vincule o Blueprint ao repositório e à branch `main`. Confira na prévia a adoção dos quatro serviços existentes e a preservação dos tipos, planos e conexões. Aplique o Blueprint, mantenha **Auto-Deploy em Off** e desative **Auto Sync**.
+3. Integre a implementação à `dev` e aguarde os checks dessa branch. Antes de promover a release de `dev` para `main`, coloque **Auto-Deploy** em **Off** nos quatro serviços. Para ativar o fluxo pela primeira vez, deixe os hooks indisponíveis ao workflow até concluir o passo seguinte, cadastrando-os no GitHub somente depois da adoção do Blueprint. A execução inicial pode falhar no job de deploy por falta dos secrets.
+4. Após a promoção da release e os dois checks verdes na `main`, vincule o Blueprint ao repositório e à branch `main`. Confira na prévia a adoção dos quatro serviços existentes e a preservação dos tipos, planos e conexões. Aplique o Blueprint, mantenha **Auto-Deploy em Off** e desative **Auto Sync**.
 5. No GitHub, cadastre os hooks em **Settings → Secrets and variables → Actions → New repository secret** e execute novamente o job de deploy do commit atual da `main`, ou valide com o próximo merge. Na aba **Actions**, confira as quatro mensagens de SHA ativo e HTTP 200. As APIs também devem retornar `UP`.
 
 ## Recriar os bancos no Neon

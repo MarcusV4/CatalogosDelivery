@@ -3,7 +3,10 @@ import { SeloSituacao } from '../../../components/SeloSituacao';
 import type { Restaurante } from '../../../services/restaurantes';
 import type { Previsao } from '../../../utils/horarios';
 import { textoEntrega, textoPedidoMinimo, textoTempo } from '../../../utils/restaurante';
-import { EMOJIS_CATEGORIA_RESTAURANTE, ROTULOS_CATEGORIA_RESTAURANTE } from '../../../utils/rotulos';
+import {
+  EMOJIS_CATEGORIA_RESTAURANTE,
+  ROTULOS_CATEGORIA_RESTAURANTE,
+} from '../../../utils/rotulos';
 import { avisoDeFechado } from '../../../utils/situacao';
 
 interface CabecalhoRestauranteProps {
