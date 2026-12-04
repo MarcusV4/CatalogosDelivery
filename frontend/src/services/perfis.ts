@@ -1,3 +1,4 @@
+
 import { requisitar } from './http';
 import type { CategoriaRestaurante, DadosRestaurante } from './restaurantes';
 
@@ -5,6 +6,8 @@ interface RespostaLojaPerfis {
   id: string;
   nome?: string | null;
   descricao?: string | null;
+  telefone?: string | null;
+  url_imagem?: string | null;
   categoria?: string | null;
   taxa_entrega?: number | null;
   tempo_estimado_min?: number | null;
@@ -33,18 +36,24 @@ const CATEGORIAS_PERFIS: Record<string, CategoriaRestaurante> = {
   DOCERIA: 'DOCERIA',
   SORVETERIA: 'SORVETERIA',
   ACAI: 'ACAI',
+  ACAITERIA: 'ACAI',
+  LANCHONETE: 'LANCHONETE',
+  SAUDAVEL: 'COMIDA_SAUDAVEL',
 };
 
-/** Converte os dados públicos da loja em sugestões para o formulário do Catálogo. */
+/** Converte os dados da loja no Perfis em sugestões para o formulário do Catálogo. */
 export function mapearLojaParaRestaurante(loja: RespostaLojaPerfis): Partial<DadosRestaurante> {
   const endereco = loja.endereco;
 
   return {
     ...(loja.nome ? { restauranteNome: loja.nome } : {}),
     ...(loja.descricao ? { restauranteDesc: loja.descricao } : {}),
+    ...(loja.telefone ? { restauranteTelefone: loja.telefone } : {}),
+    ...(loja.url_imagem ? { urlImagem: loja.url_imagem } : {}),
     ...(loja.categoria && CATEGORIAS_PERFIS[loja.categoria]
-      ? { categoriaRestaurante: CATEGORIAS_PERFIS[loja.categoria] }
-      : {}),
+        ? { categoriaRestaurante: CATEGORIAS_PERFIS[loja.categoria] }
+        : {}),
+    ...(loja.taxa_entrega != null ? { taxaEntrega: loja.taxa_entrega } : {}),
     ...(loja.tempo_estimado_min != null ? { tempoEstimadoMin: loja.tempo_estimado_min } : {}),
     ...(loja.tempo_estimado_max != null ? { tempoEstimadoMax: loja.tempo_estimado_max } : {}),
     ...(endereco?.cep ? { cep: endereco.cep } : {}),
@@ -59,20 +68,20 @@ export function mapearLojaParaRestaurante(loja: RespostaLojaPerfis): Partial<Dad
 
 /** Consulta o Perfis com o UUID da sessão. Falhas não impedem o cadastro. */
 export async function buscarSugestaoRestaurante(
-  usuarioId: string,
-  signal?: AbortSignal,
+    usuarioId: string,
+    signal?: AbortSignal,
 ): Promise<Partial<DadosRestaurante> | null> {
   if (!import.meta.env.VITE_API_PERFIS_URL?.trim()) return null;
 
   try {
     const loja = await requisitar<RespostaLojaPerfis>(
-      'perfis',
-      `/lojas/${encodeURIComponent(usuarioId)}`,
-      {
-        exigirAutenticacao: true,
-        signal,
-        timeoutMs: 5000,
-      },
+        'perfis',
+        `/lojas/${encodeURIComponent(usuarioId)}/perfil`,
+        {
+          exigirAutenticacao: true,
+          signal,
+          timeoutMs: 5000,
+        },
     );
 
     return mapearLojaParaRestaurante(loja);
