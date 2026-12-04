@@ -70,6 +70,28 @@ describe('fluxo Authorization Code + PKCE', () => {
     expect(url.searchParams.get('code_challenge')).not.toBe(storage.getItem('oauth.verifier'));
   });
 
+  it.each([true, false])(
+    'escolhe como navegar no histórico (substituir: %s)',
+    async (substituir) => {
+      const replace = vi.fn();
+      const assign = vi.fn();
+      vi.stubGlobal('window', { location: { replace, assign } });
+
+      await iniciarFluxoLogin('/', {
+        config,
+        armazenamento: armazenamentoFake(),
+        requisitar: vi.fn<typeof fetch>().mockResolvedValue(respostaJson(200, metadados)),
+        criptografia: globalThis.crypto,
+        substituir,
+      });
+
+      expect(substituir ? replace : assign).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining(metadados.authorization_endpoint),
+      );
+      expect(substituir ? assign : replace).not.toHaveBeenCalled();
+    },
+  );
+
   it('valida state, troca o código e devolve a rota solicitada', async () => {
     const storage = armazenamentoFake();
     storage.setItem('oauth.state', 'state-validado');

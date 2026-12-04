@@ -30,6 +30,22 @@ describe('RedirecionarSessaoExpirada', () => {
     expect(screen.queryByText('Painel')).toBeNull();
   });
 
+  it('mantém a entrada pelo perfil quando a renovação da sessão antiga falha', () => {
+    render(
+      <MemoryRouter initialEntries={['/entrar?origem=perfil']}>
+        <RedirecionarSessaoExpirada />
+        <Routes>
+          <Route path="/entrar" element={<p>Entrada pelo perfil</p>} />
+          <Route path="/login" element={<LoginComDestino />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    fireEvent(window, new Event('auth:session-expired'));
+
+    expect(screen.getByText('Entrada pelo perfil')).toBeTruthy();
+  });
+
   it('também volta ao login quando a renovação do refresh token falha', () => {
     render(
       <MemoryRouter initialEntries={['/']}>

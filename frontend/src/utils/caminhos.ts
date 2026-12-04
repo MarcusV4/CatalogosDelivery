@@ -2,3 +2,7 @@
 export const caminhos = {
   restaurante: (id: number) => `/restaurante/${id}`,
 };
+
+export function ehEntradaPeloPerfil({ pathname, search }: { pathname: string; search: string }) {
+  return /^\/entrar\/*$/i.test(pathname) && new URLSearchParams(search).get('origem') === 'perfil';
+}
