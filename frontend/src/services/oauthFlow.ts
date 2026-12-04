@@ -17,6 +17,7 @@ interface DependenciasFluxoOAuth {
   config?: ConfiguracaoOAuth;
   armazenamento?: ArmazenamentoTemporarioOAuth;
   requisitar?: typeof fetch;
+  substituir?: boolean;
   redirecionar?: (url: string) => void;
   criptografia?: Crypto;
 }
@@ -51,7 +52,9 @@ export async function iniciarFluxoLogin(
   armazenamento.setItem(CHAVE_RETORNO, caminhoInterno(returnTo));
 
   const destino = criarUrlAutorizacao(metadados.authorization_endpoint, config, state, challenge);
-  (dependencias.redirecionar ?? ((url) => window.location.assign(url)))(destino);
+  if (dependencias.redirecionar) dependencias.redirecionar(destino);
+  else if (dependencias.substituir) window.location.replace(destino);
+  else window.location.assign(destino);
 }
 
 /** Valida state, consome o código OAuth e limpa os dados transitórios mesmo em falhas. */

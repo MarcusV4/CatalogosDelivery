@@ -3,7 +3,7 @@ import { EstadoMensagem } from './components/EstadoMensagem';
 import { Layout } from './components/Layout';
 import { RotaProtegida } from './components/RotaProtegida';
 import { Home } from './pages/Home';
-import { Login, RetornoOAuth } from './pages/Login';
+import { EntradaOAuth, Login, RetornoOAuth } from './pages/Login';
 import { NaoEncontrada } from './pages/NaoEncontrada';
 import { PainelCardapio } from './pages/PainelCardapio';
 import { PainelRestaurantes } from './pages/PainelRestaurantes';
@@ -25,7 +25,7 @@ export const roteador = createBrowserRouter([
       { index: true, element: <Home /> },
       { path: 'login', element: <Login /> },
       // O front da Identidade manda para <nosso domínio>/entrar depois do cadastro e do "Entrar".
-      { path: 'entrar', element: <Navigate to="/login" replace /> },
+      { path: 'entrar', element: <EntradaOAuth /> },
       { path: 'oauth/callback', element: <RetornoOAuth /> },
       { path: 'restaurante/:id', element: <PaginaRestaurante /> },
       {
