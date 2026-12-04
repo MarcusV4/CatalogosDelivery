@@ -133,35 +133,35 @@ describe('requisitar', () => {
   });
 
   it.each([401, 404])(
-      'preserva a sessão do Catálogo quando o Perfis responde %i',
-      async (status) => {
-        definirSessaoAtual({
-          accessToken: 'token-de-usuario',
-          refreshToken: 'refresh',
-          tipo: 'LOJA',
-          usuarioId: 'loja-1',
-          expiraEm: Date.now() + 60_000,
-        });
+    'preserva a sessão do Catálogo quando o Perfis responde %i',
+    async (status) => {
+      definirSessaoAtual({
+        accessToken: 'token-de-usuario',
+        refreshToken: 'refresh',
+        tipo: 'LOJA',
+        usuarioId: 'loja-1',
+        expiraEm: Date.now() + 60_000,
+      });
 
-        const dispatchEvent = vi.fn();
-        vi.stubGlobal('window', { dispatchEvent });
+      const dispatchEvent = vi.fn();
+      vi.stubGlobal('window', { dispatchEvent });
 
-        fetchFalso.mockResolvedValue(
-            respostaJson(status, {
-              erro: true,
-              mensagem: 'Falha no serviço de Perfis.',
-            }),
-        );
+      fetchFalso.mockResolvedValue(
+        respostaJson(status, {
+          erro: true,
+          mensagem: 'Falha no serviço de Perfis.',
+        }),
+      );
 
-        await expect(
-            requisitar('perfis', '/lojas/loja-1/perfil', {
-              exigirAutenticacao: true,
-            }),
-        ).rejects.toMatchObject({ status });
+      await expect(
+        requisitar('perfis', '/lojas/loja-1/perfil', {
+          exigirAutenticacao: true,
+        }),
+      ).rejects.toMatchObject({ status });
 
-        expect(lerSessaoAtual()).not.toBeNull();
-        expect(dispatchEvent).not.toHaveBeenCalled();
-      },
+      expect(lerSessaoAtual()).not.toBeNull();
+      expect(dispatchEvent).not.toHaveBeenCalled();
+    },
   );
 
   it('resolve undefined em respostas 204', async () => {

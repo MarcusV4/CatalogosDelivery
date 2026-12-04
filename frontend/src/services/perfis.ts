@@ -1,4 +1,3 @@
-
 import { requisitar } from './http';
 import type { CategoriaRestaurante, DadosRestaurante } from './restaurantes';
 
@@ -42,9 +41,7 @@ const CATEGORIAS_PERFIS: Record<string, CategoriaRestaurante> = {
 };
 
 /** Converte os dados da loja em sugestões para o formulário do Catálogo. */
-export function mapearLojaParaRestaurante(
-    loja: RespostaLojaPerfis,
-): Partial<DadosRestaurante> {
+export function mapearLojaParaRestaurante(loja: RespostaLojaPerfis): Partial<DadosRestaurante> {
   const endereco = loja.endereco;
 
   return {
@@ -53,15 +50,11 @@ export function mapearLojaParaRestaurante(
     ...(loja.telefone ? { restauranteTelefone: loja.telefone } : {}),
     ...(loja.url_imagem ? { urlImagem: loja.url_imagem } : {}),
     ...(loja.categoria && CATEGORIAS_PERFIS[loja.categoria]
-        ? { categoriaRestaurante: CATEGORIAS_PERFIS[loja.categoria] }
-        : {}),
+      ? { categoriaRestaurante: CATEGORIAS_PERFIS[loja.categoria] }
+      : {}),
     ...(loja.taxa_entrega != null ? { taxaEntrega: loja.taxa_entrega } : {}),
-    ...(loja.tempo_estimado_min != null
-        ? { tempoEstimadoMin: loja.tempo_estimado_min }
-        : {}),
-    ...(loja.tempo_estimado_max != null
-        ? { tempoEstimadoMax: loja.tempo_estimado_max }
-        : {}),
+    ...(loja.tempo_estimado_min != null ? { tempoEstimadoMin: loja.tempo_estimado_min } : {}),
+    ...(loja.tempo_estimado_max != null ? { tempoEstimadoMax: loja.tempo_estimado_max } : {}),
     ...(endereco?.cep ? { cep: endereco.cep } : {}),
     ...(endereco?.logradouro ? { logradouro: endereco.logradouro } : {}),
     ...(endereco?.numero ? { numero: endereco.numero } : {}),
@@ -74,20 +67,20 @@ export function mapearLojaParaRestaurante(
 
 /** Consulta o perfil no serviço de Perfis. Falhas não impedem o cadastro. */
 export async function buscarSugestaoRestaurante(
-    usuarioId: string,
-    signal?: AbortSignal,
+  usuarioId: string,
+  signal?: AbortSignal,
 ): Promise<Partial<DadosRestaurante> | null> {
   if (!import.meta.env.VITE_API_PERFIS_URL?.trim()) return null;
 
   try {
     const loja = await requisitar<RespostaLojaPerfis>(
-        'perfis',
-        `/lojas/${encodeURIComponent(usuarioId)}/perfil`,
-        {
-          exigirAutenticacao: true,
-          signal,
-          timeoutMs: 5000,
-        },
+      'perfis',
+      `/lojas/${encodeURIComponent(usuarioId)}/perfil`,
+      {
+        exigirAutenticacao: true,
+        signal,
+        timeoutMs: 5000,
+      },
     );
 
     return mapearLojaParaRestaurante(loja);

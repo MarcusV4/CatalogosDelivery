@@ -97,8 +97,8 @@ describe('PainelRestaurantes', () => {
       if (url === `${ORIGEM_PERFIS}/lojas/${DONO}/perfil`) {
         if (falharPerfisComStatus !== null) {
           return resposta(
-              { erro: true, mensagem: 'Falha no serviço de Perfis.' },
-              falharPerfisComStatus,
+            { erro: true, mensagem: 'Falha no serviço de Perfis.' },
+            falharPerfisComStatus,
           );
         }
 
@@ -268,7 +268,6 @@ describe('PainelRestaurantes', () => {
     };
     for (const [id, valor] of Object.entries(valores)) {
       const campo = document.getElementById(id) as HTMLInputElement;
-
 
       await usuario.clear(campo);
       await usuario.type(campo, valor);
@@ -526,63 +525,42 @@ describe('PainelRestaurantes', () => {
     await usuario.click(screen.getByRole('button', { name: 'Novo restaurante' }));
 
     await waitFor(() => {
-      expect(screen.getByLabelText('Nome')).toHaveProperty(
-          'value',
-          'Restaurante Pré-preenchido',
-      );
+      expect(screen.getByLabelText('Nome')).toHaveProperty('value', 'Restaurante Pré-preenchido');
     });
 
     expect(document.getElementById('restaurante-descricao')).toHaveProperty(
-        'value',
-        'Descrição vinda do Perfis',
+      'value',
+      'Descrição vinda do Perfis',
     );
-    expect(document.getElementById('restaurante-telefone')).toHaveProperty(
-        'value',
-        '81988887777',
-    );
-    expect(document.getElementById('restaurante-taxa')).toHaveProperty(
-        'value',
-        '0',
-    );
-    expect(document.getElementById('restaurante-cep')).toHaveProperty(
-        'value',
-        '50000-000',
-    );
-    expect(screen.getByLabelText('Categoria')).toHaveProperty(
-        'value',
-        'LANCHONETE',
-    );
+    expect(document.getElementById('restaurante-telefone')).toHaveProperty('value', '81988887777');
+    expect(document.getElementById('restaurante-taxa')).toHaveProperty('value', '0');
+    expect(document.getElementById('restaurante-cep')).toHaveProperty('value', '50000-000');
+    expect(screen.getByLabelText('Categoria')).toHaveProperty('value', 'LANCHONETE');
 
     expect(fetchFalso).toHaveBeenCalledWith(
-        `${ORIGEM_PERFIS}/lojas/${DONO}/perfil`,
-        expect.objectContaining({
-          method: 'GET',
-        }),
+      `${ORIGEM_PERFIS}/lojas/${DONO}/perfil`,
+      expect.objectContaining({
+        method: 'GET',
+      }),
     );
   });
 
-  it.each([401, 404])(
-      'abre o cadastro vazio quando o Perfis responde %i',
-      async (status) => {
-        falharPerfisComStatus = status;
+  it.each([401, 404])('abre o cadastro vazio quando o Perfis responde %i', async (status) => {
+    falharPerfisComStatus = status;
 
-        const usuario = userEvent.setup();
+    const usuario = userEvent.setup();
 
-        abrirPainel();
+    abrirPainel();
 
-        await screen.findByRole('heading', { name: 'Cantina da Praça' });
+    await screen.findByRole('heading', { name: 'Cantina da Praça' });
 
-        await usuario.click(screen.getByRole('button', { name: 'Novo restaurante' }));
+    await usuario.click(screen.getByRole('button', { name: 'Novo restaurante' }));
 
-        await waitFor(() => {
-          expect(screen.getByLabelText('Nome')).toHaveProperty('value', '');
-        });
+    await waitFor(() => {
+      expect(screen.getByLabelText('Nome')).toHaveProperty('value', '');
+    });
 
-        expect(document.getElementById('restaurante-telefone')).toHaveProperty(
-            'value',
-            '',
-        );
-        expect(lerSessaoAtual()).not.toBeNull();
-      },
-  );
+    expect(document.getElementById('restaurante-telefone')).toHaveProperty('value', '');
+    expect(lerSessaoAtual()).not.toBeNull();
+  });
 });

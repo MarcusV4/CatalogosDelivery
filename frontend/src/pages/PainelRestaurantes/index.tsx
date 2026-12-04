@@ -94,9 +94,6 @@ function ConteudoPainel({
   const consultaPerfisEmAndamento = useRef(false);
   const abortControllerPerfis = useRef<AbortController | null>(null);
 
-
-
-
   if (restaurantes.isPending) return <Carregando mensagem="Carregando seus restaurantes…" />;
   if (restaurantes.isLoadingError) {
     return (
@@ -134,7 +131,6 @@ function ConteudoPainel({
 
       setSugestaoRestaurante(sugestao ?? undefined);
       setMostrarCadastro(true);
-
     } finally {
       // só libera os controles se esta ainda for a consulta atual.
       if (abortControllerPerfis.current === controller) {
@@ -234,9 +230,10 @@ function ConteudoPainel({
             descricao="Sua conta foi criada. Agora cadastre seu restaurante para aparecer no Catálogo."
             acoes={
               <Botao
-                  tamanho="pequeno"
-                  disabled={mostrarCadastro || salvandoDados || carregandoSugestao}
-                  onClick={abrirCadastro}>
+                tamanho="pequeno"
+                disabled={mostrarCadastro || salvandoDados || carregandoSugestao}
+                onClick={abrirCadastro}
+              >
                 Cadastrar restaurante
               </Botao>
             }
