@@ -80,15 +80,17 @@ export function ResultadosBusca<T>({
     tituloRef.current?.focus();
   };
 
+  // Com resultados na tela (página anterior ou cache), o aviso de "iniciando" fica no status e a
+  // lista continua visível; sem resultados, quem mostra o aviso é o Carregando.
   const status = isError
     ? ''
-    : atualizando
-      ? iniciando
-        ? AVISO_SERVICOS_INICIANDO
-        : 'Atualizando resultados…'
-      : data
-        ? textoTotal(data.totalElementos, singular, plural)
-        : '';
+    : iniciando && data
+      ? AVISO_SERVICOS_INICIANDO
+      : atualizando
+        ? 'Atualizando resultados…'
+        : data
+          ? textoTotal(data.totalElementos, singular, plural)
+          : '';
 
   const botaoLimpar = comFiltros ? (
     <Botao variante="contorno" onClick={aoLimpar}>

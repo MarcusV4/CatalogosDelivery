@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -227,5 +227,36 @@ describe('Home: 503 com filtros do restaurante', () => {
     expect(screen.queryByText(AVISO_SERVICOS_INICIANDO)).toBeNull();
     expect(screen.queryByText(MENSAGEM_BUSCA_INDISPONIVEL.titulo)).toBeNull();
     expect(chamadas).toBe(2);
+  });
+
+  it('com resultados na tela, avisa que está iniciando sem esconder a lista', async () => {
+    let falhar = false;
+    responder = () =>
+      falhar
+        ? indisponivel()
+        : resposta({
+            conteudo: [PIZZA],
+            pagina: 0,
+            tamanho: 12,
+            totalElementos: 1,
+            totalPaginas: 1,
+          });
+    const cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    cliente.setQueryDefaults(['busca'], { retry: 1, retryDelay: 300 });
+    abrirHome(`/?tipo=pratos&${OUTROS_FILTROS}`, cliente);
+    expect(await screen.findByText('Pizza Margherita')).toBeTruthy();
+
+    // A busca em cache é atualizada e a primeira chamada falha (serviço dormindo).
+    falhar = true;
+    act(() => {
+      void cliente.invalidateQueries({ queryKey: ['busca'] });
+    });
+
+    expect(await screen.findByText(AVISO_SERVICOS_INICIANDO)).toBeTruthy();
+    expect(screen.getByText('Pizza Margherita')).toBeTruthy();
+
+    falhar = false; // a nova tentativa encontra o serviço acordado
+    await waitFor(() => expect(screen.queryByText(AVISO_SERVICOS_INICIANDO)).toBeNull());
+    expect(screen.getByText('Pizza Margherita')).toBeTruthy();
   });
 });
