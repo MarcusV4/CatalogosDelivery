@@ -342,6 +342,12 @@ Abra o `index.html` do módulo que deseja consultar:
 O `verify` falha se algum módulo, ou qualquer classe de service, ficar abaixo de
 75% de cobertura de linhas.
 
+No front, `npm run test:coverage` (em `frontend/`) roda os testes com cobertura do
+Vitest e gera o relatório HTML em `frontend/coverage/index.html` (e o `lcov.info`).
+O comando falha se linhas, statements, funções ou branches ficarem abaixo de 75%.
+A conta inclui os arquivos que nenhum teste importa; ficam de fora só `main.tsx`
+(que apenas monta o React), os `*.d.ts` e os próprios testes.
+
 ### Integração contínua
 
 O workflow `.github/workflows/ci.yml` roda em todo pull request para `dev` ou `main`
@@ -350,11 +356,12 @@ e em todo push nessas duas branches. Ele tem dois jobs:
 | Job | O que verifica |
 |---|---|
 | `Maven verify` | `./mvnw verify` (testes e cobertura mínima do back) |
-| `Frontend` | `npm ci`, `npm run lint`, `npm run format:check`, `npm run test` e `npm run build` |
+| `Frontend` | `npm ci`, `npm run lint`, `npm run format:check`, `npm run test:coverage` (testes e cobertura mínima do front) e `npm run build` |
 
 Na página de cada execução (aba **Actions**), o resumo do job `Maven verify` mostra a
 cobertura de linhas e branches de cada módulo. Os relatórios HTML do JaCoCo ficam no
-artefato `cobertura-backend`. Antes de abrir um PR do front, rode `npm run format`
+artefato `cobertura-backend`. O job `Frontend` faz o mesmo com a cobertura do Vitest,
+no artefato `cobertura-frontend`. Antes de abrir um PR do front, rode `npm run format`
 para o job `Frontend` não falhar na formatação.
 
 ## Frontend
@@ -416,6 +423,7 @@ npm run dev            # http://localhost:5173
 | Comando (em `frontend/`) | O que faz |
 |---|---|
 | `npm run test` | Testes unitários (Vitest) dos utilitários, dos serviços, do client HTTP e do QueryClient |
+| `npm run test:coverage` | Os mesmos testes com cobertura; falha abaixo de 75% (relatório em `coverage/`) |
 | `npm run lint` | ESLint |
 | `npm run format` / `npm run format:check` | Prettier |
 | `npm run build` | Checagem de tipos e build de produção em `dist/` |
