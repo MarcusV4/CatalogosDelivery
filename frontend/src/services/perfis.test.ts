@@ -19,7 +19,7 @@ describe('serviço de Perfis', () => {
       id: 'loja-123',
       nome: 'Minha Pizzaria',
       descricao: 'Pizzas artesanais',
-      telefone: '81999990000',
+      telefone: '(81) 99999-0000',
       url_imagem: 'https://exemplo.com/imagem.png',
       categoria: 'PIZZARIA',
       taxa_entrega: 0,
