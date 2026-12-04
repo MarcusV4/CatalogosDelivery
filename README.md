@@ -578,6 +578,9 @@ A seed não cadastra horários; para ver a semana preenchida, use
 - Todo acesso às APIs passa por `services/http.ts`, que converte o erro padrão
   `{"erro": true, "mensagem": "..."}`, respostas 5xx, falhas de rede e timeout
   (10 s) em `ApiError` (`status` e `message` em português; status `0` sem resposta).
+  **Exceção:** `services/acordarServicos.ts` chama o `/actuator/health` dos três serviços com
+  `fetch` direto (`no-cors`), ao abrir o site, só para acordá-los no Render gratuito. A resposta
+  não é lida e as falhas são ignoradas, então não há erro a converter.
 - **Mensagens na tela** saem sempre de `utils/mensagensErro.ts`, nunca direto de `message`, que
   pode citar o serviço ou a falha de rede:
   - **sem resposta ou 5xx** (`ehIndisponivel`): "{O que} está indisponível no momento. Tente

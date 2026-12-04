@@ -23,6 +23,12 @@ export const MENSAGEM_FILTROS_DO_RESTAURANTE: Mensagem = {
     'Tente de novo ou busque sem esses filtros.',
 };
 
+/**
+ * Enquanto a busca tenta de novo: no Render gratuito, os serviços parados levam minutos para
+ * acordar. Sem prazo: no pior caso (toda chamada no timeout de 10 s), as tentativas passam de 4 min.
+ */
+export const AVISO_SERVICOS_INICIANDO = 'Os serviços estão iniciando. Estamos tentando de novo…';
+
 export const AVISO_DADOS_DO_RESTAURANTE =
   'Alguns dados dos restaurantes não puderam ser carregados agora.';
 
