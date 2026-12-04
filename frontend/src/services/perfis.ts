@@ -36,13 +36,15 @@ const CATEGORIAS_PERFIS: Record<string, CategoriaRestaurante> = {
   DOCERIA: 'DOCERIA',
   SORVETERIA: 'SORVETERIA',
   ACAI: 'ACAI',
-  ACAITERIA: 'ACAI',
   LANCHONETE: 'LANCHONETE',
   SAUDAVEL: 'COMIDA_SAUDAVEL',
+  ACAITERIA: 'ACAI',
 };
 
-/** Converte os dados da loja no Perfis em sugestões para o formulário do Catálogo. */
-export function mapearLojaParaRestaurante(loja: RespostaLojaPerfis): Partial<DadosRestaurante> {
+/** Converte os dados da loja em sugestões para o formulário do Catálogo. */
+export function mapearLojaParaRestaurante(
+    loja: RespostaLojaPerfis,
+): Partial<DadosRestaurante> {
   const endereco = loja.endereco;
 
   return {
@@ -54,8 +56,12 @@ export function mapearLojaParaRestaurante(loja: RespostaLojaPerfis): Partial<Dad
         ? { categoriaRestaurante: CATEGORIAS_PERFIS[loja.categoria] }
         : {}),
     ...(loja.taxa_entrega != null ? { taxaEntrega: loja.taxa_entrega } : {}),
-    ...(loja.tempo_estimado_min != null ? { tempoEstimadoMin: loja.tempo_estimado_min } : {}),
-    ...(loja.tempo_estimado_max != null ? { tempoEstimadoMax: loja.tempo_estimado_max } : {}),
+    ...(loja.tempo_estimado_min != null
+        ? { tempoEstimadoMin: loja.tempo_estimado_min }
+        : {}),
+    ...(loja.tempo_estimado_max != null
+        ? { tempoEstimadoMax: loja.tempo_estimado_max }
+        : {}),
     ...(endereco?.cep ? { cep: endereco.cep } : {}),
     ...(endereco?.logradouro ? { logradouro: endereco.logradouro } : {}),
     ...(endereco?.numero ? { numero: endereco.numero } : {}),
@@ -66,7 +72,7 @@ export function mapearLojaParaRestaurante(loja: RespostaLojaPerfis): Partial<Dad
   };
 }
 
-/** Consulta o Perfis com o UUID da sessão. Falhas não impedem o cadastro. */
+/** Consulta o perfil no serviço de Perfis. Falhas não impedem o cadastro. */
 export async function buscarSugestaoRestaurante(
     usuarioId: string,
     signal?: AbortSignal,
@@ -86,7 +92,7 @@ export async function buscarSugestaoRestaurante(
 
     return mapearLojaParaRestaurante(loja);
   } catch {
-    // O formulário deve continuar disponível mesmo se o Perfis falhar.
+    // O formulário continua disponível mesmo se o Perfis falhar.
     return null;
   }
 }
