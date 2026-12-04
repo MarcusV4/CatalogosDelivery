@@ -21,6 +21,7 @@ describe('requisitar', () => {
   const fetchFalso = vi.fn<typeof fetch>();
 
   beforeEach(() => {
+    vi.stubEnv('VITE_API_PERFIS_URL', 'http://localhost:8001/');
     vi.stubEnv('VITE_API_RESTAURANTES_URL', `${ORIGEM}/`);
     vi.stubGlobal('fetch', fetchFalso);
   });
@@ -130,6 +131,38 @@ describe('requisitar', () => {
       expect.objectContaining({ type: 'auth:unauthorized' }),
     );
   });
+
+  it.each([401, 404])(
+      'preserva a sessão do Catálogo quando o Perfis responde %i',
+      async (status) => {
+        definirSessaoAtual({
+          accessToken: 'token-de-usuario',
+          refreshToken: 'refresh',
+          tipo: 'LOJA',
+          usuarioId: 'loja-1',
+          expiraEm: Date.now() + 60_000,
+        });
+
+        const dispatchEvent = vi.fn();
+        vi.stubGlobal('window', { dispatchEvent });
+
+        fetchFalso.mockResolvedValue(
+            respostaJson(status, {
+              erro: true,
+              mensagem: 'Falha no serviço de Perfis.',
+            }),
+        );
+
+        await expect(
+            requisitar('perfis', '/lojas/loja-1/perfil', {
+              exigirAutenticacao: true,
+            }),
+        ).rejects.toMatchObject({ status });
+
+        expect(lerSessaoAtual()).not.toBeNull();
+        expect(dispatchEvent).not.toHaveBeenCalled();
+      },
+  );
 
   it('resolve undefined em respostas 204', async () => {
     fetchFalso.mockResolvedValue(new Response(null, { status: 204 }));
