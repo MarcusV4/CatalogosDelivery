@@ -263,12 +263,14 @@ function ConteudoPainel({
                     tamanho="pequeno"
                     variante="contorno"
                     onClick={() => abrirEdicao(restaurante)}
+                    disabled={carregandoSugestao}
                   >
                     Editar dados
                   </Botao>
                   <Botao
                     tamanho="pequeno"
                     variante="contorno"
+                    disabled={carregandoSugestao}
                     onClick={() => {
                       setMostrarCadastro(false);
                       setRestauranteEditando(null);
