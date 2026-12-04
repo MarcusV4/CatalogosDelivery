@@ -47,9 +47,7 @@ export function mapearLojaParaRestaurante(loja: RespostaLojaPerfis): Partial<Dad
   return {
     ...(loja.nome ? { restauranteNome: loja.nome } : {}),
     ...(loja.descricao ? { restauranteDesc: loja.descricao } : {}),
-    ...(loja.telefone
-        ? { restauranteTelefone: loja.telefone.replace(/\D/g, '') }
-        : {}),
+    ...(loja.telefone ? { restauranteTelefone: loja.telefone.replace(/\D/g, '') } : {}),
     ...(loja.url_imagem ? { urlImagem: loja.url_imagem } : {}),
     ...(loja.categoria && CATEGORIAS_PERFIS[loja.categoria]
       ? { categoriaRestaurante: CATEGORIAS_PERFIS[loja.categoria] }
