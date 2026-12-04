@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Botao } from '../../components/Botao';
 import { Carregando } from '../../components/Carregando';
 import { useAutenticacao } from '../../hooks/useAutenticacao';
@@ -60,6 +60,48 @@ export function Login() {
       ) : null}
     </section>
   );
+}
+
+export function EntradaOAuth() {
+  const [parametros] = useSearchParams();
+  return parametros.get('origem') === 'perfil' ? (
+    <LoginPeloPerfil />
+  ) : (
+    <Navigate to="/login" replace />
+  );
+}
+
+function LoginPeloPerfil() {
+  useTituloPagina('Entrar no Catálogo');
+  const { sessao, erro, entrar } = useAutenticacao();
+  const navegar = useNavigate();
+  const iniciado = useRef(false);
+
+  useEffect(() => {
+    if (iniciado.current) return;
+    iniciado.current = true;
+
+    if (sessao && sessao.expiraEm > Date.now()) {
+      void navegar('/', { replace: true });
+      return;
+    }
+
+    void entrar('/');
+  }, [sessao, entrar, navegar]);
+
+  if (erro) {
+    return (
+      <section className="cartao login" aria-labelledby="entrada-titulo">
+        <h1 id="entrada-titulo">Não foi possível entrar</h1>
+        <p className="login__erro" role="alert">
+          {erro}
+        </p>
+        <Botao onClick={() => void entrar('/')}>Tentar novamente</Botao>
+      </section>
+    );
+  }
+
+  return <Carregando mensagem="Abrindo o Catálogo…" />;
 }
 
 /** Callback do Authorization Code: valida state e finaliza a sessão antes de navegar. */

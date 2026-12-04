@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
-import { isValidElement, type ReactNode } from 'react';
-import { Navigate } from 'react-router-dom';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { StrictMode, isValidElement, type ReactNode } from 'react';
+import { MemoryRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { RotaProtegida } from './components/RotaProtegida';
 import { PainelCardapio } from './pages/PainelCardapio';
 import { PainelRestaurantes } from './pages/PainelRestaurantes';
@@ -37,14 +38,69 @@ describe('rotas do painel', () => {
   });
 });
 
-describe('rotas de login', () => {
-  it('aceita /entrar, para onde o front da Identidade manda depois do cadastro', () => {
-    const rotaEntrar = roteador.routes[0]?.children?.find((rota) => rota.path === 'entrar');
+const autenticacao = vi.hoisted(() => ({
+  entrar: vi.fn(),
+  sessao: null as null | { expiraEm: number },
+  erro: null as string | null,
+}));
 
-    expect(tipoDoElemento(rotaEntrar?.element)).toBe(Navigate);
-    expect(isValidElement<{ to: string }>(rotaEntrar?.element) && rotaEntrar.element.props.to).toBe(
-      '/login',
+vi.mock('./hooks/useAutenticacao', () => ({ useAutenticacao: () => autenticacao }));
+
+afterEach(() => {
+  cleanup();
+  autenticacao.entrar.mockReset();
+  autenticacao.sessao = null;
+  autenticacao.erro = null;
+});
+
+describe('rotas de login', () => {
+  function abrirEntrada(url: string) {
+    const rotaEntrar = roteador.routes[0]?.children?.find((rota) => rota.path === 'entrar');
+    render(
+      <StrictMode>
+        <MemoryRouter initialEntries={[url]}>
+          <Routes>
+            <Route path="entrar" element={rotaEntrar?.element} />
+            <Route path="login" element={<p>Login manual</p>} />
+            <Route index element={<p>Home</p>} />
+          </Routes>
+        </MemoryRouter>
+      </StrictMode>,
     );
+  }
+
+  it('envia /entrar sem origem de perfil para o login manual', () => {
+    abrirEntrada('/entrar');
+    expect(screen.getByText('Login manual')).toBeTruthy();
+    expect(autenticacao.entrar).not.toHaveBeenCalled();
+  });
+
+  it('inicia o OAuth pelo perfil uma única vez e usa a home como destino', () => {
+    abrirEntrada('/entrar?origem=perfil');
+    expect(autenticacao.entrar).toHaveBeenCalledExactlyOnceWith('/');
+  });
+
+  it('abre a home se a sessão local estiver válida', () => {
+    autenticacao.sessao = { expiraEm: Date.now() + 60_000 };
+    abrirEntrada('/entrar?origem=perfil');
+    expect(screen.getByText('Home')).toBeTruthy();
+    expect(autenticacao.entrar).not.toHaveBeenCalled();
+  });
+
+  it('inicia o OAuth se a sessão local tiver expirado', () => {
+    autenticacao.sessao = { expiraEm: Date.now() - 60_000 };
+    abrirEntrada('/entrar?origem=perfil');
+    expect(autenticacao.entrar).toHaveBeenCalledExactlyOnceWith('/');
+  });
+
+  it('mostra a falha e só inicia outra tentativa após o clique', () => {
+    autenticacao.erro = 'Serviço indisponível';
+    abrirEntrada('/entrar?origem=perfil');
+    expect(screen.getByRole('alert').textContent).toBe('Serviço indisponível');
+    expect(autenticacao.entrar).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+    expect(autenticacao.entrar).toHaveBeenCalledTimes(2);
   });
 });
 
