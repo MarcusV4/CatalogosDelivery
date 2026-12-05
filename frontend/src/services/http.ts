@@ -104,7 +104,7 @@ export async function requisitar<T>(
   }
 
   if (!resposta.ok) {
-    if (resposta.status === 401 && sessao) {
+    if (resposta.status === 401 && sessao && servico !== 'perfis') {
       limparSessaoAtual();
       if (typeof window !== 'undefined') window.dispatchEvent(new Event('auth:unauthorized'));
     }

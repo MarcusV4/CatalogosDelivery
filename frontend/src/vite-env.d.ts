@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
+  readonly VITE_API_PERFIS_URL?: string;
   readonly VITE_API_RESTAURANTES_URL?: string;
   readonly VITE_API_CARDAPIO_URL?: string;
   readonly VITE_API_BUSCA_URL?: string;
