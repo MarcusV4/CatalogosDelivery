@@ -29,6 +29,26 @@ O módulo `catalogo-common` é uma biblioteca compartilhada (não é um serviço
 
 > As portas seguem a sugestão `8000 + 3 × (equipe − 1) + n` (Equipe 2 → 8004–8006) e ainda dependem do alinhamento da turma (#20). Todas podem ser trocadas pelo `.env`.
 
+## Decisões arquiteturais (ADRs)
+
+Cada decisão está registrada em `docs/adr/` como um ADR (*Architecture Decision Record*), com
+contexto, decisão e trade-offs (o que ganhamos e o que pagamos em troca).
+
+| ADR | Decisão |
+|---|---|
+| [0001](docs/adr/0001-tres-microsservicos.md) | Separar o Catálogo em 3 microsserviços (Restaurantes, Cardápio e Busca) |
+| [0002](docs/adr/0002-banco-por-servico.md) | Um banco por serviço, sem JOIN entre bancos |
+| [0003](docs/adr/0003-busca-sem-banco.md) | Busca sem banco, agregando por HTTP em tempo real |
+| [0004](docs/adr/0004-comunicacao-sincrona-http.md) | Comunicação síncrona por HTTP/REST, sem mensageria |
+| [0005](docs/adr/0005-biblioteca-catalogo-common.md) | Biblioteca compartilhada `catalogo-common` |
+| [0006](docs/adr/0006-autenticacao-delegada-identidade.md) | Autenticação delegada à Identidade, com JWKS + RBAC e falha fechada |
+| [0007](docs/adr/0007-divisao-dados-perfis.md) | Divisão de dados com o Perfis, ligados pelo `ownerUserId` |
+| [0008](docs/adr/0008-centavos-e-iso-8601.md) | Valores monetários em centavos e datas em ISO 8601 |
+| [0009](docs/adr/0009-resiliencia-sem-circuit-breaker.md) | Resiliência com timeouts, respostas parciais e 503, sem *circuit breaker* |
+| [0010](docs/adr/0010-flyway-com-ddl-auto.md) | Flyway para as migrações, junto com o `ddl-auto` |
+| [0011](docs/adr/0011-front-spa-sessao-em-memoria.md) | Front SPA (React + Vite) com a sessão só em memória |
+| [0012](docs/adr/0012-hospedagem-render-gratuito.md) | Hospedagem no Render, no plano gratuito |
+
 ## Como os serviços conversam
 
 - **Cardápio → Restaurantes:** ao cadastrar um produto, o Cardápio valida o restaurante em `GET /api/restaurantes/{id}`. O cardápio do restaurante é criado automaticamente no primeiro produto.
