@@ -29,6 +29,26 @@ O módulo `catalogo-common` é uma biblioteca compartilhada (não é um serviço
 
 > As portas seguem a sugestão `8000 + 3 × (equipe − 1) + n` (Equipe 2 → 8004–8006) e ainda dependem do alinhamento da turma (#20). Todas podem ser trocadas pelo `.env`.
 
+## Decisões arquiteturais (ADRs)
+
+Cada decisão está registrada em `docs/adr/` como um ADR (*Architecture Decision Record*), com
+contexto, decisão e trade-offs (o que ganhamos e o que pagamos em troca).
+
+| ADR | Decisão |
+|---|---|
+| [0001](docs/adr/0001-tres-microsservicos.md) | Separar o Catálogo em 3 microsserviços (Restaurantes, Cardápio e Busca) |
+| [0002](docs/adr/0002-banco-por-servico.md) | Um banco por serviço, sem JOIN entre bancos |
+| [0003](docs/adr/0003-busca-sem-banco.md) | Busca sem banco, agregando por HTTP em tempo real |
+| [0004](docs/adr/0004-comunicacao-sincrona-http.md) | Comunicação síncrona por HTTP/REST, sem mensageria |
+| [0005](docs/adr/0005-biblioteca-catalogo-common.md) | Biblioteca compartilhada `catalogo-common` |
+| [0006](docs/adr/0006-autenticacao-delegada-identidade.md) | Autenticação delegada à Identidade, com JWKS + RBAC e falha fechada |
+| [0007](docs/adr/0007-divisao-dados-perfis.md) | Divisão de dados com o Perfis, ligados pelo `ownerUserId` |
+| [0008](docs/adr/0008-centavos-e-iso-8601.md) | Valores monetários em centavos e datas em ISO 8601 |
+| [0009](docs/adr/0009-resiliencia-sem-circuit-breaker.md) | Resiliência com timeouts, respostas parciais e 503, sem *circuit breaker* |
+| [0010](docs/adr/0010-flyway-com-ddl-auto.md) | Flyway para as migrações, junto com o `ddl-auto` |
+| [0011](docs/adr/0011-front-spa-sessao-em-memoria.md) | Front SPA (React + Vite) com a sessão só em memória |
+| [0012](docs/adr/0012-hospedagem-render-gratuito.md) | Hospedagem no Render, no plano gratuito |
+
 ## Como os serviços conversam
 
 - **Cardápio → Restaurantes:** ao cadastrar um produto, o Cardápio valida o restaurante em `GET /api/restaurantes/{id}`. O cardápio do restaurante é criado automaticamente no primeiro produto.
@@ -342,6 +362,12 @@ Abra o `index.html` do módulo que deseja consultar:
 O `verify` falha se algum módulo, ou qualquer classe de service, ficar abaixo de
 75% de cobertura de linhas.
 
+No front, `npm run test:coverage` (em `frontend/`) roda os testes com cobertura do
+Vitest e gera o relatório HTML em `frontend/coverage/index.html` (e o `lcov.info`).
+O comando falha se linhas, statements, funções ou branches ficarem abaixo de 75%.
+A conta inclui os arquivos que nenhum teste importa; ficam de fora só `main.tsx`
+(que apenas monta o React), os `*.d.ts` e os próprios testes.
+
 ### Integração contínua
 
 O workflow `.github/workflows/ci.yml` roda em todo pull request para `dev` ou `main`
@@ -350,11 +376,12 @@ e em todo push nessas duas branches. Ele tem dois jobs:
 | Job | O que verifica |
 |---|---|
 | `Maven verify` | `./mvnw verify` (testes e cobertura mínima do back) |
-| `Frontend` | `npm ci`, `npm run lint`, `npm run format:check`, `npm run test` e `npm run build` |
+| `Frontend` | `npm ci`, `npm run lint`, `npm run format:check`, `npm run test:coverage` (testes e cobertura mínima do front) e `npm run build` |
 
 Na página de cada execução (aba **Actions**), o resumo do job `Maven verify` mostra a
 cobertura de linhas e branches de cada módulo. Os relatórios HTML do JaCoCo ficam no
-artefato `cobertura-backend`. Antes de abrir um PR do front, rode `npm run format`
+artefato `cobertura-backend`. O job `Frontend` faz o mesmo com a cobertura do Vitest,
+no artefato `cobertura-frontend`. Antes de abrir um PR do front, rode `npm run format`
 para o job `Frontend` não falhar na formatação.
 
 ## Frontend
@@ -416,6 +443,7 @@ npm run dev            # http://localhost:5173
 | Comando (em `frontend/`) | O que faz |
 |---|---|
 | `npm run test` | Testes unitários (Vitest) dos utilitários, dos serviços, do client HTTP e do QueryClient |
+| `npm run test:coverage` | Os mesmos testes com cobertura; falha abaixo de 75% (relatório em `coverage/`) |
 | `npm run lint` | ESLint |
 | `npm run format` / `npm run format:check` | Prettier |
 | `npm run build` | Checagem de tipos e build de produção em `dist/` |
@@ -570,6 +598,9 @@ A seed não cadastra horários; para ver a semana preenchida, use
 - Todo acesso às APIs passa por `services/http.ts`, que converte o erro padrão
   `{"erro": true, "mensagem": "..."}`, respostas 5xx, falhas de rede e timeout
   (10 s) em `ApiError` (`status` e `message` em português; status `0` sem resposta).
+  **Exceção:** `services/acordarServicos.ts` chama o `/actuator/health` dos três serviços com
+  `fetch` direto (`no-cors`), ao abrir o site, só para acordá-los no Render gratuito. A resposta
+  não é lida e as falhas são ignoradas, então não há erro a converter.
 - **Mensagens na tela** saem sempre de `utils/mensagensErro.ts`, nunca direto de `message`, que
   pode citar o serviço ou a falha de rede:
   - **sem resposta ou 5xx** (`ehIndisponivel`): "{O que} está indisponível no momento. Tente

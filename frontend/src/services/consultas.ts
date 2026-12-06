@@ -4,6 +4,7 @@ import {
   mensagemDoErro,
   mensagemDoErroAoSalvar,
 } from '../utils/mensagensErro';
+import { chavesBusca } from './busca';
 import { ApiError } from './http';
 
 /** `meta: { silenciarErro: true }` desliga o toast automático quando a tela trata o erro. */
@@ -28,6 +29,28 @@ export function deveTentarDeNovo(falhas: number, erro: unknown): boolean {
     return false;
   }
   return falhas < MAXIMO_DE_NOVAS_TENTATIVAS;
+}
+
+/**
+ * No plano gratuito do Render os serviços dormem sem uso e levam até ~3 min para acordar
+ * (issue #95). Na busca, que só lê, insistir é seguro: com os intervalos de
+ * {@link intervaloAoAcordar}, as novas tentativas cobrem esse tempo.
+ */
+const NOVAS_TENTATIVAS_AO_ACORDAR = 15;
+const PRIMEIRO_INTERVALO_MS = 2_000;
+const INTERVALO_MAXIMO_MS = 10_000;
+
+/** Na busca, falhas de rede e 5xx são repetidas por mais tempo; 4xx seguem sem nova tentativa. */
+export function deveTentarDeNovoNaBusca(falhas: number, erro: unknown): boolean {
+  if (erro instanceof ApiError && erro.ehIndisponivel) {
+    return falhas < NOVAS_TENTATIVAS_AO_ACORDAR;
+  }
+  return deveTentarDeNovo(falhas, erro);
+}
+
+/** Espera antes da nova tentativa: 2 s, 4 s, 8 s e depois 10 s. */
+export function intervaloAoAcordar(tentativa: number): number {
+  return Math.min(PRIMEIRO_INTERVALO_MS * 2 ** tentativa, INTERVALO_MAXIMO_MS);
 }
 
 /** QueryClient da aplicação: erros de consultas e mutações vão para o toast via `notificarErro`. */
@@ -61,6 +84,11 @@ export function criarQueryClient(notificarErro: (mensagem: string) => void): Que
       },
       mutations: { retry: false },
     },
+  });
+  // Só as consultas da busca (chaves que começam com ['busca']) insistem por mais tempo.
+  cliente.setQueryDefaults(chavesBusca.todos, {
+    retry: deveTentarDeNovoNaBusca,
+    retryDelay: intervaloAoAcordar,
   });
   return cliente;
 }

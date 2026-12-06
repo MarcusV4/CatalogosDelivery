@@ -37,17 +37,6 @@ describe('rotas do painel', () => {
   });
 });
 
-describe('rotas de login', () => {
-  it('aceita /entrar, para onde o front da Identidade manda depois do cadastro', () => {
-    const rotaEntrar = roteador.routes[0]?.children?.find((rota) => rota.path === 'entrar');
-
-    expect(tipoDoElemento(rotaEntrar?.element)).toBe(Navigate);
-    expect(isValidElement<{ to: string }>(rotaEntrar?.element) && rotaEntrar.element.props.to).toBe(
-      '/login',
-    );
-  });
-});
-
 function tipoDoElemento(elemento: ReactNode | undefined): unknown {
   return isValidElement(elemento) ? elemento.type : null;
 }

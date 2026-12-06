@@ -1,4 +1,5 @@
-import { useState, type Dispatch, type SetStateAction } from 'react';
+import { buscarSugestaoRestaurante } from '../../services/perfis';
+import { useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Botao } from '../../components/Botao';
@@ -12,6 +13,7 @@ import {
   type Restaurante,
   type StatusRestaurante,
   type HorarioFuncionamento,
+  type DadosRestaurante,
   chavesRestaurantes,
   listarHorariosGerenciamento,
   substituirHorarios,
@@ -83,6 +85,15 @@ function ConteudoPainel({
   const { restaurantes, criar, atualizar, status } = useRestaurantesAdmin(usuarioId);
   const salvandoDados = criar.isPending || atualizar.isPending;
 
+  const [sugestaoRestaurante, setSugestaoRestaurante] = useState<
+    Partial<DadosRestaurante> | undefined
+  >(undefined);
+
+  const [carregandoSugestao, setCarregandoSugestao] = useState(false);
+
+  const consultaPerfisEmAndamento = useRef(false);
+  const abortControllerPerfis = useRef<AbortController | null>(null);
+
   if (restaurantes.isPending) return <Carregando mensagem="Carregando seus restaurantes…" />;
   if (restaurantes.isLoadingError) {
     return (
@@ -99,12 +110,43 @@ function ConteudoPainel({
 
   const itens = restaurantes.data ?? [];
   // Abrir ou fechar um formulário descarta o erro da API de um envio anterior.
-  const abrirCadastro = () => {
+  const abrirCadastro = async () => {
+    if (consultaPerfisEmAndamento.current) return;
+
+    consultaPerfisEmAndamento.current = true;
+
+    const controller = new AbortController();
+    abortControllerPerfis.current = controller;
+
     setRestauranteEditando(null);
     criar.reset();
-    setMostrarCadastro(true);
+    setSugestaoRestaurante(undefined);
+    setCarregandoSugestao(true);
+
+    try {
+      const sugestao = await buscarSugestaoRestaurante(usuarioId, controller.signal);
+
+      // se o usuario cancelou nao abre o formulario.
+      if (controller.signal.aborted) return;
+
+      setSugestaoRestaurante(sugestao ?? undefined);
+      setMostrarCadastro(true);
+    } finally {
+      // só libera os controles se esta ainda for a consulta atual.
+      if (abortControllerPerfis.current === controller) {
+        abortControllerPerfis.current = null;
+        consultaPerfisEmAndamento.current = false;
+        setCarregandoSugestao(false);
+      }
+    }
   };
   const fecharCadastro = () => {
+    abortControllerPerfis.current?.abort();
+    abortControllerPerfis.current = null;
+    consultaPerfisEmAndamento.current = false;
+
+    setCarregandoSugestao(false);
+    setSugestaoRestaurante(undefined);
     criar.reset();
     setMostrarCadastro(false);
   };
@@ -144,7 +186,7 @@ function ConteudoPainel({
         </div>
         <Botao
           tamanho="pequeno"
-          disabled={mostrarCadastro || salvandoDados}
+          disabled={mostrarCadastro || salvandoDados || carregandoSugestao}
           onClick={abrirCadastro}
         >
           Novo restaurante
@@ -166,6 +208,7 @@ function ConteudoPainel({
           erro={criar.error ? mensagemDoErroAoSalvar(criar.error) : null}
           aoSalvar={salvarCadastro}
           aoCancelar={fecharCadastro}
+          valoresIniciais={sugestaoRestaurante}
         />
       ) : null}
       {restauranteEditando ? (
@@ -184,9 +227,13 @@ function ConteudoPainel({
           <EstadoMensagem
             tipo="vazio"
             titulo="Você ainda não tem restaurantes cadastrados."
-            descricao="Cadastre seu primeiro restaurante para começar a gerenciá-lo."
+            descricao="Sua conta foi criada. Agora cadastre seu restaurante para aparecer no Catálogo."
             acoes={
-              <Botao tamanho="pequeno" onClick={abrirCadastro}>
+              <Botao
+                tamanho="pequeno"
+                disabled={mostrarCadastro || salvandoDados || carregandoSugestao}
+                onClick={abrirCadastro}
+              >
                 Cadastrar restaurante
               </Botao>
             }
@@ -216,12 +263,14 @@ function ConteudoPainel({
                     tamanho="pequeno"
                     variante="contorno"
                     onClick={() => abrirEdicao(restaurante)}
+                    disabled={carregandoSugestao}
                   >
                     Editar dados
                   </Botao>
                   <Botao
                     tamanho="pequeno"
                     variante="contorno"
+                    disabled={carregandoSugestao}
                     onClick={() => {
                       setMostrarCadastro(false);
                       setRestauranteEditando(null);

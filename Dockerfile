@@ -26,5 +26,10 @@ RUN apt-get update \
 WORKDIR /app
 COPY --from=build /app.jar app.jar
 
+# No Render gratuito (fração de CPU), a subida é o gargalo do cold start (issue #95).
+# TieredStopAtLevel=1 usa só o compilador rápido (C1): sobe e "aquece" mais rápido, com pico de
+# desempenho menor, que não faz falta aqui. Para trocar, defina JAVA_OPTS no ambiente.
+ENV JAVA_OPTS="-XX:TieredStopAtLevel=1"
+
 USER 10001:10001
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]

@@ -4,7 +4,11 @@ import { Carregando } from '../../../components/Carregando';
 import { Botao } from '../../../components/Botao';
 import { EstadoMensagem } from '../../../components/EstadoMensagem';
 import type { Pagina } from '../../../services/busca';
-import { mensagemDeErroDaBusca, mensagemDeVazio } from '../../../utils/mensagensBusca';
+import {
+  AVISO_SERVICOS_INICIANDO,
+  mensagemDeErroDaBusca,
+  mensagemDeVazio,
+} from '../../../utils/mensagensBusca';
 import type { Mensagem } from '../../../utils/mensagensErro';
 import { corrigirPagina, textoTotal } from '../../../utils/paginacao';
 import { Paginacao } from './Paginacao';
@@ -58,8 +62,11 @@ export function ResultadosBusca<T>({
   alternativaAoErro,
 }: ResultadosBuscaProps<T>) {
   const tituloRef = useRef<HTMLHeadingElement>(null);
-  const { data, error, isPending, isError, isPlaceholderData, refetch } = consulta;
+  const { data, error, failureCount, isFetching, isPending, isError, isPlaceholderData, refetch } =
+    consulta;
   const atualizando = isPlaceholderData;
+  /** Já falhou e está tentando de novo: provavelmente um serviço acordando (issue #95). */
+  const iniciando = isFetching && failureCount > 0;
   const paginaCorrigida = data && !atualizando ? corrigirPagina(pagina, data.totalPaginas) : null;
 
   useEffect(() => {
@@ -73,13 +80,17 @@ export function ResultadosBusca<T>({
     tituloRef.current?.focus();
   };
 
+  // Com resultados na tela (página anterior ou cache), o aviso de "iniciando" fica no status e a
+  // lista continua visível; sem resultados, quem mostra o aviso é o Carregando.
   const status = isError
     ? ''
-    : atualizando
-      ? 'Atualizando resultados…'
-      : data
-        ? textoTotal(data.totalElementos, singular, plural)
-        : '';
+    : iniciando && data
+      ? AVISO_SERVICOS_INICIANDO
+      : atualizando
+        ? 'Atualizando resultados…'
+        : data
+          ? textoTotal(data.totalElementos, singular, plural)
+          : '';
 
   const botaoLimpar = comFiltros ? (
     <Botao variante="contorno" onClick={aoLimpar}>
@@ -89,7 +100,9 @@ export function ResultadosBusca<T>({
 
   let conteudo: ReactNode;
   if (isPending || paginaCorrigida !== null) {
-    conteudo = <Carregando mensagem={`Buscando ${plural}…`} />;
+    conteudo = (
+      <Carregando mensagem={iniciando ? AVISO_SERVICOS_INICIANDO : `Buscando ${plural}…`} />
+    );
   } else if (isError) {
     const { titulo: tituloErro, descricao } =
       alternativaAoErro?.mensagem ?? mensagemDeErroDaBusca(error);
