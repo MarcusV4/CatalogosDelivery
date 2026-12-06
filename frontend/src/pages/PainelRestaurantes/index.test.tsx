@@ -7,12 +7,13 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ContextoAutenticacao } from '../../context/autenticacaoContexto';
 import { NotificacaoProvider } from '../../context/NotificacaoProvider';
 import { criarQueryClient } from '../../services/consultas';
-import { definirSessaoAtual, limparSessaoAtual } from '../../services/oauth';
+import { definirSessaoAtual, limparSessaoAtual, lerSessaoAtual } from '../../services/oauth';
 import { ALTERACAO_NAO_CONFIRMADA } from '../../utils/mensagensErro';
 import type { Restaurante } from '../../services/restaurantes';
 import { PainelRestaurantes } from './index';
 
 const ORIGEM = 'http://localhost:8004';
+const ORIGEM_PERFIS = 'http://localhost:8001';
 /** Contas da Identidade: o `sub` do token é o UUID da conta. */
 const DONO = '6f1c2a9e-1b2d-4c3e-8f4a-5b6c7d8e9f01';
 const OUTRA_CONTA = '0a9b8c7d-6e5f-4a3b-9c2d-1e0f9a8b7c6d';
@@ -52,6 +53,7 @@ function resposta(dados: unknown, status = 200): Response {
 describe('PainelRestaurantes', () => {
   const fetchFalso = vi.fn<typeof fetch>();
   let restaurantesServidor: Restaurante[];
+  let falharPerfisComStatus: number | null;
   let perderRespostaDoCadastro: boolean;
   let perderRespostaDosHorarios: boolean;
   let perderRespostaDoStatus: boolean;
@@ -63,6 +65,7 @@ describe('PainelRestaurantes', () => {
   let horariosServidor: Array<{ diaSemana: string; horaAbertura: string; horaFechamento: string }>;
 
   beforeEach(() => {
+    vi.stubEnv('VITE_API_PERFIS_URL', ORIGEM_PERFIS);
     vi.stubEnv('VITE_API_RESTAURANTES_URL', ORIGEM);
     vi.stubGlobal('fetch', fetchFalso);
     definirSessaoAtual({
@@ -84,12 +87,40 @@ describe('PainelRestaurantes', () => {
     falharCadastro = false;
     falharEdicao = false;
     falharListagem = false;
+    falharPerfisComStatus = null;
     horariosServidor = [
       { diaSemana: 'SEGUNDA', horaAbertura: '09:00:00', horaFechamento: '18:00:00' },
     ];
     fetchFalso.mockImplementation(async (input, init) => {
       const url = String(input);
       const metodo = init?.method ?? 'GET';
+      if (url === `${ORIGEM_PERFIS}/lojas/${DONO}/perfil`) {
+        if (falharPerfisComStatus !== null) {
+          return resposta(
+            { erro: true, mensagem: 'Falha no serviço de Perfis.' },
+            falharPerfisComStatus,
+          );
+        }
+
+        return resposta({
+          id: DONO,
+          nome: 'Restaurante Pré-preenchido',
+          descricao: 'Descrição vinda do Perfis',
+          telefone: '81988887777',
+          categoria: 'LANCHONETE',
+          taxa_entrega: 0,
+          tempo_estimado_min: 20,
+          tempo_estimado_max: 40,
+          endereco: {
+            cep: '50000-000',
+            logradouro: 'Rua do Perfis',
+            numero: '15',
+            bairro: 'Centro',
+            cidade: 'Recife',
+            uf: 'PE',
+          },
+        });
+      }
       if (url === `${ORIGEM}/api/restaurantes` && metodo === 'GET') {
         if (falharListagem) {
           return resposta({ erro: true, mensagem: 'Serviço indisponível.' }, 503);
@@ -236,7 +267,10 @@ describe('PainelRestaurantes', () => {
       'restaurante-tempo-max': '40',
     };
     for (const [id, valor] of Object.entries(valores)) {
-      await usuario.type(document.getElementById(id) as HTMLElement, valor);
+      const campo = document.getElementById(id) as HTMLInputElement;
+
+      await usuario.clear(campo);
+      await usuario.type(campo, valor);
     }
   }
 
@@ -329,7 +363,10 @@ describe('PainelRestaurantes', () => {
       'restaurante-tempo-max': '40',
     };
     for (const [id, valor] of Object.entries(valores)) {
-      await usuario.type(document.getElementById(id) as HTMLElement, valor);
+      const campo = document.getElementById(id) as HTMLInputElement;
+
+      await usuario.clear(campo);
+      await usuario.type(campo, valor);
     }
     await usuario.click(screen.getByRole('button', { name: 'Cadastrar restaurante' }));
     expect((await screen.findByRole('alert')).textContent).toContain('CEP inválido.');
@@ -356,7 +393,10 @@ describe('PainelRestaurantes', () => {
       'restaurante-tempo-max': '40',
     };
     for (const [id, valor] of Object.entries(valores)) {
-      await usuario.type(document.getElementById(id) as HTMLElement, valor);
+      const campo = document.getElementById(id) as HTMLInputElement;
+
+      await usuario.clear(campo);
+      await usuario.type(campo, valor);
     }
     await usuario.click(screen.getByRole('button', { name: 'Cadastrar restaurante' }));
     expect(await screen.findByText('CEP inválido.')).toBeTruthy();
@@ -473,5 +513,54 @@ describe('PainelRestaurantes', () => {
     expect(JSON.parse(String(chamada?.[1]?.body))).toEqual({
       horarios: [{ diaSemana: 'SEGUNDA', horaAbertura: '08:00:00', horaFechamento: '18:00:00' }],
     });
+  });
+
+  it('abre o cadastro preenchido com os dados retornados pelo Perfis', async () => {
+    const usuario = userEvent.setup();
+
+    abrirPainel();
+
+    await screen.findByRole('heading', { name: 'Cantina da Praça' });
+
+    await usuario.click(screen.getByRole('button', { name: 'Novo restaurante' }));
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Nome')).toHaveProperty('value', 'Restaurante Pré-preenchido');
+    });
+
+    expect(document.getElementById('restaurante-descricao')).toHaveProperty(
+      'value',
+      'Descrição vinda do Perfis',
+    );
+    expect(document.getElementById('restaurante-telefone')).toHaveProperty('value', '81988887777');
+    expect(document.getElementById('restaurante-taxa')).toHaveProperty('value', '0');
+    expect(document.getElementById('restaurante-cep')).toHaveProperty('value', '50000-000');
+    expect(screen.getByLabelText('Categoria')).toHaveProperty('value', 'LANCHONETE');
+
+    expect(fetchFalso).toHaveBeenCalledWith(
+      `${ORIGEM_PERFIS}/lojas/${DONO}/perfil`,
+      expect.objectContaining({
+        method: 'GET',
+      }),
+    );
+  });
+
+  it.each([401, 404])('abre o cadastro vazio quando o Perfis responde %i', async (status) => {
+    falharPerfisComStatus = status;
+
+    const usuario = userEvent.setup();
+
+    abrirPainel();
+
+    await screen.findByRole('heading', { name: 'Cantina da Praça' });
+
+    await usuario.click(screen.getByRole('button', { name: 'Novo restaurante' }));
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Nome')).toHaveProperty('value', '');
+    });
+
+    expect(document.getElementById('restaurante-telefone')).toHaveProperty('value', '');
+    expect(lerSessaoAtual()).not.toBeNull();
   });
 });
