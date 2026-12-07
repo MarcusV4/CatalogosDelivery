@@ -232,7 +232,7 @@
                 "url": "{{baseurlrestaurantes}}/api/restaurantes",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"restauranteNome\": \"Loja Postman {{sufixoDemo}}\",\n  \"restauranteDesc\": \"Restaurante para a demonstração\",\n  \"logradouro\": \"Rua do Amparo\",\n  \"numero\": \"50\",\n  \"bairro\": \"Carmo\",\n  \"cidade\": \"Olinda\",\n  \"estado\": \"PE\",\n  \"cep\": \"53020-190\",\n  \"restauranteTelefone\": \"8133330002\",\n  \"taxaEntrega\": 0,\n  \"pedidoMinimo\": 2000,\n  \"tempoEstimadoMin\": 20,\n  \"tempoEstimadoMax\": 40,\n  \"categoriaRestaurante\": \"PIZZARIA\"\n}",
+                  "raw": "{\n  \"restauranteNome\": \"Bistrô do Capibaribe {{sufixoDemo}}\",\n  \"restauranteDesc\": \"Cozinha regional com pratos à la carte\",\n  \"logradouro\": \"Rua da Aurora\",\n  \"numero\": \"245\",\n  \"bairro\": \"Boa Vista\",\n  \"cidade\": \"Recife\",\n  \"estado\": \"PE\",\n  \"cep\": \"50050-000\",\n  \"restauranteTelefone\": \"8132220104\",\n  \"taxaEntrega\": 350,\n  \"pedidoMinimo\": 3000,\n  \"tempoEstimadoMin\": 25,\n  \"tempoEstimadoMax\": 45,\n  \"categoriaRestaurante\": \"COMIDA_REGIONAL\",\n  \"urlImagem\": \"https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=480&q=80\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -282,7 +282,7 @@
                 "url": "{{baseurlrestaurantes}}/api/restaurantes/{{restauranteCriadoId}}/horarios",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"horarios\": [\n    {\n      \"diaSemana\": \"DOMINGO\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"SEGUNDA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"TERCA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"QUARTA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"QUINTA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"SEXTA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"SABADO\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    }\n  ]\n}",
+                  "raw": "{\n  \"horarios\": [\n    {\n      \"diaSemana\": \"DOMINGO\",\n      \"horaAbertura\": \"11:00:00\",\n      \"horaFechamento\": \"22:00:00\"\n    },\n    {\n      \"diaSemana\": \"SEGUNDA\",\n      \"horaAbertura\": \"11:30:00\",\n      \"horaFechamento\": \"21:30:00\"\n    },\n    {\n      \"diaSemana\": \"TERCA\",\n      \"horaAbertura\": \"11:30:00\",\n      \"horaFechamento\": \"21:30:00\"\n    },\n    {\n      \"diaSemana\": \"QUARTA\",\n      \"horaAbertura\": \"11:30:00\",\n      \"horaFechamento\": \"21:30:00\"\n    },\n    {\n      \"diaSemana\": \"QUINTA\",\n      \"horaAbertura\": \"11:30:00\",\n      \"horaFechamento\": \"21:30:00\"\n    },\n    {\n      \"diaSemana\": \"SEXTA\",\n      \"horaAbertura\": \"11:30:00\",\n      \"horaFechamento\": \"21:30:00\"\n    },\n    {\n      \"diaSemana\": \"SABADO\",\n      \"horaAbertura\": \"11:00:00\",\n      \"horaFechamento\": \"22:00:00\"\n    }\n  ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -321,7 +321,7 @@
                 "url": "{{baseurlcardapio}}/api/restaurantes/{{restauranteCriadoId}}/cardapio",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"nome\": \"Pizza de demonstração\",\n  \"descricao\": \"Tomate e manjericão\",\n  \"preco\": 2590,\n  \"disponivel\": true,\n  \"categoria\": \"PIZZA\"\n}",
+                  "raw": "{\n  \"nome\": \"Baião cremoso com queijo coalho\",\n  \"descricao\": \"Arroz, feijão-verde e queijo coalho\",\n  \"preco\": 3290,\n  \"disponivel\": true,\n  \"categoria\": \"PRATO_PRINCIPAL\",\n  \"urlImagem\": \"https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=480&q=80\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -339,7 +339,7 @@
                       "if (pm.response.code === 201) {",
                       "    const d = pm.response.json();",
                       "    pm.test(\"Formato e valores da resposta\", () => {",
-                      "        pm.expect(d.preco).to.equal(2590);",
+                      "        pm.expect(d.preco).to.equal(3290);",
                       "    });",
                       "    pm.environment.set(\"produtoCriadoId\", d.id);",
                       "}"
@@ -851,7 +851,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"restauranteNome\": \"Loja Postman {{sufixoDemo}}\",\n  \"restauranteDesc\": \"Restaurante para a demonstração\",\n  \"logradouro\": \"Rua do Amparo\",\n  \"numero\": \"50\",\n  \"bairro\": \"Carmo\",\n  \"cidade\": \"Olinda\",\n  \"estado\": \"PE\",\n  \"cep\": \"53020-190\",\n  \"restauranteTelefone\": \"8133330002\",\n  \"taxaEntrega\": 0,\n  \"pedidoMinimo\": 2000,\n  \"tempoEstimadoMin\": 20,\n  \"tempoEstimadoMax\": 40,\n  \"categoriaRestaurante\": \"PIZZARIA\"\n}",
+              "raw": "{\n  \"restauranteNome\": \"Bistrô do Capibaribe {{sufixoDemo}}\",\n  \"restauranteDesc\": \"Cozinha regional com pratos à la carte\",\n  \"logradouro\": \"Rua da Aurora\",\n  \"numero\": \"245\",\n  \"bairro\": \"Boa Vista\",\n  \"cidade\": \"Recife\",\n  \"estado\": \"PE\",\n  \"cep\": \"50050-000\",\n  \"restauranteTelefone\": \"8132220104\",\n  \"taxaEntrega\": 350,\n  \"pedidoMinimo\": 3000,\n  \"tempoEstimadoMin\": 25,\n  \"tempoEstimadoMax\": 45,\n  \"categoriaRestaurante\": \"COMIDA_REGIONAL\",\n  \"urlImagem\": \"https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=480&q=80\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -900,7 +900,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"horarios\": [\n    {\n      \"diaSemana\": \"DOMINGO\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"SEGUNDA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"TERCA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"QUARTA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"QUINTA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"SEXTA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"SABADO\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    }\n  ]\n}",
+              "raw": "{\n  \"horarios\": [\n    {\n      \"diaSemana\": \"DOMINGO\",\n      \"horaAbertura\": \"11:00:00\",\n      \"horaFechamento\": \"22:00:00\"\n    },\n    {\n      \"diaSemana\": \"SEGUNDA\",\n      \"horaAbertura\": \"11:30:00\",\n      \"horaFechamento\": \"21:30:00\"\n    },\n    {\n      \"diaSemana\": \"TERCA\",\n      \"horaAbertura\": \"11:30:00\",\n      \"horaFechamento\": \"21:30:00\"\n    },\n    {\n      \"diaSemana\": \"QUARTA\",\n      \"horaAbertura\": \"11:30:00\",\n      \"horaFechamento\": \"21:30:00\"\n    },\n    {\n      \"diaSemana\": \"QUINTA\",\n      \"horaAbertura\": \"11:30:00\",\n      \"horaFechamento\": \"21:30:00\"\n    },\n    {\n      \"diaSemana\": \"SEXTA\",\n      \"horaAbertura\": \"11:30:00\",\n      \"horaFechamento\": \"21:30:00\"\n    },\n    {\n      \"diaSemana\": \"SABADO\",\n      \"horaAbertura\": \"11:00:00\",\n      \"horaFechamento\": \"22:00:00\"\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1172,7 +1172,7 @@
             "url": "{{baseurlrestaurantes}}/api/restaurantes/{{restauranteCriadoId}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"restauranteNome\": \"Loja Postman {{sufixoDemo}}\",\n  \"restauranteDesc\": \"Restaurante para a demonstração\",\n  \"logradouro\": \"Rua do Amparo\",\n  \"numero\": \"50\",\n  \"bairro\": \"Carmo\",\n  \"cidade\": \"Olinda\",\n  \"estado\": \"PE\",\n  \"cep\": \"53020-190\",\n  \"restauranteTelefone\": \"8133330002\",\n  \"taxaEntrega\": 500,\n  \"pedidoMinimo\": 2000,\n  \"tempoEstimadoMin\": 20,\n  \"tempoEstimadoMax\": 40,\n  \"categoriaRestaurante\": \"PIZZARIA\"\n}",
+              "raw": "{\n  \"restauranteNome\": \"Bistrô do Capibaribe {{sufixoDemo}}\",\n  \"restauranteDesc\": \"Cozinha regional com pratos à la carte\",\n  \"logradouro\": \"Rua da Aurora\",\n  \"numero\": \"245\",\n  \"bairro\": \"Boa Vista\",\n  \"cidade\": \"Recife\",\n  \"estado\": \"PE\",\n  \"cep\": \"50050-000\",\n  \"restauranteTelefone\": \"8132220104\",\n  \"taxaEntrega\": 500,\n  \"pedidoMinimo\": 3000,\n  \"tempoEstimadoMin\": 25,\n  \"tempoEstimadoMax\": 45,\n  \"categoriaRestaurante\": \"COMIDA_REGIONAL\",\n  \"urlImagem\": \"https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=480&q=80\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1250,7 +1250,7 @@
             "url": "{{baseurlcardapio}}/api/produtos/{{restauranteCriadoId}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Pizza extra\",\n  \"descricao\": \"Tomate e manjericão\",\n  \"preco\": 2590,\n  \"disponivel\": true,\n  \"categoria\": \"PIZZA\"\n}",
+              "raw": "{\n  \"nome\": \"Escondidinho de macaxeira\",\n  \"descricao\": \"Macaxeira assada com carne de sol\",\n  \"preco\": 3690,\n  \"disponivel\": true,\n  \"categoria\": \"PRATO_PRINCIPAL\",\n  \"urlImagem\": \"https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=480&q=80\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1290,7 +1290,7 @@
             "url": "{{baseurlcardapio}}/api/produtos/{{produtoCriadoId}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Pizza de demonstração\",\n  \"descricao\": \"Tomate e manjericão\",\n  \"preco\": 2590,\n  \"disponivel\": true,\n  \"categoria\": \"PIZZA\"\n}",
+              "raw": "{\n  \"nome\": \"Baião cremoso com queijo coalho\",\n  \"descricao\": \"Arroz, feijão-verde e queijo coalho\",\n  \"preco\": 3290,\n  \"disponivel\": true,\n  \"categoria\": \"PRATO_PRINCIPAL\",\n  \"urlImagem\": \"https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=480&q=80\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
