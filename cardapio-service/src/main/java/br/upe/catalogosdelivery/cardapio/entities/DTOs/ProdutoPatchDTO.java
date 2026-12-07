@@ -9,7 +9,9 @@ import jakarta.validation.constraints.Size;
 @Schema(description = "Campos opcionais para atualização parcial do produto")
 public record ProdutoPatchDTO(
         @Pattern(regexp = ".*\\S.*", message = "não pode ser vazio")
-        @Schema(description = "Novo nome") String nome,
+        @Size(max = ProdutoRequestDTO.TAMANHO_MAXIMO_NOME, message = ProdutoRequestDTO.MENSAGEM_NOME_LONGO)
+        @Schema(description = "Novo nome", maxLength = ProdutoRequestDTO.TAMANHO_MAXIMO_NOME)
+        String nome,
         @Size(max = ProdutoRequestDTO.TAMANHO_MAXIMO_DESCRICAO, message = ProdutoRequestDTO.MENSAGEM_DESCRICAO_LONGA)
         @Schema(description = "Nova descrição", maxLength = ProdutoRequestDTO.TAMANHO_MAXIMO_DESCRICAO)
         String descricao,
