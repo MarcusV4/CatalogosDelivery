@@ -233,12 +233,12 @@
               },
               {
                 "key": "authUrl",
-                "value": "{{identidadeUrl}}/v1/oauth/autorizar",
+                "value": "https://identidade-auth-staging.onrender.com/v1/oauth/autorizar",
                 "type": "string"
               },
               {
                 "key": "accessTokenUrl",
-                "value": "{{identidadeUrl}}/v1/oauth/tokens",
+                "value": "https://identidade-auth-staging.onrender.com/v1/oauth/tokens",
                 "type": "string"
               },
               {
@@ -248,7 +248,7 @@
               },
               {
                 "key": "redirect_uri",
-                "value": "{{callbackOAuth}}",
+                "value": "https://front-delivery-identidade.pages.dev/oauth/callback",
                 "type": "string"
               },
               {
@@ -1349,12 +1349,12 @@
           },
           {
             "key": "authUrl",
-            "value": "{{identidadeUrl}}/v1/oauth/autorizar",
+            "value": "https://identidade-auth-staging.onrender.com/v1/oauth/autorizar",
             "type": "string"
           },
           {
             "key": "accessTokenUrl",
-            "value": "{{identidadeUrl}}/v1/oauth/tokens",
+            "value": "https://identidade-auth-staging.onrender.com/v1/oauth/tokens",
             "type": "string"
           },
           {
@@ -1364,7 +1364,7 @@
           },
           {
             "key": "redirect_uri",
-            "value": "{{callbackOAuth}}",
+            "value": "https://front-delivery-identidade.pages.dev/oauth/callback",
             "type": "string"
           },
           {
