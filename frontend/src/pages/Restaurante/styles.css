@@ -208,3 +208,31 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
+
+/* Sacola: "Adicionar" e a quantidade (− n +) */
+.item__acoes {
+  margin-top: var(--esp-3);
+  align-self: flex-start;
+}
+
+.item__adicionar {
+  border: 1px solid var(--marca);
+  background: var(--papel);
+  color: var(--marca-escura);
+  border-radius: var(--raio-pilula);
+  padding: var(--esp-2) var(--esp-5);
+  font-weight: var(--peso-extra);
+  font-size: var(--fonte-pequena);
+  cursor: pointer;
+}
+
+.item__adicionar:hover:not(:disabled) {
+  background: var(--marca-clara);
+}
+
+/* Bloqueado: cores (e não opacity) para manter o contraste AA. */
+.item__adicionar:disabled {
+  border-color: var(--linha);
+  color: var(--mudo);
+  cursor: not-allowed;
+}

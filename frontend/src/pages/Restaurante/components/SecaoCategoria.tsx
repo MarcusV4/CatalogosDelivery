@@ -1,11 +1,14 @@
+import type { Restaurante } from '../../../services/restaurantes';
 import { idDaSecaoCategoria, type GrupoCategoria } from '../../../utils/cardapio';
 import { CartaoProduto } from './CartaoProduto';
 
 interface SecaoCategoriaProps {
   grupo: GrupoCategoria;
+  restaurante: Restaurante;
+  idAvisoFechado?: string;
 }
 
-export function SecaoCategoria({ grupo }: SecaoCategoriaProps) {
+export function SecaoCategoria({ grupo, restaurante, idAvisoFechado }: SecaoCategoriaProps) {
   const id = idDaSecaoCategoria(grupo.categoria);
 
   return (
@@ -14,7 +17,11 @@ export function SecaoCategoria({ grupo }: SecaoCategoriaProps) {
       <ul className="itens">
         {grupo.produtos.map((produto) => (
           <li key={produto.id}>
-            <CartaoProduto produto={produto} />
+            <CartaoProduto
+              produto={produto}
+              restaurante={restaurante}
+              idAvisoFechado={idAvisoFechado}
+            />
           </li>
         ))}
       </ul>

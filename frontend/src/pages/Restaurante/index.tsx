@@ -91,7 +91,7 @@ function ConteudoRestaurante({ id }: ConteudoRestauranteProps) {
         idTitulo="restaurante-nome"
       />
       <InfoRestaurante restaurante={restaurante.data} horarios={horarios} />
-      <CardapioRestaurante cardapio={cardapio} />
+      <CardapioRestaurante cardapio={cardapio} restaurante={restaurante.data} />
     </article>
   );
 }
