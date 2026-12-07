@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,6 +8,7 @@ import { SacolaProvider } from '../../context/SacolaProvider';
 import type { Produto } from '../../services/cardapio';
 import type { Restaurante } from '../../services/restaurantes';
 import { lerSacola } from '../../utils/sacola';
+import { DURACAO_AVISO_SACOLA_MS } from './components/AvisoSacola';
 import { PaginaRestaurante } from './index';
 
 const RESTAURANTES = 'http://localhost:8004';
@@ -170,6 +171,7 @@ describe('PaginaRestaurante: sacola', () => {
           <MemoryRouter initialEntries={['/restaurante/1']}>
             <Routes>
               <Route path="/restaurante/:id" element={<PaginaRestaurante />} />
+              <Route path="/sacola" element={<p>Página da sacola</p>} />
             </Routes>
           </MemoryRouter>
         </SacolaProvider>
@@ -215,6 +217,49 @@ describe('PaginaRestaurante: sacola', () => {
       screen.getByRole('button', { name: 'Adicionar Pizza Margherita à sacola' }),
     ).toBeTruthy();
     expect(lerSacola(window.sessionStorage)).toBeNull();
+  });
+
+  it('mostra o aviso ao adicionar e leva à sacola', async () => {
+    const usuario = abrir();
+
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Adicionar Pizza Margherita à sacola' }),
+    );
+
+    expect(screen.getByRole('status').textContent).toContain(
+      'Pizza Margherita adicionado à sacola',
+    );
+    await usuario.click(screen.getByRole('link', { name: 'Ver sacola' }));
+    expect(screen.getByText('Página da sacola')).toBeTruthy();
+  });
+
+  it('fecha o aviso pelo botão', async () => {
+    const usuario = abrir();
+
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Adicionar Pizza Margherita à sacola' }),
+    );
+    await usuario.click(screen.getByRole('button', { name: 'Fechar aviso da sacola' }));
+
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('esconde o aviso sozinho depois de alguns segundos', async () => {
+    abrir();
+    const botao = await screen.findByRole('button', {
+      name: 'Adicionar Pizza Margherita à sacola',
+    });
+    vi.useFakeTimers();
+    try {
+      fireEvent.click(botao);
+      expect(screen.getByRole('status')).toBeTruthy();
+
+      act(() => vi.advanceTimersByTime(DURACAO_AVISO_SACOLA_MS));
+
+      expect(screen.queryByRole('status')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('bloqueia o item indisponível', async () => {

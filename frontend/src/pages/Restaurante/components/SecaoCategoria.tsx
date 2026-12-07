@@ -6,9 +6,15 @@ interface SecaoCategoriaProps {
   grupo: GrupoCategoria;
   restaurante: Restaurante;
   idAvisoFechado?: string;
+  onAdicionado?: (nome: string) => void;
 }
 
-export function SecaoCategoria({ grupo, restaurante, idAvisoFechado }: SecaoCategoriaProps) {
+export function SecaoCategoria({
+  grupo,
+  restaurante,
+  idAvisoFechado,
+  onAdicionado,
+}: SecaoCategoriaProps) {
   const id = idDaSecaoCategoria(grupo.categoria);
 
   return (
@@ -21,6 +27,7 @@ export function SecaoCategoria({ grupo, restaurante, idAvisoFechado }: SecaoCate
               produto={produto}
               restaurante={restaurante}
               idAvisoFechado={idAvisoFechado}
+              onAdicionado={onAdicionado}
             />
           </li>
         ))}

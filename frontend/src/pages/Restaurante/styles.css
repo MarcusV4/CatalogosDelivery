@@ -236,3 +236,49 @@
   color: var(--mudo);
   cursor: not-allowed;
 }
+
+/* Aviso depois de "Adicionar": barra flutuante na cor da marca, com o atalho para a sacola. */
+.aviso-sacola {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--esp-7) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--camada-toast);
+  display: flex;
+  align-items: center;
+  gap: var(--esp-4);
+  width: max-content;
+  max-width: calc(100% - 2 * var(--esp-5));
+  background: var(--marca-menu);
+  color: var(--texto-invertido);
+  padding: var(--esp-3) var(--esp-3) var(--esp-3) var(--esp-5);
+  border-radius: var(--raio-pilula);
+  box-shadow: var(--sombra-flutuante);
+  font-weight: var(--peso-forte);
+}
+
+.aviso-sacola__link {
+  flex: none;
+  background: var(--papel);
+  color: var(--marca-escura);
+  border-radius: var(--raio-pilula);
+  padding: var(--esp-2) var(--esp-5);
+  font-weight: var(--peso-extra);
+  font-size: var(--fonte-pequena);
+  text-decoration: none;
+}
+
+.aviso-sacola__link:hover {
+  background: var(--marca-clara);
+}
+
+.aviso-sacola__fechar {
+  flex: none;
+  background: none;
+  border: 0;
+  color: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 var(--esp-2);
+}

@@ -11,6 +11,8 @@ interface CartaoProdutoProps {
   restaurante: Restaurante;
   /** Id do aviso de restaurante fechado, que explica por que "Adicionar" está bloqueado. */
   idAvisoFechado?: string;
+  /** Chamado quando o item entra na sacola, para a página mostrar o aviso. */
+  onAdicionado?: (nome: string) => void;
 }
 
 /**
@@ -18,7 +20,12 @@ interface CartaoProdutoProps {
  * "Adicionar" põe uma unidade na sacola; depois, a quantidade muda com − e +. Item indisponível
  * ou restaurante fechado (`abertoAgora`) bloqueiam a compra.
  */
-export function CartaoProduto({ produto, restaurante, idAvisoFechado }: CartaoProdutoProps) {
+export function CartaoProduto({
+  produto,
+  restaurante,
+  idAvisoFechado,
+  onAdicionado,
+}: CartaoProdutoProps) {
   const { nome, descricao, preco, disponivel, urlImagem } = produto;
   const { sacola, adicionar, alterarQuantidade } = useSacola();
   const quantidade = quantidadeDoProduto(sacola, restaurante.restauranteId, produto.id);
@@ -49,7 +56,9 @@ export function CartaoProduto({ produto, restaurante, idAvisoFechado }: CartaoPr
             aria-label={`Adicionar ${nome} à sacola`}
             disabled={bloqueado}
             aria-describedby={fechado && disponivel ? idAvisoFechado : undefined}
-            onClick={() => adicionar(restaurante, produto)}
+            onClick={() => {
+              if (adicionar(restaurante, produto)) onAdicionado?.(nome);
+            }}
           >
             Adicionar
           </button>
