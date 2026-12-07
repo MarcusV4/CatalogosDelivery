@@ -93,6 +93,38 @@ services:
   dockerfilePath: ./Dockerfile
   autoDeployTrigger: "off"
 - type: web
+  name: catalogo-checkout-mock
+  runtime: docker
+  repo: https://github.com/MarcusV4/CatalogosDelivery
+  branch: main
+  plan: free
+  envVars:
+  - key: CATALOGO_IDENTIDADE_TIMEOUT
+    value: "3s"
+  - key: CATALOGO_IDENTIDADE_RBAC_URL
+    value: "https://identidade-rbac-staging.onrender.com"
+  - key: CATALOGO_IDENTIDADE_AUDIENCIAS
+    value: "delivery-api"
+  - key: CATALOGO_IDENTIDADE_EMISSOR
+    value: "https://identidade-auth-staging.onrender.com"
+  - key: CATALOGO_IDENTIDADE_MODO
+    value: "identidade"
+  - key: CATALOGO_CORS_ORIGENS_PERMITIDAS
+    value: "https://catalogo-delivery.onrender.com"
+  - key: CARDAPIO_URL
+    value: "https://catalogo-cardapio.onrender.com"
+  - key: RESTAURANTES_URL
+    value: "https://catalogo-restaurantes.onrender.com"
+  - key: SERVER_PORT
+    value: "10000"
+  - key: SERVICE
+    value: "checkout-mock-service"
+  region: oregon
+  healthCheckPath: /actuator/health
+  dockerContext: .
+  dockerfilePath: ./Dockerfile
+  autoDeployTrigger: "off"
+- type: web
   name: catalogo-delivery
   runtime: static
   repo: https://github.com/MarcusV4/CatalogosDelivery
@@ -114,6 +146,8 @@ services:
     value: "https://catalogo-cardapio.onrender.com"
   - key: VITE_API_RESTAURANTES_URL
     value: "https://catalogo-restaurantes.onrender.com"
+  - key: VITE_API_CHECKOUT_URL
+    value: "https://catalogo-checkout-mock.onrender.com"
   - key: NODE_VERSION
     value: "24"
   buildCommand: npm ci && npm run build
