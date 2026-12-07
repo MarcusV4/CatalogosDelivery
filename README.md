@@ -49,6 +49,16 @@ contexto, decisão e trade-offs (o que ganhamos e o que pagamos em troca).
 | [0011](docs/adr/0011-front-spa-sessao-em-memoria.md) | Front SPA (React + Vite) com a sessão só em memória |
 | [0012](docs/adr/0012-hospedagem-render-gratuito.md) | Hospedagem no Render, no plano gratuito |
 
+## Diagramas
+
+Os diagramas ficam em [`docs/diagramas/`](docs/diagramas/README.md), em Mermaid, e o GitHub os
+renderiza direto no navegador:
+
+- [Contexto (C4 nível 1)](docs/diagramas/01-contexto.md) e [contêineres (C4 nível 2)](docs/diagramas/02-conteineres.md);
+- [implantação](docs/diagramas/03-implantacao.md) no Render, no Neon e na Identidade publicada;
+- sequências do [login e cadastro](docs/diagramas/04-sequencia-login-cadastro.md), da [Busca](docs/diagramas/05-sequencia-busca.md) e do [Checkout](docs/diagramas/06-sequencia-checkout.md);
+- modelo de dados dos bancos [`restaurantes`](docs/diagramas/07-er-restaurantes.md) e [`cardapio`](docs/diagramas/08-er-cardapio.md).
+
 ## Como os serviços conversam
 
 - **Cardápio → Restaurantes:** ao cadastrar um produto, o Cardápio valida o restaurante em `GET /api/restaurantes/{id}`. O cardápio do restaurante é criado automaticamente no primeiro produto.
@@ -993,9 +1003,8 @@ O cálculo do subtotal, aplicação de promoções e criação do pedido permane
 
 ## Fluxo Simplificado
 
-<p align="center">
-  <img src="docs/fluxo-catalogo.png" alt="Fluxo de integração do Microsserviço de Catálogo" width="900">
-</p>
+A sequência completa da validação de itens e da consulta de funcionamento está em
+[Sequência: Checkout](docs/diagramas/06-sequencia-checkout.md).
 
 ---
 
