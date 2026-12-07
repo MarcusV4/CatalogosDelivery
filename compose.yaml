@@ -21,10 +21,10 @@ x-cors-env: &cors-env
 # Integração com a Identidade (escritas exigem token). O iss precisa ser exatamente o do token
 # (127.0.0.1:18001 no ambiente local da Equipe 1), mas de dentro do contêiner a máquina é
 # host.docker.internal: por isso o JWKS tem endereço próprio. Sem AUDIENCIAS e RBAC_URL, as
-# escritas respondem 503. Para desenvolver sem a Identidade: CATALOGO_IDENTIDADE_MODO=mock.
+# escritas respondem 503 no modo identidade. O Compose local usa mock por padrão.
 # Para usar o staging da Equipe 1: cp .env.staging.example .env (ver README).
 x-identidade-env: &identidade-env
-  CATALOGO_IDENTIDADE_MODO: ${CATALOGO_IDENTIDADE_MODO:-identidade}
+  CATALOGO_IDENTIDADE_MODO: ${CATALOGO_IDENTIDADE_MODO:-mock}
   CATALOGO_IDENTIDADE_EMISSOR: ${CATALOGO_IDENTIDADE_EMISSOR:-http://127.0.0.1:18001}
   CATALOGO_IDENTIDADE_JWKS_URI: ${CATALOGO_IDENTIDADE_JWKS_URI:-http://host.docker.internal:18001/.well-known/jwks.json}
   CATALOGO_IDENTIDADE_AUDIENCIAS: ${CATALOGO_IDENTIDADE_AUDIENCIAS:-}
@@ -85,7 +85,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "${RESTAURANTES_PORT:-8004}:8004"
+      - "127.0.0.1:${RESTAURANTES_PORT:-8004}:8004"
     depends_on:
       db-restaurantes:
         condition: service_healthy
@@ -110,7 +110,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "${CARDAPIO_PORT:-8005}:8005"
+      - "127.0.0.1:${CARDAPIO_PORT:-8005}:8005"
     # Depende só do próprio banco: se Restaurantes cair, o Cardápio continua no ar
     depends_on:
       db-cardapio:
@@ -172,6 +172,7 @@ services:
     restart: "no"
     volumes:
       - ./scripts/seed.py:/app/seed.py:ro
+      - seed-data:/var/lib/catalogo-seed
     environment:
       RESTAURANTES_URL: http://restaurantes:8004
       CARDAPIO_URL: http://cardapio:8005
@@ -180,7 +181,7 @@ services:
       SEED_ENABLED: ${SEED_ENABLED:-true}
       SEED_ALLOW_EXTERNAL: ${SEED_ALLOW_EXTERNAL:-false}
       # As escritas exigem token: no modo mock a seed gera um de dev; com a Identidade, informe SEED_TOKEN.
-      CATALOGO_IDENTIDADE_MODO: ${CATALOGO_IDENTIDADE_MODO:-identidade}
+      CATALOGO_IDENTIDADE_MODO: ${CATALOGO_IDENTIDADE_MODO:-mock}
       SEED_TOKEN: ${SEED_TOKEN:-}
     command: ["python", "/app/seed.py"]
     depends_on:
@@ -190,5 +191,6 @@ services:
         condition: service_healthy
 
 volumes:
+  seed-data:
   restaurantes-data:
   cardapio-data:
