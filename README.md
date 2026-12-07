@@ -187,6 +187,11 @@ Antes de fechar um pedido, o Checkout consulta dois endpoints públicos:
 O Catálogo só informa os dados; aceitar ou recusar o pedido é do Checkout. Contratos e exemplos em
 [`docs/integracao-checkout.md`](docs/integracao-checkout.md).
 
+Como o Checkout ainda não tem deploy, o módulo `checkout-mock-service` (porta `8007`) **simula** o
+serviço da Equipe 3 para a apresentação: carrinho e pedido em memória, com as rotas do contrato
+deles (`/carrinhos` e `/pedidos`) e sem pagamento. Não faz parte do Catálogo. Detalhes e diferenças
+em [`docs/integracao-checkout.md`](docs/integracao-checkout.md#checkout-simulado-apresentação).
+
 ## Resiliência
 
 Se um serviço cair, quem depende dele **continua no ar** e responde com o formato de erro padrão
@@ -259,7 +264,7 @@ Com o Restaurantes fora do ar:
 Pré-requisito: apenas Docker. Não é preciso instalar Java, Maven nem Postgres.
 
 ```bash
-docker compose up -d --build      # sobe os 3 serviços, os 2 bancos, a seed e o front (http://localhost:3000)
+docker compose up -d --build      # sobe os 3 serviços, o Checkout simulado, os 2 bancos, a seed e o front (http://localhost:3000)
 docker compose logs -f cardapio busca   # acompanha as integrações
 docker compose down               # para tudo (adicione -v para apagar os dados)
 ```
@@ -276,6 +281,7 @@ staging da Identidade, rode `cp .env.staging.example .env` antes de subir
 | Restaurantes | <http://localhost:8004/swagger-ui.html> | <http://localhost:8004/v3/api-docs> |
 | Cardápio | <http://localhost:8005/swagger-ui.html> | <http://localhost:8005/v3/api-docs> |
 | Busca | <http://localhost:8006/swagger-ui.html> | <http://localhost:8006/v3/api-docs> |
+| Checkout simulado | <http://localhost:8007/swagger-ui.html> | <http://localhost:8007/v3/api-docs> |
 
 No Swagger UI, abra uma rota e use **Try it out**. As escritas aparecem com cadeado: clique em
 **Authorize** e cole o token. O healthcheck de cada serviço está em
@@ -366,6 +372,7 @@ de Restaurantes e Cardápio exigem o token de uma conta `LOJA` dona do restauran
 | Restaurantes | `GET/POST /api/restaurantes`, `GET/PUT/DELETE /api/restaurantes/{id}`, `PATCH /api/restaurantes/{id}/status`, `GET/PUT /api/restaurantes/{id}/horarios`, `GET /api/restaurantes/{id}/funcionamento` |
 | Cardápio | `GET/POST /api/restaurantes/{id}/cardapio`, `GET /api/produtos`, `GET/PUT/PATCH/DELETE /api/produtos/{id}`, `PATCH /api/produtos/{id}/disponibilidade`, adicionais em `/api/produtos/{id}/adicionais`, `GET /api/categorias`, `POST /api/produtos/validacao` |
 | Busca | `GET /api/busca/restaurantes`, `GET /api/busca/itens` (filtros, ordenação e paginação) |
+| Checkout simulado | `GET/POST /carrinhos`, `POST /carrinhos/itens`, `PUT/DELETE /carrinhos/itens/{idItem}`, `DELETE /carrinhos/itens`, `PUT/DELETE /carrinhos/cupom`, `POST /pedidos/checkout`, `GET /pedidos/{id}` (todas com token de usuário) |
 
 A lista completa, as regras de validação, os parâmetros da busca e exemplos com `curl` estão em
 [`docs/api.md`](docs/api.md). Cada serviço também documenta suas rotas no Swagger.
