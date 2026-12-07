@@ -9,6 +9,8 @@ public record AtualizarRestauranteDTO(
         String restauranteNome,
 
         @NotBlank(message = "A descrição do restaurante não pode ser vazia.")
+        @Size(max = RestauranteDTO.TAMANHO_MAXIMO_DESCRICAO, message = RestauranteDTO.MENSAGEM_DESCRICAO_LONGA)
+        @Schema(description = "Descrição exibida na página do restaurante", maxLength = RestauranteDTO.TAMANHO_MAXIMO_DESCRICAO)
         String restauranteDesc,
 
         @NotBlank(message = "O logradouro não pode ser vazio.")

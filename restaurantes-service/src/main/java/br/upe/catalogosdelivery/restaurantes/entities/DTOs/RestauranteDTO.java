@@ -14,6 +14,8 @@ public record RestauranteDTO(
         String restauranteNome,
 
         @NotBlank(message = "A descrição do restaurante não pode ser vazia.")
+        @Size(max = RestauranteDTO.TAMANHO_MAXIMO_DESCRICAO, message = RestauranteDTO.MENSAGEM_DESCRICAO_LONGA)
+        @Schema(description = "Descrição exibida na página do restaurante", maxLength = RestauranteDTO.TAMANHO_MAXIMO_DESCRICAO)
         String restauranteDesc,
 
         @NotBlank(message = "O logradouro não pode ser vazio.")
@@ -64,4 +66,9 @@ public record RestauranteDTO(
 
         @NotNull(message = "A categoria do restaurante deve ser informada.")
         CategoriaRestaurante categoriaRestaurante
-) {}
+) {
+    /** Limite do protótipo; o painel usa o mesmo valor no campo de descrição. */
+    public static final int TAMANHO_MAXIMO_DESCRICAO = 200;
+    public static final String MENSAGEM_DESCRICAO_LONGA =
+            "A descrição do restaurante deve ter no máximo {max} caracteres.";
+}
