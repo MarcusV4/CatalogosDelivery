@@ -14,7 +14,7 @@ import java.util.stream.Stream;
  */
 public final class IdentificadorServico {
 
-    private static final Map<String, String> NOMES_POR_ID = Stream.of("Restaurantes", "Cardápio", "Busca")
+    private static final Map<String, String> NOMES_POR_ID = Stream.of("Restaurantes", "Cardápio", "Busca", "Checkout simulado")
             .collect(Collectors.toUnmodifiableMap(IdentificadorServico::idDe, Function.identity()));
 
     private IdentificadorServico() {

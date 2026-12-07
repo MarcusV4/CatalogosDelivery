@@ -1,4 +1,4 @@
-# Catálogo (Equipe 2): 3 serviços independentes, cada um na sua porta.
+# Catálogo (Equipe 2): 3 serviços independentes, cada um na sua porta, e a simulação do Checkout.
 # Restaurantes e Cardápio têm cada um o seu banco (database per service); a Busca não tem banco.
 # Subir tudo (inclusive o front): docker compose up -d --build
 name: catalogo
@@ -135,6 +135,27 @@ services:
     healthcheck:
       <<: *app-healthcheck
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8006/actuator/health"]
+
+  # Simulação do Checkout (Equipe 3) para a apresentação: carrinho e pedido em memória, sem pagamento.
+  # Não é o serviço da Equipe 3; segue o contrato dele (rotas /carrinhos e /pedidos).
+  checkout-mock:
+    <<: *app
+    build:
+      <<: *build
+      args:
+        SERVICE: checkout-mock-service
+    environment:
+      <<: [*cors-env, *identidade-env]
+      SERVER_PORT: 8007
+      RESTAURANTES_URL: http://restaurantes:8004
+      CARDAPIO_URL: http://cardapio:8005
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:${CHECKOUT_MOCK_PORT:-8007}:8007"
+    healthcheck:
+      <<: *app-healthcheck
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8007/actuator/health"]
 
   frontend:
     build:

@@ -8,6 +8,7 @@ import br.upe.catalogosdelivery.common.logs.LogRequisicoesFilter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.HttpClientErrorException;
@@ -66,6 +67,15 @@ public class ClienteHttp {
     public <T> T get(String caminho, ParameterizedTypeReference<T> tipo, String mensagemNaoEncontrado, Object... variaveis) {
         return executar("GET", caminho, mensagemNaoEncontrado, variaveis,
                 () -> restClient.get().uri(caminho, variaveis).header(LogRequisicoesFilter.CABECALHO_ORIGEM, idOrigem)
+                        .retrieve().toEntity(tipo));
+    }
+
+    /** Envia {@code corpo} como JSON e lê a resposta, com o mesmo log e tratamento de falhas do {@code get}. */
+    public <T> T post(String caminho, Object corpo, ParameterizedTypeReference<T> tipo, String mensagemNaoEncontrado,
+                      Object... variaveis) {
+        return executar("POST", caminho, mensagemNaoEncontrado, variaveis,
+                () -> restClient.post().uri(caminho, variaveis).header(LogRequisicoesFilter.CABECALHO_ORIGEM, idOrigem)
+                        .contentType(MediaType.APPLICATION_JSON).body(corpo)
                         .retrieve().toEntity(tipo));
     }
 

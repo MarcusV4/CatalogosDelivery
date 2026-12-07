@@ -1,5 +1,7 @@
 package br.upe.catalogosdelivery.common.openapi;
 
+import br.upe.catalogosdelivery.common.seguranca.AutenticacaoInterceptor;
+import br.upe.catalogosdelivery.common.seguranca.ExigeAutenticacao;
 import br.upe.catalogosdelivery.common.seguranca.RotaPublica;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.responses.ApiResponse;
@@ -20,7 +22,7 @@ import java.util.Set;
 
 /**
  * Documenta no Swagger quais rotas exigem o access token da Identidade: as escritas
- * sem {@link RotaPublica}. Elas ganham o cadeado ({@value #ESQUEMA}) e a resposta 401;
+ * sem {@link RotaPublica} e as leituras com {@link ExigeAutenticacao}. Elas ganham o cadeado ({@value #ESQUEMA}) e a resposta 401;
  * o botão "Authorize" do Swagger UI envia o token nessas chamadas.
  */
 @Configuration
@@ -61,9 +63,11 @@ public class OpenApiSegurancaConfig {
     }
 
     static boolean exigeToken(HandlerMethod handler) {
-        if (AnnotatedElementUtils.hasAnnotation(handler.getMethod(), RotaPublica.class)
-                || AnnotatedElementUtils.hasAnnotation(handler.getBeanType(), RotaPublica.class)) {
+        if (AutenticacaoInterceptor.ehRotaPublica(handler)) {
             return false;
+        }
+        if (AutenticacaoInterceptor.exigeTokenNaLeitura(handler)) {
+            return true;
         }
         RequestMapping mapeamento = AnnotatedElementUtils.findMergedAnnotation(handler.getMethod(), RequestMapping.class);
         return mapeamento != null && Arrays.stream(mapeamento.method()).anyMatch(ESCRITAS::contains);

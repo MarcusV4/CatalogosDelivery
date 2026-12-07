@@ -1,5 +1,6 @@
 package br.upe.catalogosdelivery.common.cors;
 
+import br.upe.catalogosdelivery.common.web.RotasDaApi;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,11 @@ class CorsConfigTest {
     static class ControllerDeTeste {
         @GetMapping("/api/teste")
         String teste() {
+            return "ok";
+        }
+
+        @GetMapping("/carrinhos")
+        String carrinho() {
             return "ok";
         }
     }
@@ -129,6 +135,34 @@ class CorsConfigTest {
                             .header(HttpHeaders.ORIGIN, FRONT_LOCAL)
                             .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET"))
                     .andExpect(status().isForbidden());
+        }
+    }
+
+    @Nested
+    @SpringJUnitWebConfig(ConfiguracaoDeTeste.class)
+    @TestPropertySource(properties = RotasDaApi.PROPRIEDADE + "=/carrinhos/**,/pedidos/**")
+    class ComRotasConfiguradas {
+
+        private MockMvc mockMvc;
+
+        @BeforeEach
+        void setUp(@Autowired WebApplicationContext contexto) {
+            mockMvc = mockMvc(contexto);
+        }
+
+        @Test
+        void liberaAsRotasDaPropriedade() throws Exception {
+            mockMvc.perform(options("/carrinhos")
+                            .header(HttpHeaders.ORIGIN, FRONT_LOCAL)
+                            .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST"))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, FRONT_LOCAL));
+        }
+
+        @Test
+        void deixaDeLiberarAsRotasPadrao() throws Exception {
+            mockMvc.perform(get("/api/teste").header(HttpHeaders.ORIGIN, FRONT_LOCAL))
+                    .andExpect(header().doesNotExist(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN));
         }
     }
 }
