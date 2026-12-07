@@ -43,6 +43,21 @@
   text-underline-offset: 6px;
 }
 
+/* Contador da sacola: pílula branca com o número em vermelho escuro (contraste ≈ 6,2:1). */
+.topo__contador {
+  display: inline-block;
+  min-width: 22px;
+  margin-left: var(--esp-2);
+  padding: 0 var(--esp-2);
+  border-radius: var(--raio-pilula);
+  background: var(--papel);
+  color: var(--marca-escura);
+  font-size: var(--fonte-mini);
+  font-weight: var(--peso-extra);
+  line-height: 22px;
+  text-align: center;
+}
+
 .topo__botao {
   border: 0;
   padding: 0;

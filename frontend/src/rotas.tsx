@@ -7,7 +7,9 @@ import { EntradaOAuth, Login, RetornoOAuth } from './pages/Login';
 import { NaoEncontrada } from './pages/NaoEncontrada';
 import { PainelCardapio } from './pages/PainelCardapio';
 import { PainelRestaurantes } from './pages/PainelRestaurantes';
+import { PaginaPedido } from './pages/Pedido';
 import { PaginaRestaurante } from './pages/Restaurante';
+import { PaginaSacola } from './pages/Sacola';
 
 export const roteador = createBrowserRouter([
   {
@@ -28,6 +30,9 @@ export const roteador = createBrowserRouter([
       { path: 'entrar', element: <EntradaOAuth /> },
       { path: 'oauth/callback', element: <RetornoOAuth /> },
       { path: 'restaurante/:id', element: <PaginaRestaurante /> },
+      // Sacola e pedido: o login (conta CLIENTE) é pedido dentro das páginas, não por uma guarda.
+      { path: 'sacola', element: <PaginaSacola /> },
+      { path: 'pedido/:id', element: <PaginaPedido /> },
       {
         path: 'painel',
         element: <RotaProtegida />,

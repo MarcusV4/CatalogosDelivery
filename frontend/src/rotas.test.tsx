@@ -5,6 +5,8 @@ import { Navigate } from 'react-router-dom';
 import { RotaProtegida } from './components/RotaProtegida';
 import { PainelCardapio } from './pages/PainelCardapio';
 import { PainelRestaurantes } from './pages/PainelRestaurantes';
+import { PaginaPedido } from './pages/Pedido';
+import { PaginaSacola } from './pages/Sacola';
 import { roteador } from './rotas';
 
 describe('rotas do painel', () => {
@@ -34,6 +36,19 @@ describe('rotas do painel', () => {
     expect(
       isValidElement<{ to: string }>(rotaInicial?.element) && rotaInicial.element.props.to,
     ).toBe('restaurantes');
+  });
+});
+
+describe('rotas da sacola', () => {
+  it('abre a sacola e o pedido fora da guarda do painel', () => {
+    const rotas = roteador.routes[0]?.children ?? [];
+
+    expect(tipoDoElemento(rotas.find((rota) => rota.path === 'sacola')?.element)).toBe(
+      PaginaSacola,
+    );
+    expect(tipoDoElemento(rotas.find((rota) => rota.path === 'pedido/:id')?.element)).toBe(
+      PaginaPedido,
+    );
   });
 });
 

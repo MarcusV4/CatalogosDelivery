@@ -1,0 +1,181 @@
+.sacola {
+  max-width: var(--largura-formulario-painel);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+}
+
+.sacola h1,
+.sacola h2 {
+  margin: 0;
+}
+
+.sacola__topo p {
+  margin: var(--esp-1) 0 0;
+}
+
+.sacola__itens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sacola__item {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  grid-template-areas:
+    'texto quantidade total'
+    'texto remover remover';
+  align-items: center;
+  gap: var(--esp-1) var(--esp-5);
+  padding: var(--esp-4) 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.sacola__item:first-child {
+  padding-top: 0;
+}
+
+.sacola__item-texto {
+  grid-area: texto;
+  min-width: 0;
+}
+
+.sacola__item p {
+  margin: 0;
+}
+
+.sacola__item-nome {
+  font-weight: var(--peso-extra);
+}
+
+.sacola__item .quantidade {
+  grid-area: quantidade;
+}
+
+.sacola__item .sacola__item-total {
+  grid-area: total;
+  font-weight: var(--peso-forte);
+  text-align: right;
+  min-width: 9ch;
+}
+
+.sacola__item .sacola__remover {
+  grid-area: remover;
+  justify-self: end;
+}
+
+/* Ações em texto: vermelho escuro para manter o contraste AA. */
+.sacola__remover,
+.sacola__link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--marca-escura);
+  font-size: var(--fonte-pequena);
+  font-weight: var(--peso-forte);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sacola__acoes-itens {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  margin-top: var(--esp-4);
+  font-size: var(--fonte-pequena);
+}
+
+.sacola__cupom p {
+  margin: var(--esp-3) 0 0;
+}
+
+.sacola__cupom-form {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--esp-3);
+  margin-top: var(--esp-3);
+}
+
+.sacola__cupom-form .campo {
+  flex: 1;
+}
+
+.sacola__resumo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.sacola__resumo dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.sacola__resumo dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--esp-4);
+}
+
+.sacola__resumo dd {
+  margin: 0;
+}
+
+.sacola__total {
+  border-top: 1px solid var(--linha);
+  padding-top: var(--esp-3);
+  font-weight: var(--peso-extra);
+  font-size: var(--fonte-destaque);
+}
+
+.sacola__finalizar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.sacola__finalizar p {
+  margin: 0;
+  text-align: center;
+}
+
+.sacola .sacola__erro {
+  margin: 0;
+  color: var(--erro);
+  font-weight: var(--peso-forte);
+}
+
+.sacola-vazia {
+  max-width: var(--largura-formulario);
+  margin: var(--esp-7) auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-4);
+  text-align: center;
+}
+
+.sacola-vazia h1,
+.sacola-vazia p {
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  .sacola__item {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'texto total'
+      'quantidade remover';
+  }
+
+  .sacola__item .quantidade {
+    justify-self: start;
+  }
+}
