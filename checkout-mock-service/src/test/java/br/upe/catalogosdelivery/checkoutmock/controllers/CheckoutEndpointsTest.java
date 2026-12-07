@@ -28,6 +28,8 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -62,6 +64,7 @@ class CheckoutEndpointsTest {
     @BeforeEach
     void autenticarComoCliente() {
         when(validadorDeTokens.validar("token-cliente")).thenReturn(new UsuarioAutenticado(CLIENTE.toString(), "CLIENTE"));
+        when(validadorDeTokens.validar("token-loja")).thenReturn(new UsuarioAutenticado(CLIENTE.toString(), "LOJA"));
     }
 
     private static MockHttpServletRequestBuilder comToken(MockHttpServletRequestBuilder requisicao) {
@@ -127,6 +130,34 @@ class CheckoutEndpointsTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value("quantidade: A quantidade deve ser maior que zero."));
         verify(carrinhoService, never()).adicionarItem(any(), any());
+    }
+
+    @Test
+    void recusaQuantidadeAcimaDoLimite() throws Exception {
+        mvc.perform(comToken(post("/carrinhos/itens"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"idProduto\":101,\"quantidade\":100}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem").value("quantidade: A quantidade deve ser no máximo 99."));
+        mvc.perform(comToken(put("/carrinhos/itens/1"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"quantidade\":100}"))
+                .andExpect(status().isBadRequest());
+        verify(carrinhoService, never()).adicionarItem(any(), any());
+        verify(carrinhoService, never()).atualizarQuantidade(any(), anyLong(), anyInt());
+    }
+
+    @Test
+    void contaQueNaoEhDeClienteRecebe403() throws Exception {
+        mvc.perform(get("/carrinhos").header(HttpHeaders.AUTHORIZATION, "Bearer token-loja"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.mensagem").value("Somente contas de cliente podem usar o carrinho e fazer pedidos."));
+        mvc.perform(post("/pedidos/checkout").header(HttpHeaders.AUTHORIZATION, "Bearer token-loja")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"metodo\":\"pix\"}"))
+                .andExpect(status().isForbidden());
+        verify(carrinhoService, never()).buscar(any());
+        verify(pedidoService, never()).realizarCheckout(any(), any());
     }
 
     @Test

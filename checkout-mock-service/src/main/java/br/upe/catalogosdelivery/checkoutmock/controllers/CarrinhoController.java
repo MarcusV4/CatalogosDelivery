@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** Rotas do Carrinho do Checkout (Equipe 3), simuladas. O carrinho é do cliente do token. */
 @Tag(name = "Carrinho (simulado)", description = "Mesmas rotas do Carrinho do Checkout; dados em memória")
+@ApiResponse(responseCode = "403", description = "A conta não é de cliente (papel CLIENTE)")
 @ExigeAutenticacao
 @RestController
 @RequestMapping("/carrinhos")
@@ -65,7 +66,7 @@ public class CarrinhoController {
             description = "Consulta o produto no Cardápio (GET /api/produtos/{id}); soma a quantidade se ele já estiver no carrinho.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Item adicionado"),
-            @ApiResponse(responseCode = "400", description = "Produto indisponível ou de outro restaurante"),
+            @ApiResponse(responseCode = "400", description = "Produto indisponível, de outro restaurante ou acima de 99 unidades"),
             @ApiResponse(responseCode = "404", description = "Carrinho ou produto não encontrado"),
             @ApiResponse(responseCode = "503", description = "Cardápio fora do ar")
     })

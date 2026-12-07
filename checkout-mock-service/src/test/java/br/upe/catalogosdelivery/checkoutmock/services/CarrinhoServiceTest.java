@@ -15,7 +15,14 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -191,8 +198,49 @@ class CarrinhoServiceTest {
     void encerrarApagaOCarrinho() {
         service.criar(CLIENTE, RESTAURANTE);
 
-        service.encerrar(CLIENTE);
+        service.encerrar(service.comCarrinho(CLIENTE, carrinho -> carrinho));
 
         assertThrows(RecursoNaoEncontradoException.class, () -> service.buscar(CLIENTE));
+    }
+
+    @Test
+    void recusaPassarDoLimiteDeUnidadesDoMesmoProduto() {
+        service.criar(CLIENTE, RESTAURANTE);
+        service.adicionarItem(CLIENTE, new AdicionarItemDTO(101L, 60));
+
+        ResponseStatusException erro = assertThrows(ResponseStatusException.class,
+                () -> service.adicionarItem(CLIENTE, new AdicionarItemDTO(101L, 40)));
+
+        assertStatus(HttpStatus.BAD_REQUEST, erro);
+        assertEquals("Cada produto pode ter no máximo 99 unidades no carrinho.", erro.getReason());
+        assertEquals(60, service.buscar(CLIENTE).itens().get(0).quantidade());
+        assertEquals(99, service.adicionarItem(CLIENTE, new AdicionarItemDTO(101L, 39)).itens().get(0).quantidade());
+    }
+
+    @Test
+    void adicoesSimultaneasNaoPerdemItens() throws Exception {
+        service.criar(CLIENTE, RESTAURANTE);
+        int requisicoes = 50;
+        ExecutorService executor = Executors.newFixedThreadPool(8);
+        CountDownLatch largada = new CountDownLatch(1);
+        try {
+            List<Future<?>> tarefas = new ArrayList<>();
+            for (int i = 0; i < requisicoes; i++) {
+                tarefas.add(executor.submit(() -> {
+                    largada.await();
+                    return service.adicionarItem(CLIENTE, new AdicionarItemDTO(101L, 1));
+                }));
+            }
+            largada.countDown();
+            for (Future<?> tarefa : tarefas) {
+                tarefa.get(5, TimeUnit.SECONDS);
+            }
+        } finally {
+            executor.shutdownNow();
+        }
+
+        CarrinhoResponseDTO carrinho = service.buscar(CLIENTE);
+        assertEquals(1, carrinho.itens().size());
+        assertEquals(requisicoes, carrinho.itens().get(0).quantidade());
     }
 }

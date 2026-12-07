@@ -1,6 +1,5 @@
 package br.upe.catalogosdelivery.checkoutmock.integration;
 
-import br.upe.catalogosdelivery.checkoutmock.repositories.CarrinhoRepository;
 import br.upe.catalogosdelivery.common.seguranca.UsuarioAutenticado;
 import br.upe.catalogosdelivery.common.seguranca.ValidadorDeTokens;
 import com.sun.net.httpserver.HttpServer;
@@ -26,6 +25,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.UUID;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static org.hamcrest.Matchers.containsString;
@@ -44,7 +44,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class CheckoutApiIntegrationTest {
 
-    private static final String CLIENTE = "6f1c2a9e-1b2d-4c3e-8f4a-5b6c7d8e9f01";
     private static final String TOKEN = "Bearer token-cliente";
 
     private static final ServicoFalso cardapio = new ServicoFalso();
@@ -53,11 +52,11 @@ class CheckoutApiIntegrationTest {
     @Autowired
     private MockMvc mvc;
 
-    @Autowired
-    private CarrinhoRepository carrinhos;
-
     @MockitoBean
     private ValidadorDeTokens validadorDeTokens;
+
+    /** Um cliente novo por teste: carrinhos e pedidos ficam em memória e o contexto é compartilhado. */
+    private String cliente;
 
     @DynamicPropertySource
     static void apontarParaServicosFalsos(DynamicPropertyRegistry registry) {
@@ -73,8 +72,8 @@ class CheckoutApiIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        carrinhos.removerDoUsuario(UUID.fromString(CLIENTE));
-        when(validadorDeTokens.validar("token-cliente")).thenReturn(new UsuarioAutenticado(CLIENTE, "CLIENTE"));
+        cliente = UUID.randomUUID().toString();
+        when(validadorDeTokens.validar("token-cliente")).thenReturn(new UsuarioAutenticado(cliente, "CLIENTE"));
         cardapio.responder("/api/produtos/101", 200, """
                 {"id":101,"nome":"Pizza Margherita","preco":2590,"disponivel":true,"restauranteId":1,
                  "categoria":"PIZZA","adicionais":[]}""");
@@ -114,7 +113,7 @@ class CheckoutApiIntegrationTest {
 
         mvc.perform(comToken(get("/pedidos/" + pedido)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.cliente_id").value(CLIENTE))
+                .andExpect(jsonPath("$.cliente_id").value(cliente))
                 .andExpect(jsonPath("$.restaurante_id").value("1"))
                 .andExpect(jsonPath("$.valor_total_centavos").value(5002))
                 .andExpect(jsonPath("$.taxa_entrega_centavos").value(599))
@@ -144,6 +143,15 @@ class CheckoutApiIntegrationTest {
                         .content("{\"metodo\":\"pix\"}"))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.mensagem").value(containsString("Restaurantes")));
+    }
+
+    @Test
+    void documentaNoSwaggerO403DeContaQueNaoEhCliente() throws Exception {
+        mvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.paths['/carrinhos'].get.responses['403']").exists())
+                .andExpect(jsonPath("$.paths['/carrinhos'].get.responses['401']").exists())
+                .andExpect(jsonPath("$.paths['/pedidos/checkout'].post.responses['403']").exists());
     }
 
     /** Servidor HTTP que responde por caminho exato; caminhos sem resposta configurada voltam 404. */

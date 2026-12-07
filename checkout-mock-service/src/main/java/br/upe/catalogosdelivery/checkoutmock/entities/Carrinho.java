@@ -8,8 +8,14 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Carrinho de um cliente, guardado em memória. Um carrinho por cliente, de um único restaurante. */
+/**
+ * Carrinho de um cliente, guardado em memória. Um carrinho por cliente, de um único restaurante.
+ * Não é thread-safe: o {@code CarrinhoService} trava o carrinho em cada operação.
+ */
 public class Carrinho {
+
+    /** Limite de cada produto no carrinho; evita estouro nas somas de quantidade e de preço. */
+    public static final int QUANTIDADE_MAXIMA_POR_ITEM = 99;
 
     private final UUID idCarrinho = UUID.randomUUID();
     private final UUID idUsuario;
@@ -19,6 +25,7 @@ public class Carrinho {
     private Instant dataAtualizacao;
     private CupomSimulado cupom;
     private long ultimoIdItem;
+    private boolean encerrado;
 
     public Carrinho(UUID idUsuario, long idRestaurante, Instant agora) {
         this.idUsuario = idUsuario;
@@ -36,6 +43,12 @@ public class Carrinho {
             itens.add(new ItemCarrinho(++ultimoIdItem, idProduto, nome, precoCentavos, quantidade));
         }
         dataAtualizacao = agora;
+    }
+
+    /** Quantidade do produto já no carrinho; 0 se ele ainda não foi adicionado. */
+    public int quantidadeDo(long idProduto) {
+        return itens.stream().filter(item -> item.getIdProduto() == idProduto)
+                .mapToInt(ItemCarrinho::getQuantidade).sum();
     }
 
     public Optional<ItemCarrinho> item(long idItem) {
@@ -65,6 +78,15 @@ public class Carrinho {
     public void removerCupom(Instant agora) {
         cupom = null;
         dataAtualizacao = agora;
+    }
+
+    /** Marca o carrinho como fechado (virou pedido ou foi substituído): não aceita mais operações. */
+    public void encerrar() {
+        encerrado = true;
+    }
+
+    public boolean estaEncerrado() {
+        return encerrado;
     }
 
     public boolean estaVazio() {

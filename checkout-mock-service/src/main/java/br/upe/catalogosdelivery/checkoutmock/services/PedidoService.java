@@ -55,22 +55,27 @@ public class PedidoService {
         this.clock = clock;
     }
 
+    /** O carrinho fica travado do começo ao fim: dois checkouts simultâneos não geram dois pedidos. */
     public CheckoutResponseDTO realizarCheckout(UUID idUsuario, CheckoutRequestDTO dto) {
         MetodoPagamento metodo = validarPagamento(dto);
-        Carrinho carrinho = carrinhos.carrinhoDo(idUsuario);
+        return carrinhos.comCarrinho(idUsuario, carrinho -> fecharPedido(carrinho, metodo));
+    }
+
+    private CheckoutResponseDTO fecharPedido(Carrinho carrinho, MetodoPagamento metodo) {
         if (carrinho.estaVazio()) {
             throw Erros.invalido("O carrinho está vazio.");
         }
         List<ItemPedido> itens = confirmarItens(carrinho);
-        long subtotal = itens.stream().mapToLong(item -> item.precoUnitarioCentavos() * item.quantidade()).sum();
+        long subtotal = itens.stream().mapToLong(ItemPedido::subtotal).sum();
         conferirFuncionamento(carrinho.getIdRestaurante(), subtotal);
         long desconto = carrinho.getCupom().map(cupom -> cupom.descontoSobre(subtotal)).orElse(0L);
         long taxaEntrega = taxaDeEntrega(carrinho.getIdRestaurante());
 
-        Pedido pedido = pedidos.salvar(new Pedido(UUID.randomUUID(), idUsuario, carrinho.getIdRestaurante(), itens,
-                subtotal, desconto, taxaEntrega, subtotal - desconto + taxaEntrega, carrinho.getCupom().orElse(null),
-                metodo, Pedido.PENDENTE_PAGAMENTO, clock.instant()));
-        carrinhos.encerrar(idUsuario);
+        Pedido pedido = pedidos.salvar(new Pedido(UUID.randomUUID(), carrinho.getIdUsuario(),
+                carrinho.getIdRestaurante(), itens, subtotal, desconto, taxaEntrega,
+                subtotal - desconto + taxaEntrega, carrinho.getCupom().orElse(null), metodo,
+                Pedido.PENDENTE_PAGAMENTO, clock.instant()));
+        carrinhos.encerrar(carrinho);
         return mapper.toCheckoutResponse(pedido);
     }
 
@@ -119,6 +124,7 @@ public class PedidoService {
                 item.getQuantidade());
     }
 
+    /** O pedido mínimo vale para o subtotal dos itens, antes do desconto e sem a taxa de entrega. */
     private void conferirFuncionamento(long idRestaurante, long subtotal) {
         FuncionamentoDTO funcionamento = restaurantes.buscarFuncionamento(idRestaurante);
         if (!funcionamento.abertoAgora()) {

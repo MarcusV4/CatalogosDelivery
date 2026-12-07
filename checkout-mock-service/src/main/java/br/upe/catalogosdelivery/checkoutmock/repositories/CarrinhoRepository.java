@@ -23,7 +23,8 @@ public class CarrinhoRepository {
         return carrinho;
     }
 
-    public void removerDoUsuario(UUID idUsuario) {
-        porUsuario.remove(idUsuario);
+    /** Remove o carrinho só se ele ainda for o atual do cliente. */
+    public void remover(Carrinho carrinho) {
+        porUsuario.remove(carrinho.getIdUsuario(), carrinho);
     }
 }

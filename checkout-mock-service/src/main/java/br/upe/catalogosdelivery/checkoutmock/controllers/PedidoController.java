@@ -23,6 +23,7 @@ import java.util.UUID;
 
 /** Rotas de Pedidos do Checkout (Equipe 3), simuladas. Não processa pagamento. */
 @Tag(name = "Pedidos (simulado)", description = "Mesmas rotas de Pedidos do Checkout; o pedido fica aguardando pagamento")
+@ApiResponse(responseCode = "403", description = "A conta não é de cliente (papel CLIENTE)")
 @ExigeAutenticacao
 @RestController
 @RequestMapping("/pedidos")
@@ -56,7 +57,7 @@ public class PedidoController {
     @Operation(summary = "Consultar um pedido do cliente")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Pedido"),
-            @ApiResponse(responseCode = "403", description = "O pedido é de outro cliente"),
+            @ApiResponse(responseCode = "403", description = "O pedido é de outro cliente, ou a conta não é de cliente"),
             @ApiResponse(responseCode = "404", description = "Pedido não encontrado")
     })
     public PedidoResponseDTO buscar(@PathVariable UUID id) {

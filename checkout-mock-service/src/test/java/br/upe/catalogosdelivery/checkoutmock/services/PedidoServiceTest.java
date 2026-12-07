@@ -10,6 +10,7 @@ import br.upe.catalogosdelivery.checkoutmock.dto.PedidoResponseDTO;
 import br.upe.catalogosdelivery.checkoutmock.dto.RestauranteDTO;
 import br.upe.catalogosdelivery.checkoutmock.dto.ValidacaoItemDTO;
 import br.upe.catalogosdelivery.checkoutmock.dto.ValidacaoItensDTO;
+import br.upe.catalogosdelivery.checkoutmock.entities.ItemPedido;
 import br.upe.catalogosdelivery.checkoutmock.mappers.CheckoutMapper;
 import br.upe.catalogosdelivery.checkoutmock.repositories.CarrinhoRepository;
 import br.upe.catalogosdelivery.checkoutmock.repositories.PedidoRepository;
@@ -24,18 +25,28 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Clock;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static br.upe.catalogosdelivery.checkoutmock.services.CarrinhoServiceTest.AGORA;
 import static br.upe.catalogosdelivery.checkoutmock.services.CarrinhoServiceTest.CLIENTE;
 import static br.upe.catalogosdelivery.checkoutmock.services.CarrinhoServiceTest.PIZZA;
 import static br.upe.catalogosdelivery.checkoutmock.services.CarrinhoServiceTest.RESTAURANTE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -207,6 +218,52 @@ class PedidoServiceTest {
 
         assertThrows(AcessoNegadoException.class, () -> service.buscar(outroCliente, pedido));
         assertThrows(RecursoNaoEncontradoException.class, () -> service.buscar(CLIENTE, UUID.randomUUID()));
+    }
+
+    @Test
+    void doisCheckoutsSimultaneosCriamUmSoPedido() throws Exception {
+        carrinhoComDuasPizzas();
+        when(cardapio.validarItens(any())).thenAnswer(chamada -> {
+            Thread.sleep(200);
+            return List.of(PIZZA_VALIDA);
+        });
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch largada = new CountDownLatch(1);
+        try {
+            Callable<CheckoutResponseDTO> checkout = () -> {
+                largada.await();
+                return service.realizarCheckout(CLIENTE, PIX);
+            };
+            Future<CheckoutResponseDTO> primeiro = executor.submit(checkout);
+            Future<CheckoutResponseDTO> segundo = executor.submit(checkout);
+            largada.countDown();
+
+            List<Throwable> falhas = new ArrayList<>();
+            int pedidosCriados = 0;
+            for (Future<CheckoutResponseDTO> resultado : List.of(primeiro, segundo)) {
+                try {
+                    resultado.get(5, TimeUnit.SECONDS);
+                    pedidosCriados++;
+                } catch (ExecutionException e) {
+                    falhas.add(e.getCause());
+                }
+            }
+
+            assertEquals(1, pedidosCriados);
+            assertEquals(1, falhas.size());
+            assertInstanceOf(RecursoNaoEncontradoException.class, falhas.get(0));
+            verify(cardapio, times(1)).validarItens(any());
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    void subtotalDoPedidoNaoEstouraEmSilencio() {
+        ItemPedido item = new ItemPedido(1L, 101L, "Pizza", Long.MAX_VALUE / 2, 3);
+
+        assertThrows(ArithmeticException.class, item::subtotal);
+        assertEquals(5580L, new ItemPedido(1L, 101L, "Pizza", 2790L, 2).subtotal());
     }
 
     @Test
