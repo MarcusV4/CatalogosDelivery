@@ -152,7 +152,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "${CHECKOUT_MOCK_PORT:-8007}:8007"
+      - "127.0.0.1:${CHECKOUT_MOCK_PORT:-8007}:8007"
     healthcheck:
       <<: *app-healthcheck
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8007/actuator/health"]

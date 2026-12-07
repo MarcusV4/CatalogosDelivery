@@ -270,7 +270,8 @@ docker compose down               # para tudo (adicione -v para apagar os dados)
 ```
 
 O Compose usa o modo `mock` local por padrão para carregar os exemplos sem a Identidade. As portas
-de Restaurantes e Cardápio são publicadas apenas no loopback. Para integrar com a Identidade, use
+de Restaurantes, Cardápio e do Checkout simulado, que aceitam escritas, são publicadas apenas no
+loopback. Para integrar com a Identidade, use
 `CATALOGO_IDENTIDADE_MODO=identidade` e configure o ambiente desejado. Para staging, copie
 `.env.staging.example` para `.env` ([detalhes](docs/autenticacao.md#staging-da-identidade)).
 

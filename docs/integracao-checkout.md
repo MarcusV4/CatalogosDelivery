@@ -82,6 +82,8 @@ repositório da Equipe 3 (LKS-16/Checkout). **Não é o serviço da Equipe 3** e
 integração real: quando o Checkout deles estiver no ar, o front passa a apontar para ele.
 
 - Porta `8007` (`CHECKOUT_MOCK_PORT`), Swagger em <http://localhost:8007/swagger-ui.html>.
+- No Compose local, sobe em modo `mock`, como Restaurantes e Cardápio: use um token com `role`
+  `CLIENTE`. A porta fica só em `127.0.0.1`.
 - Sem banco: carrinhos e pedidos ficam em memória e somem quando o serviço reinicia.
 - Todas as rotas exigem o token de uma conta `CLIENTE` da Identidade; o cliente é o `sub` do token.
   Contas de loja, entregador ou admin recebem `403`.
