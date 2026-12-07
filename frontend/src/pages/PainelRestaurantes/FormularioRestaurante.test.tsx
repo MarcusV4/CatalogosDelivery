@@ -119,6 +119,32 @@ describe('FormularioRestaurante', () => {
     expect(aoSalvar).not.toHaveBeenCalled();
   });
 
+  it('limita o nome a 120 caracteres', async () => {
+    const usuario = userEvent.setup();
+    render(<FormularioRestaurante salvando={false} aoSalvar={vi.fn()} aoCancelar={vi.fn()} />);
+
+    await usuario.click(screen.getByLabelText('Nome'));
+    await usuario.paste('a'.repeat(125));
+
+    expect(screen.getByLabelText('Nome')).toHaveProperty('value', 'a'.repeat(120));
+  });
+
+  it('limita a descrição a 200 caracteres e mostra o contador', async () => {
+    const usuario = userEvent.setup();
+    render(<FormularioRestaurante salvando={false} aoSalvar={vi.fn()} aoCancelar={vi.fn()} />);
+    const campo = screen.getByLabelText('Descrição');
+    const contador = () => document.getElementById('restaurante-descricao-contador')?.textContent;
+
+    expect(campo.getAttribute('aria-describedby')).toBe('restaurante-descricao-contador');
+    expect(contador()).toBe('0/200 caracteres');
+
+    await usuario.click(campo);
+    await usuario.paste('a'.repeat(205));
+
+    expect(campo).toHaveProperty('value', 'a'.repeat(200));
+    expect(contador()).toBe('200/200 caracteres');
+  });
+
   it('mostra erros do servidor e impede alterações durante o salvamento', () => {
     render(
       <FormularioRestaurante

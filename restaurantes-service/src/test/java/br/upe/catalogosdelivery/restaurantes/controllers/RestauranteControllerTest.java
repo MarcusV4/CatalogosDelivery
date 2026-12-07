@@ -281,6 +281,90 @@ class RestauranteControllerTest {
         verify(restauranteService, never()).cadastrarRestaurante(any());
     }
 
+    private static String restauranteComDescricao(int tamanho) {
+        return restaurante("Pizzaria Recife", "a".repeat(tamanho));
+    }
+
+    private static String restauranteComNome(int tamanho) {
+        return restaurante("a".repeat(tamanho), "Pizza artesanal");
+    }
+
+    private static String restaurante(String nome, String descricao) {
+        return """
+                {"restauranteNome":"%s","restauranteDesc":"%s",
+                 "logradouro":"Rua A","numero":"10","bairro":"Centro","cidade":"Recife",
+                 "estado":"PE","cep":"50000-000","restauranteTelefone":"81999999999",
+                 "taxaEntrega":550,"tempoEstimadoMin":30,"tempoEstimadoMax":45,
+                 "categoriaRestaurante":"PIZZARIA"}
+                """.formatted(nome, descricao);
+    }
+
+    @Test
+    void aceitaDescricaoDoRestauranteComOTamanhoMaximo() throws Exception {
+        Restaurante salvo = new Restaurante();
+        when(restauranteService.cadastrarRestaurante(any(RestauranteDTO.class))).thenReturn(salvo);
+        when(restauranteMapper.toResponseDTO(salvo)).thenReturn(restauranteDTO());
+        when(restauranteService.atualizarRestaurante(eq(5L), any(AtualizarRestauranteDTO.class)))
+                .thenReturn(resposta());
+
+        mockMvc.perform(post("/api/restaurantes").contentType(MediaType.APPLICATION_JSON)
+                        .content(restauranteComDescricao(200)))
+                .andExpect(status().isCreated());
+        mockMvc.perform(put("/api/restaurantes/5").contentType(MediaType.APPLICATION_JSON)
+                        .content(restauranteComDescricao(200)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void recusaDescricaoDoRestauranteAcimaDoTamanhoMaximo() throws Exception {
+        String mensagem = "restauranteDesc: A descrição do restaurante deve ter no máximo 200 caracteres.";
+
+        mockMvc.perform(post("/api/restaurantes").contentType(MediaType.APPLICATION_JSON)
+                        .content(restauranteComDescricao(201)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem").value(mensagem));
+        mockMvc.perform(put("/api/restaurantes/5").contentType(MediaType.APPLICATION_JSON)
+                        .content(restauranteComDescricao(201)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem").value(mensagem));
+
+        verify(restauranteService, never()).cadastrarRestaurante(any());
+        verify(restauranteService, never()).atualizarRestaurante(any(), any());
+    }
+
+    @Test
+    void aceitaNomeDoRestauranteComOTamanhoMaximo() throws Exception {
+        Restaurante salvo = new Restaurante();
+        when(restauranteService.cadastrarRestaurante(any(RestauranteDTO.class))).thenReturn(salvo);
+        when(restauranteMapper.toResponseDTO(salvo)).thenReturn(restauranteDTO());
+        when(restauranteService.atualizarRestaurante(eq(5L), any(AtualizarRestauranteDTO.class)))
+                .thenReturn(resposta());
+
+        mockMvc.perform(post("/api/restaurantes").contentType(MediaType.APPLICATION_JSON)
+                        .content(restauranteComNome(120)))
+                .andExpect(status().isCreated());
+        mockMvc.perform(put("/api/restaurantes/5").contentType(MediaType.APPLICATION_JSON)
+                        .content(restauranteComNome(120)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void recusaNomeDoRestauranteAcimaDoTamanhoMaximo() throws Exception {
+        String mensagem = "restauranteNome: O nome do restaurante deve ter no máximo 120 caracteres.";
+
+        mockMvc.perform(post("/api/restaurantes").contentType(MediaType.APPLICATION_JSON)
+                        .content(restauranteComNome(121)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem").value(mensagem));
+        mockMvc.perform(put("/api/restaurantes/5").contentType(MediaType.APPLICATION_JSON)
+                        .content(restauranteComNome(121)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem").value(mensagem));
+
+        verify(restauranteService, never()).cadastrarRestaurante(any());
+        verify(restauranteService, never()).atualizarRestaurante(any(), any());
+    }
+
     @Test
     void funcionamentoTrazOPedidoMinimo() throws Exception {
         when(restauranteService.buscarFuncionamento(5L)).thenReturn(new FuncionamentoRestauranteDTO(

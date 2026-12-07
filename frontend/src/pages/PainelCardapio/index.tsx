@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
 import { Botao } from '../../components/Botao';
+import { CampoDescricao } from '../../components/CampoDescricao';
 import { Carregando } from '../../components/Carregando';
 import { EstadoMensagem } from '../../components/EstadoMensagem';
 import { ImagemComFallback } from '../../components/ImagemComFallback';
@@ -9,6 +10,7 @@ import { useTituloPagina } from '../../hooks/useTituloPagina';
 import { type CategoriaProduto, type Produto, type ProdutoCadastro } from '../../services/cardapio';
 import { mensagemDoErro, mensagemDoErroAoSalvar } from '../../utils/mensagensErro';
 import { lerIdDaRota } from '../../utils/identificador';
+import { TAMANHO_MAXIMO_NOME } from '../../utils/limitesTexto';
 import {
   centavosParaReais,
   MENSAGEM_PRECO_INVALIDO,
@@ -310,7 +312,7 @@ function FormularioProduto({
             id="produto-nome"
             value={nome}
             onChange={(evento) => setNome(evento.target.value)}
-            maxLength={120}
+            maxLength={TAMANHO_MAXIMO_NOME}
             required
             disabled={salvando}
           />
@@ -345,17 +347,12 @@ function FormularioProduto({
             ))}
           </select>
         </div>
-        <div className="campo painel-formulario__campo-largo">
-          <label htmlFor="produto-descricao">Descrição</label>
-          <textarea
-            id="produto-descricao"
-            rows={3}
-            value={descricao}
-            onChange={(evento) => setDescricao(evento.target.value)}
-            maxLength={1000}
-            disabled={salvando}
-          />
-        </div>
+        <CampoDescricao
+          id="produto-descricao"
+          valor={descricao}
+          onAlterar={setDescricao}
+          desabilitado={salvando}
+        />
         <div className="campo painel-formulario__campo-largo">
           <label htmlFor="produto-imagem">URL da imagem</label>
           <input
