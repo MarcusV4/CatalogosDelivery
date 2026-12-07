@@ -269,10 +269,10 @@ docker compose logs -f cardapio busca   # acompanha as integrações
 docker compose down               # para tudo (adicione -v para apagar os dados)
 ```
 
-Nenhum `.env` é necessário: sem ele, o Compose aponta para a pilha local da Identidade. Para usar o
-staging da Identidade, rode `cp .env.staging.example .env` antes de subir
-([detalhes](docs/autenticacao.md#staging-da-identidade)). Para trocar portas ou credenciais, copie
-`.env.example` para `.env`.
+O Compose usa o modo `mock` local por padrão para carregar os exemplos sem a Identidade. As portas
+de Restaurantes e Cardápio são publicadas apenas no loopback. Para integrar com a Identidade, use
+`CATALOGO_IDENTIDADE_MODO=identidade` e configure o ambiente desejado. Para staging, copie
+`.env.staging.example` para `.env` ([detalhes](docs/autenticacao.md#staging-da-identidade)).
 
 ### Swagger e OpenAPI
 
@@ -290,7 +290,10 @@ No Swagger UI, abra uma rota e use **Try it out**. As escritas aparecem com cade
 ### Dados de exemplo
 
 No Compose local, o contêiner `seed` espera Restaurantes e Cardápio ficarem saudáveis e cadastra,
-pelas APIs, dois restaurantes pensados para exercitar os filtros da Busca:
+pelas APIs, 14 restaurantes e 16 produtos com categorias, horários e imagens para a demonstração.
+A busca encontra 13 restaurantes, pois omite o **Restaurante Desativado Exemplo**. O **Café Sem
+Cardápio** retorna uma lista vazia, a **Hamburgueria do Porto** tem frete grátis e a **Marmitaria
+da Praça** abre das 11h às 14h. Dois exemplos:
 
 | Restaurante | Cidade | Status | Categoria | Produtos |
 |---|---|---|---|---|
@@ -300,10 +303,10 @@ pelas APIs, dois restaurantes pensados para exercitar os filtros da Busca:
 As pizzas Margherita e Calabresa recebem **Queijo extra** (R$ 3,50) e **Borda recheada** (R$ 6,00).
 O Açaí recebe **Leite em pó** (R$ 2,50) e **Granola extra** (R$ 1,50, indisponível).
 
-A seed não duplica registros: o que já existe (mesmo nome no respectivo contexto) é mantido e só
-o que falta é cadastrado. Como as escritas exigem token, ela só cadastra no modo mock (gera um
-token de dev da conta `5eed0000-0000-4000-8000-000000000001`) ou com `SEED_TOKEN` (token de uma
-conta `LOJA` real); sem nenhum dos dois, avisa e não faz nada. Os dados estão em `scripts/seed.py`.
+A seed reaproveita os registros pelo nome e completa horários e imagens ausentes. O volume
+`seed-data` guarda o ID do exemplo desativado, que fica fora da listagem pública. No modo local a seed
+gera o próprio token de desenvolvimento. Com autenticação real, a carga exige `SEED_TOKEN` de uma
+conta `LOJA`. Os dados estão em `scripts/seed.py`.
 
 ```bash
 docker compose logs seed                  # confere o resultado da seed
@@ -318,6 +321,44 @@ Mais exemplos, inclusive de escrita com token, em [`docs/api.md`](docs/api.md#ex
 - Se algum serviço apontar para um banco externo, a seed é ignorada; `SEED_ALLOW_EXTERNAL=true`
   permite executá-la nesse banco explicitamente.
 - Para adicionar os exemplos a volumes já existentes, execute `docker compose run --rm seed`.
+
+### Demonstração no Postman
+
+1. Rode `docker compose up -d --build`. Confirme a mensagem **Seed concluída** com
+   `docker compose logs seed`.
+2. Importe a [coleção Catálogos Delivery](docs/postman/catalogos.postman_collection.json) e o
+   [ambiente local](docs/postman/local.postman_environment.json). Selecione **local**.
+3. Rode **Fluxo público (sem autenticação)**. A coleção lista restaurantes, encontra a pizzaria e
+   a Margherita, abre o cardápio e simula as duas consultas que o Checkout faz ao Catálogo.
+   Os IDs dos exemplos vêm das respostas da busca.
+4. Rode **Fluxo da demonstração** para repetir a busca, cadastrar um restaurante com horários e
+   um prato e validá-lo no Checkout. O ambiente local traz tokens fictícios exclusivos do modo
+   `mock`. Depois, **Respostas de erro** demonstra 401, 403, 404 e 400.
+5. Rode **Paginação e estados da seed local** para conferir a segunda página com 12 itens por
+   página, o filtro de entrega grátis, o restaurante desativado e o cardápio vazio.
+   **Demais rotas** usa a loja cadastrada durante a demo e a desativa ao final.
+
+Para usar o Render, importe o [ambiente producao](docs/postman/producao.postman_environment.json).
+Se a base publicada tiver outros exemplos, ajuste `nomeRestaurante` e `nomePrato` para termos que
+identifiquem um restaurante e um prato disponível dele.
+
+Antes das escritas, crie ou use uma conta `LOJA` na Identidade de staging. Na aba **Authorization**
+da pasta de cadastro, a coleção traz OAuth 2.0 Authorization Code com PKCE (S256), cliente
+`delivery-app` e o callback publicado da Identidade. Use o aplicativo desktop do Postman.
+O callback precisa ser autorizado no cliente pela equipe da Identidade. O callback de navegador
+padrão do Postman é recusado no staging, então use o callback registrado ou siga a alternativa
+abaixo se o Postman não capturar o retorno.
+
+Como alternativa, rode `python scripts/token_identidade.py` e guarde o access token no valor
+local da variável `token`. A pasta **Demais rotas** usa a mesma configuração de OAuth. A prova
+de 403 no ambiente publicado precisa de um segundo access token, de outra conta `LOJA`, em
+`tokenOutraLoja`. Mantenha os tokens reais nos valores locais do Postman.
+
+Para executar os testes via terminal com Node.js:
+
+```bash
+npx --yes newman@6.2.3 run docs/postman/catalogos.postman_collection.json -e docs/postman/local.postman_environment.json
+```
 
 ### Rodando um serviço pela IDE
 
