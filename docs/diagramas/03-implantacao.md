@@ -19,6 +19,7 @@ flowchart TB
             busca["<b>catalogo-busca</b>"]
             cardapio["<b>catalogo-cardapio</b>"]
             restaurantes["<b>catalogo-restaurantes</b>"]
+            checkout["<b>catalogo-checkout-mock</b><br/>Checkout simulado, em memória"]
         end
     end
 
@@ -44,18 +45,20 @@ flowchart TB
     busca -- "HTTPS" --> cardapio
     busca -- "HTTPS" --> restaurantes
     cardapio -- "HTTPS" --> restaurantes
+    checkout -- "HTTPS" --> cardapio
+    checkout -- "HTTPS" --> restaurantes
 
     cardapio -- "JDBC + TLS" --> dbc
     restaurantes -- "JDBC + TLS" --> dbr
 
-    apis -. "JWKS (Restaurantes e Cardápio)" .-> auth
-    apis -. "RBAC (Restaurantes e Cardápio)" .-> rbac
+    apis -. "JWKS (todas menos a Busca)" .-> auth
+    apis -. "RBAC (todas menos a Busca)" .-> rbac
 
     classDef app fill:#1168bd,stroke:#0b4884,color:#fff
     classDef banco fill:#2f7a3f,stroke:#1f5129,color:#fff
     classDef externo fill:#999,stroke:#6b6b6b,color:#fff
     classDef ferramenta fill:#fff,stroke:#333,color:#333
-    class front,restaurantes,cardapio,busca app
+    class front,restaurantes,cardapio,busca,checkout app
     class dbr,dbc banco
     class auth,rbac,frontid externo
     class repo,actions,navegador ferramenta
@@ -67,8 +70,9 @@ flowchart TB
 | Restaurantes | <https://catalogo-restaurantes.onrender.com> |
 | Cardápio | <https://catalogo-cardapio.onrender.com> |
 | Busca | <https://catalogo-busca.onrender.com> |
+| Checkout simulado | <https://catalogo-checkout-mock.onrender.com> |
 
-- **APIs:** as três usam o mesmo `Dockerfile` (build arg `SERVICE`) e têm healthcheck em
+- **APIs:** as quatro usam o mesmo `Dockerfile` (build arg `SERVICE`) e têm healthcheck em
   `/actuator/health`. O auto-deploy do Render fica desligado: só o GitHub Actions publica, e só
   commits da `main` que passaram no CI.
 - **Bancos:** ficam no Neon, não no Render, um projeto por serviço. A conexão usa SSL
