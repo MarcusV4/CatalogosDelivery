@@ -1,9 +1,13 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SacolaProvider } from '../../context/SacolaProvider';
+import type { Produto } from '../../services/cardapio';
 import type { Restaurante } from '../../services/restaurantes';
+import { lerSacola } from '../../utils/sacola';
 import { PaginaRestaurante } from './index';
 
 const RESTAURANTES = 'http://localhost:8004';
@@ -70,11 +74,13 @@ describe('PaginaRestaurante: serviços fora do ar', () => {
     const cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <QueryClientProvider client={cliente}>
-        <MemoryRouter initialEntries={['/restaurante/1']}>
-          <Routes>
-            <Route path="/restaurante/:id" element={<PaginaRestaurante />} />
-          </Routes>
-        </MemoryRouter>
+        <SacolaProvider>
+          <MemoryRouter initialEntries={['/restaurante/1']}>
+            <Routes>
+              <Route path="/restaurante/:id" element={<PaginaRestaurante />} />
+            </Routes>
+          </MemoryRouter>
+        </SacolaProvider>
       </QueryClientProvider>,
     );
   }
@@ -130,5 +136,104 @@ describe('PaginaRestaurante: serviços fora do ar', () => {
 
     expect(await screen.findByText('Restaurante não encontrado')).toBeTruthy();
     expect(screen.queryByText(/indisponível no momento/)).toBeNull();
+  });
+});
+
+describe('PaginaRestaurante: sacola', () => {
+  const fetchFalso = vi.fn<typeof fetch>();
+  const PIZZA: Produto = {
+    id: 101,
+    nome: 'Pizza Margherita',
+    descricao: null,
+    preco: 2590,
+    disponivel: true,
+    categoria: 'PIZZA',
+    restauranteId: 1,
+    urlImagem: null,
+    adicionais: [],
+  };
+  const SUCO: Produto = { ...PIZZA, id: 102, nome: 'Suco', categoria: 'BEBIDA', disponivel: false };
+
+  function abrir(restaurante: Restaurante = CANTINA) {
+    fetchFalso.mockImplementation(async (url) => {
+      const rotas: Record<string, unknown> = {
+        [`${RESTAURANTES}/api/restaurantes/1`]: restaurante,
+        [`${RESTAURANTES}/api/restaurantes/1/horarios`]: [],
+        [`${CARDAPIO}/api/restaurantes/1/cardapio`]: [PIZZA, SUCO],
+      };
+      return resposta(rotas[String(url)]);
+    });
+    const cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={cliente}>
+        <SacolaProvider>
+          <MemoryRouter initialEntries={['/restaurante/1']}>
+            <Routes>
+              <Route path="/restaurante/:id" element={<PaginaRestaurante />} />
+            </Routes>
+          </MemoryRouter>
+        </SacolaProvider>
+      </QueryClientProvider>,
+    );
+    return userEvent.setup();
+  }
+
+  beforeEach(() => {
+    window.sessionStorage.clear();
+    vi.stubEnv('VITE_API_RESTAURANTES_URL', RESTAURANTES);
+    vi.stubEnv('VITE_API_CARDAPIO_URL', CARDAPIO);
+    vi.stubGlobal('fetch', fetchFalso);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    fetchFalso.mockReset();
+  });
+
+  it('adiciona o item e troca o botão pela quantidade', async () => {
+    const usuario = abrir();
+
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Adicionar Pizza Margherita à sacola' }),
+    );
+    await usuario.click(screen.getByRole('button', { name: 'Aumentar Pizza Margherita' }));
+
+    expect(
+      screen.getByRole('group', { name: 'Quantidade de Pizza Margherita' }).textContent,
+    ).toContain('2');
+    expect(lerSacola(window.sessionStorage)).toMatchObject({
+      restaurante: { id: 1, nome: 'Cantina da Praça', taxaEntregaCentavos: 500 },
+      itens: [{ idProduto: 101, quantidade: 2, precoCentavos: 2590 }],
+    });
+
+    await usuario.click(screen.getByRole('button', { name: 'Diminuir Pizza Margherita' }));
+    await usuario.click(screen.getByRole('button', { name: 'Tirar Pizza Margherita da sacola' }));
+
+    expect(
+      screen.getByRole('button', { name: 'Adicionar Pizza Margherita à sacola' }),
+    ).toBeTruthy();
+    expect(lerSacola(window.sessionStorage)).toBeNull();
+  });
+
+  it('bloqueia o item indisponível', async () => {
+    abrir();
+
+    const botao = await screen.findByRole('button', { name: 'Adicionar Suco à sacola' });
+
+    expect(botao.hasAttribute('disabled')).toBe(true);
+  });
+
+  it('bloqueia tudo com o restaurante fechado e explica o motivo', async () => {
+    abrir({ ...CANTINA, abertoAgora: false, statusRestaurante: 'FECHADO' });
+
+    const botao = await screen.findByRole('button', {
+      name: 'Adicionar Pizza Margherita à sacola',
+    });
+
+    expect(botao.hasAttribute('disabled')).toBe(true);
+    const aviso = document.getElementById(botao.getAttribute('aria-describedby') ?? '');
+    expect(aviso?.textContent).toContain('não está aceitando pedidos agora');
   });
 });

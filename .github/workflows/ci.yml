@@ -119,10 +119,43 @@ jobs:
       - name: Build
         run: npm run build
 
+  postman:
+    name: Coleção Postman no Compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Configurar Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Subir APIs e aguardar os dados de exemplo
+        run: |
+          docker compose up -d --build busca seed
+          test "$(docker wait "$(docker compose ps -aq seed)")" = 0
+          docker compose logs seed | grep -F 'Seed concluída.'
+          docker compose exec -T busca curl -fsS --retry 15 --retry-all-errors http://localhost:8006/actuator/health
+
+      - name: Executar a coleção
+        run: |
+          npx --yes newman@6.2.3 run docs/postman/catalogos.postman_collection.json \
+            -e docs/postman/local.postman_environment.json
+
+      - name: Mostrar logs se houver falha
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Parar o Compose
+        if: always()
+        run: docker compose down
+
   deploy:
     name: Publicar e verificar no Render
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [verify, frontend]
+    needs: [verify, frontend, postman]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
@@ -152,4 +185,5 @@ jobs:
           RENDER_HOOK_RESTAURANTES: ${{ secrets.RENDER_HOOK_RESTAURANTES }}
           RENDER_HOOK_CARDAPIO: ${{ secrets.RENDER_HOOK_CARDAPIO }}
           RENDER_HOOK_BUSCA: ${{ secrets.RENDER_HOOK_BUSCA }}
+          RENDER_HOOK_CHECKOUT_MOCK: ${{ secrets.RENDER_HOOK_CHECKOUT_MOCK }}
         run: node .github/scripts/render-deploy.mjs

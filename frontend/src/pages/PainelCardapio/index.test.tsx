@@ -177,6 +177,40 @@ describe('PainelCardapio', () => {
     });
   });
 
+  it('limita o nome a 120 caracteres', async () => {
+    const usuario = userEvent.setup();
+    abrirPainel();
+
+    await screen.findByText('Pizza Recife');
+    await usuario.click(screen.getByRole('button', { name: 'Novo item' }));
+    await usuario.click(screen.getByLabelText('Nome'));
+    await usuario.paste('a'.repeat(125));
+
+    expect(screen.getByLabelText('Nome')).toHaveProperty('value', 'a'.repeat(120));
+  });
+
+  it('limita a descrição a 200 caracteres e mostra o contador', async () => {
+    const usuario = userEvent.setup();
+    abrirPainel();
+
+    await screen.findByText('Pizza Recife');
+    await usuario.click(screen.getByRole('button', { name: 'Editar Pizza Recife' }));
+    const campo = screen.getByLabelText('Descrição');
+    expect(campo.getAttribute('aria-describedby')).toBe('produto-descricao-contador');
+    expect(document.getElementById('produto-descricao-contador')?.textContent).toBe(
+      '9/200 caracteres',
+    );
+
+    await usuario.clear(campo);
+    await usuario.click(campo);
+    await usuario.paste('a'.repeat(205));
+
+    expect(campo).toHaveProperty('value', 'a'.repeat(200));
+    expect(document.getElementById('produto-descricao-contador')?.textContent).toBe(
+      '200/200 caracteres',
+    );
+  });
+
   it('abre o formulário sem mensagem de erro', async () => {
     const usuario = userEvent.setup();
     abrirPainel();

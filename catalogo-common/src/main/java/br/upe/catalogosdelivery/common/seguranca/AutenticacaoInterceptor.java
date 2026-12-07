@@ -11,11 +11,13 @@ import org.springframework.web.cors.CorsUtils;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+import java.lang.annotation.Annotation;
 import java.util.Set;
 
 /**
- * Exige um access token válido nas escritas ({@code POST/PUT/PATCH/DELETE}) da API.
- * Leituras, o pre-flight de CORS e rotas com {@link RotaPublica} passam sem token.
+ * Exige um access token válido nas escritas ({@code POST/PUT/PATCH/DELETE}) da API e nas leituras
+ * marcadas com {@link ExigeAutenticacao}. As demais leituras, o pre-flight de CORS e rotas com
+ * {@link RotaPublica} passam sem token.
  * O usuário validado fica num atributo da requisição, lido por {@link UsuarioAtual}.
  * <p>
  * Roda antes dos outros interceptors: uma escrita sem token recebe 401 antes de qualquer
@@ -35,8 +37,8 @@ public class AutenticacaoInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-        if (CorsUtils.isPreFlightRequest(request) || METODOS_DE_LEITURA.contains(request.getMethod())
-                || !(handler instanceof HandlerMethod metodo) || ehRotaPublica(metodo)) {
+        if (CorsUtils.isPreFlightRequest(request) || !(handler instanceof HandlerMethod metodo)
+                || !exigeToken(request.getMethod(), metodo)) {
             return true;
         }
         String cabecalho = request.getHeader(HttpHeaders.AUTHORIZATION);
@@ -54,8 +56,25 @@ public class AutenticacaoInterceptor implements HandlerInterceptor {
         return true;
     }
 
-    static boolean ehRotaPublica(HandlerMethod metodo) {
-        return AnnotatedElementUtils.hasAnnotation(metodo.getMethod(), RotaPublica.class)
-                || AnnotatedElementUtils.hasAnnotation(metodo.getBeanType(), RotaPublica.class);
+    static boolean exigeToken(String metodoHttp, HandlerMethod metodo) {
+        if (ehRotaPublica(metodo)) {
+            return false;
+        }
+        return !METODOS_DE_LEITURA.contains(metodoHttp) || exigeTokenNaLeitura(metodo);
+    }
+
+    /** A rota (ou o controller) tem {@link RotaPublica}. */
+    public static boolean ehRotaPublica(HandlerMethod metodo) {
+        return temAnotacao(metodo, RotaPublica.class);
+    }
+
+    /** A rota (ou o controller) tem {@link ExigeAutenticacao}. */
+    public static boolean exigeTokenNaLeitura(HandlerMethod metodo) {
+        return temAnotacao(metodo, ExigeAutenticacao.class);
+    }
+
+    private static boolean temAnotacao(HandlerMethod metodo, Class<? extends Annotation> anotacao) {
+        return AnnotatedElementUtils.hasAnnotation(metodo.getMethod(), anotacao)
+                || AnnotatedElementUtils.hasAnnotation(metodo.getBeanType(), anotacao);
     }
 }

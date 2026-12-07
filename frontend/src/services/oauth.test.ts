@@ -3,6 +3,7 @@ import {
   configuracaoOAuth,
   criarUrlAutorizacao,
   decodificarClaims,
+  ehContaDeCliente,
   ehContaDeLoja,
   obterMetadadosOAuth,
   revogarRefreshToken,
@@ -221,6 +222,21 @@ describe('cliente OAuth', () => {
     expect(ehContaDeLoja(sessao('CLIENTE'))).toBe(false);
     expect(ehContaDeLoja(sessao('GERENTE'))).toBe(false);
     expect(ehContaDeLoja(null)).toBe(false);
+  });
+
+  it('trata só CLIENTE como conta que fecha pedidos', () => {
+    const sessao = (tipo: string): SessaoOAuth => ({
+      accessToken: 'access',
+      refreshToken: 'refresh',
+      tipo,
+      usuarioId: '57',
+      expiraEm: 1_900_000_000_000,
+    });
+
+    expect(ehContaDeCliente(sessao('CLIENTE'))).toBe(true);
+    expect(ehContaDeCliente(sessao('LOJA'))).toBe(false);
+    expect(ehContaDeCliente(sessao('ENTREGADOR'))).toBe(false);
+    expect(ehContaDeCliente(null)).toBe(false);
   });
 
   it('usa o callback padrão quando VITE_IDENTIDADE_REDIRECT_URI está vazia', () => {

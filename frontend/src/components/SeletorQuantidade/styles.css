@@ -1,0 +1,39 @@
+.quantidade {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-pilula);
+  background: var(--papel);
+  padding: var(--esp-2px);
+}
+
+.quantidade__botao {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--raio-circulo);
+  background: var(--marca-clara);
+  color: var(--marca-escura);
+  font-size: var(--fonte-destaque);
+  font-weight: var(--peso-extra);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.quantidade__botao:hover:not(:disabled) {
+  background: var(--marca);
+  color: var(--texto-invertido);
+}
+
+.quantidade__botao:disabled {
+  background: var(--fundo);
+  color: var(--mudo);
+  cursor: not-allowed;
+}
+
+.quantidade__valor {
+  min-width: 2ch;
+  text-align: center;
+  font-weight: var(--peso-extra);
+}

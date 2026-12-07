@@ -57,6 +57,12 @@ class AutenticacaoInterceptorTest {
         String escritaPublica() {
             return "rota publica";
         }
+
+        @ExigeAutenticacao
+        @GetMapping("/minha")
+        String leituraDoUsuario() {
+            return "lido por " + USUARIO_ATUAL.obter().contaId();
+        }
     }
 
     private MockMvc mockMvc(ObjectProvider<ValidadorDeTokens> provedor) {
@@ -114,6 +120,23 @@ class AutenticacaoInterceptorTest {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.mensagem").value(
                         "Somente contas de loja podem gerenciar restaurantes e cardápios."));
+    }
+
+    @Test
+    void leituraComExigeAutenticacaoSemTokenResponde401() throws Exception {
+        mockMvc().perform(get("/api/teste/minha"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.erro").value(true));
+        verify(validador, never()).validar(anyString());
+    }
+
+    @Test
+    void leituraComExigeAutenticacaoEComTokenChegaAoControllerComOUsuario() throws Exception {
+        when(validador.validar("abc")).thenReturn(new UsuarioAutenticado(TokensDeTeste.CONTA, "CLIENTE"));
+
+        mockMvc().perform(get("/api/teste/minha").header(HttpHeaders.AUTHORIZATION, "Bearer abc"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("lido por " + TokensDeTeste.CONTA));
     }
 
     @Test

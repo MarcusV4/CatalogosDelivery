@@ -2,16 +2,20 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { Carregando } from '../../../components/Carregando';
 import { EstadoMensagem } from '../../../components/EstadoMensagem';
 import type { Produto } from '../../../services/cardapio';
+import type { Restaurante } from '../../../services/restaurantes';
 import { mensagemAoCarregar } from '../../../utils/mensagensErro';
 import { agruparPorCategoria, idDaSecaoCategoria } from '../../../utils/cardapio';
 import { SecaoCategoria } from './SecaoCategoria';
 
 interface CardapioRestauranteProps {
   cardapio: UseQueryResult<Produto[]>;
+  restaurante: Restaurante;
 }
 
-/** Cardápio agrupado por categoria, com atalhos quando há mais de uma. */
-export function CardapioRestaurante({ cardapio }: CardapioRestauranteProps) {
+const ID_AVISO_FECHADO = 'cardapio-fechado';
+
+/** Cardápio agrupado por categoria, com atalhos quando há mais de uma. Fechado, não aceita itens na sacola. */
+export function CardapioRestaurante({ cardapio, restaurante }: CardapioRestauranteProps) {
   if (cardapio.isPending) {
     return <Carregando mensagem="Carregando cardápio…" />;
   }
@@ -48,8 +52,18 @@ export function CardapioRestaurante({ cardapio }: CardapioRestauranteProps) {
           ))}
         </nav>
       ) : null}
+      {restaurante.abertoAgora ? null : (
+        <p id={ID_AVISO_FECHADO} className="aviso">
+          O restaurante não está aceitando pedidos agora: não é possível adicionar itens à sacola.
+        </p>
+      )}
       {grupos.map((grupo) => (
-        <SecaoCategoria key={grupo.categoria} grupo={grupo} />
+        <SecaoCategoria
+          key={grupo.categoria}
+          grupo={grupo}
+          restaurante={restaurante}
+          idAvisoFechado={ID_AVISO_FECHADO}
+        />
       ))}
     </section>
   );

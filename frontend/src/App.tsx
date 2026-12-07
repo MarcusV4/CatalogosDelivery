@@ -2,6 +2,7 @@ import { RouterProvider } from 'react-router-dom';
 import { NotificacaoProvider } from './context/NotificacaoProvider';
 import { AutenticacaoProvider } from './context/AutenticacaoProvider';
 import { ProvedorConsultas } from './context/ProvedorConsultas';
+import { SacolaProvider } from './context/SacolaProvider';
 import { roteador } from './rotas';
 
 export default function App() {
@@ -9,7 +10,9 @@ export default function App() {
     <NotificacaoProvider>
       <AutenticacaoProvider>
         <ProvedorConsultas>
-          <RouterProvider router={roteador} />
+          <SacolaProvider>
+            <RouterProvider router={roteador} />
+          </SacolaProvider>
         </ProvedorConsultas>
       </AutenticacaoProvider>
     </NotificacaoProvider>

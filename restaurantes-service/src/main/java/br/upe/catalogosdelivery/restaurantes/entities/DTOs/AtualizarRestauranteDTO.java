@@ -6,9 +6,13 @@ import jakarta.validation.constraints.*;
 
 public record AtualizarRestauranteDTO(
         @NotBlank(message = "O nome do restaurante não pode ser vazio.")
+        @Size(max = RestauranteDTO.TAMANHO_MAXIMO_NOME, message = RestauranteDTO.MENSAGEM_NOME_LONGO)
+        @Schema(description = "Nome do restaurante", maxLength = RestauranteDTO.TAMANHO_MAXIMO_NOME)
         String restauranteNome,
 
         @NotBlank(message = "A descrição do restaurante não pode ser vazia.")
+        @Size(max = RestauranteDTO.TAMANHO_MAXIMO_DESCRICAO, message = RestauranteDTO.MENSAGEM_DESCRICAO_LONGA)
+        @Schema(description = "Descrição exibida na página do restaurante", maxLength = RestauranteDTO.TAMANHO_MAXIMO_DESCRICAO)
         String restauranteDesc,
 
         @NotBlank(message = "O logradouro não pode ser vazio.")

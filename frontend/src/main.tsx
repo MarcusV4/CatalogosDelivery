@@ -4,7 +4,7 @@ import App from './App.tsx';
 import { acordarServicos } from './services/acordarServicos';
 import './styles/global.css';
 
-// Render gratuito: os serviços dormem sem uso. Acorda os três juntos já ao abrir o site.
+// Render gratuito: os serviços dormem sem uso. Acorda todos juntos já ao abrir o site.
 acordarServicos();
 
 const raiz = document.getElementById('root');
