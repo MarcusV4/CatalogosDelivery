@@ -129,6 +129,51 @@ class CardapioEndpointsTest {
         verify(produtoService, never()).atualizarProduto(any(), any());
     }
 
+    private static String produtoComDescricao(int tamanho) {
+        return """
+                {"nome":"Pizza","descricao":"%s","preco":2590,"disponivel":true,"categoria":"PIZZA"}"""
+                .formatted("a".repeat(tamanho));
+    }
+
+    @Test
+    void aceitaDescricaoDoProdutoComOTamanhoMaximo() throws Exception {
+        when(produtoService.cadastrarProduto(any(), eq(10L))).thenReturn(produto());
+        when(produtoService.atualizarProduto(eq(7L), any())).thenReturn(produto());
+        when(produtoService.atualizarParcialmenteProduto(eq(7L), any())).thenReturn(produto());
+
+        mvc.perform(post("/api/restaurantes/10/cardapio").contentType(MediaType.APPLICATION_JSON)
+                        .content(produtoComDescricao(200)))
+                .andExpect(status().isCreated());
+        mvc.perform(put("/api/produtos/7").contentType(MediaType.APPLICATION_JSON)
+                        .content(produtoComDescricao(200)))
+                .andExpect(status().isOk());
+        mvc.perform(patch("/api/produtos/7").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"descricao\":\"%s\"}".formatted("a".repeat(200))))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void recusaDescricaoDoProdutoAcimaDoTamanhoMaximo() throws Exception {
+        String mensagem = "descricao: A descrição deve ter no máximo 200 caracteres.";
+        for (String rota : List.of("/api/restaurantes/10/cardapio", "/api/produtos/10")) {
+            mvc.perform(post(rota).contentType(MediaType.APPLICATION_JSON).content(produtoComDescricao(201)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.mensagem").value(mensagem));
+        }
+        mvc.perform(put("/api/produtos/7").contentType(MediaType.APPLICATION_JSON)
+                        .content(produtoComDescricao(201)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem").value(mensagem));
+        mvc.perform(patch("/api/produtos/7").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"descricao\":\"%s\"}".formatted("a".repeat(201))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem").value(mensagem));
+
+        verify(produtoService, never()).cadastrarProduto(any(), any());
+        verify(produtoService, never()).atualizarProduto(any(), any());
+        verify(produtoService, never()).atualizarParcialmenteProduto(any(), any());
+    }
+
     @Test
     void listaCategoriasDoEnum() throws Exception {
         mvc.perform(get("/api/categorias"))
