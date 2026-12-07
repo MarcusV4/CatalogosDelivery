@@ -372,7 +372,7 @@ de Restaurantes e Cardápio exigem o token de uma conta `LOJA` dona do restauran
 | Restaurantes | `GET/POST /api/restaurantes`, `GET/PUT/DELETE /api/restaurantes/{id}`, `PATCH /api/restaurantes/{id}/status`, `GET/PUT /api/restaurantes/{id}/horarios`, `GET /api/restaurantes/{id}/funcionamento` |
 | Cardápio | `GET/POST /api/restaurantes/{id}/cardapio`, `GET /api/produtos`, `GET/PUT/PATCH/DELETE /api/produtos/{id}`, `PATCH /api/produtos/{id}/disponibilidade`, adicionais em `/api/produtos/{id}/adicionais`, `GET /api/categorias`, `POST /api/produtos/validacao` |
 | Busca | `GET /api/busca/restaurantes`, `GET /api/busca/itens` (filtros, ordenação e paginação) |
-| Checkout simulado | `GET/POST /carrinhos`, `POST /carrinhos/itens`, `PUT/DELETE /carrinhos/itens/{idItem}`, `DELETE /carrinhos/itens`, `PUT/DELETE /carrinhos/cupom`, `POST /pedidos/checkout`, `GET /pedidos/{id}` (todas com token de usuário) |
+| Checkout simulado | `GET/POST /carrinhos`, `POST /carrinhos/itens`, `PUT/DELETE /carrinhos/itens/{idItem}`, `DELETE /carrinhos/itens`, `PUT/DELETE /carrinhos/cupom`, `POST /pedidos/checkout`, `GET /pedidos/{id}` (todas com token de conta `CLIENTE`) |
 
 A lista completa, as regras de validação, os parâmetros da busca e exemplos com `curl` estão em
 [`docs/api.md`](docs/api.md). Cada serviço também documenta suas rotas no Swagger.

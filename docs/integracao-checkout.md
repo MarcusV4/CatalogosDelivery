@@ -83,7 +83,11 @@ integração real: quando o Checkout deles estiver no ar, o front passa a aponta
 
 - Porta `8007` (`CHECKOUT_MOCK_PORT`), Swagger em <http://localhost:8007/swagger-ui.html>.
 - Sem banco: carrinhos e pedidos ficam em memória e somem quando o serviço reinicia.
-- Todas as rotas exigem o token de usuário da Identidade; o cliente é o `sub` do token.
+- Todas as rotas exigem o token de uma conta `CLIENTE` da Identidade; o cliente é o `sub` do token.
+  Contas de loja, entregador ou admin recebem `403`.
+- Cada produto pode ter no máximo 99 unidades no carrinho (`400` acima disso).
+- Requisições simultâneas do mesmo cliente são atendidas uma de cada vez: dois checkouts ao mesmo
+  tempo geram um só pedido, e o segundo recebe `404` porque o carrinho já virou pedido.
 - Não há pagamento (é da Equipe 5, Financeiro): o pedido termina em `pendente_pagamento`.
 
 | Rota | O que faz |
@@ -99,7 +103,8 @@ integração real: quando o Checkout deles estiver no ar, o front passa a aponta
 
 No checkout, o mock usa os dois endpoints acima: confere os itens em `POST /api/produtos/validacao`
 (com os preços atuais) e o restaurante em `GET /api/restaurantes/{id}/funcionamento` (fechado ou
-abaixo do pedido mínimo responde `409`). A taxa de entrega vem de `GET /api/restaurantes/{id}`.
+abaixo do pedido mínimo responde `409`). O pedido mínimo vale para o subtotal dos itens, antes do
+desconto do cupom e sem a taxa de entrega. A taxa de entrega vem de `GET /api/restaurantes/{id}`.
 Cupons de teste, os do protótipo: `PRIMEIRA` (15%) e `ZEPPEL10` (10%).
 
 ### Diferenças em relação ao Checkout da Equipe 3
