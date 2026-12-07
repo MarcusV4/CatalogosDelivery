@@ -46,3 +46,45 @@ Use serviços, hooks, credenciais e bancos de teste isolados. Em um repositório
 2. Para recuperação imediata, escolha o deploy saudável e clique em **Rollback**. Se houver publicação em andamento, coordene a recuperação para ela não substituir a versão restaurada.
 3. Reverta a mudança na `main` por PR para retomar o fluxo normal. Se o schema estiver incompatível, prepare uma migração corretiva ou restaure um backup conforme a recuperação planejada.
 4. Confira o SHA ativo e os quatro endpoints. Mantenha o auto-deploy nativo em **Off**. O GitHub Actions continua responsável pelas publicações seguintes.
+
+## Variáveis de ambiente no Render
+
+### Frontend (`catalogo-delivery`)
+
+| Variável | Finalidade | Configuração publicada |
+|---|---|---|
+| `NODE_VERSION` | Versão do Node.js usada no build | `24` |
+| `VITE_API_RESTAURANTES_URL` | URL base da API de Restaurantes | `https://catalogo-restaurantes.onrender.com` |
+| `VITE_API_CARDAPIO_URL` | URL base da API de Cardápio | `https://catalogo-cardapio.onrender.com` |
+| `VITE_API_BUSCA_URL` | URL base da API de Busca | `https://catalogo-busca.onrender.com` |
+| `VITE_API_IDENTIDADE_URL` | URL base do servidor de autenticação da Identidade | `https://identidade-auth-staging.onrender.com` |
+| `VITE_API_PERFIS_URL` | URL base da API de Perfis, usada no pré-preenchimento do cadastro de restaurante | `https://identidade-perfis-staging.onrender.com` |
+| `VITE_IDENTIDADE_CADASTRO_URL` | Destino do link **Criar conta de loja** | `https://front-delivery-identidade.pages.dev/cadastro?tipo=loja` |
+| `VITE_IDENTIDADE_CLIENT_ID` | Identificador público do cliente OAuth | `delivery-app` |
+| `VITE_IDENTIDADE_REDIRECT_URI` | URL de retorno do OAuth | `https://catalogo-delivery.onrender.com/oauth/callback` |
+| `VITE_IDENTIDADE_SCOPES` | Escopos OAuth opcionais | Vazio |
+
+`VITE_API_PERFIS_URL` é configurada no painel do Render, em **catalogo-delivery → Environment**. As variáveis `VITE_*` são incorporadas durante o build do frontend.
+
+### APIs (Restaurantes, Cardápio e Busca)
+
+| Serviço | Variável | Finalidade | Configuração publicada |
+|---|---|---|---|
+| Todas as APIs | `CATALOGO_CORS_ORIGENS_PERMITIDAS` | Origem do frontend permitida pelo CORS | `https://catalogo-delivery.onrender.com` |
+| Todas as APIs | `SERVER_PORT` | Porta HTTP dentro do serviço | `10000` |
+| Restaurantes | `SERVICE` | Módulo escolhido no build Docker | `restaurantes-service` |
+| Cardápio | `SERVICE` | Módulo escolhido no build Docker | `cardapio-service` |
+| Busca | `SERVICE` | Módulo escolhido no build Docker | `busca-service` |
+| Restaurantes e Cardápio | `CATALOGO_IDENTIDADE_MODO` | Modo de autenticação | `identidade` |
+| Restaurantes e Cardápio | `CATALOGO_IDENTIDADE_EMISSOR` | Emissor dos tokens de acesso | `https://identidade-auth-staging.onrender.com` |
+| Restaurantes e Cardápio | `CATALOGO_IDENTIDADE_AUDIENCIAS` | Audiência aceita nos tokens | `delivery-api` |
+| Restaurantes e Cardápio | `CATALOGO_IDENTIDADE_RBAC_URL` | URL do serviço de autorização da Identidade | `https://identidade-rbac-staging.onrender.com` |
+| Restaurantes e Cardápio | `CATALOGO_IDENTIDADE_TIMEOUT` | Tempo limite das chamadas à Identidade | `3s` |
+| Cardápio e Busca | `RESTAURANTES_URL` | URL base da API de Restaurantes | `https://catalogo-restaurantes.onrender.com` |
+| Busca | `CARDAPIO_URL` | URL base da API de Cardápio | `https://catalogo-cardapio.onrender.com` |
+| Restaurantes | `RESTAURANTES_DB_URL`, `RESTAURANTES_DB_USERNAME`, `RESTAURANTES_DB_PASSWORD` | URL JDBC, usuário e senha do banco de Restaurantes | Preenchidos em **catalogo-restaurantes → Environment** |
+| Cardápio | `CARDAPIO_DB_URL`, `CARDAPIO_DB_USERNAME`, `CARDAPIO_DB_PASSWORD` | URL JDBC, usuário e senha do banco de Cardápio | Preenchidos em **catalogo-cardapio → Environment** |
+
+Restaurantes e Cardápio usam bancos separados no Neon. As chaves de conexão são declaradas com `sync: false` no [Blueprint](../render.yaml). Busca consulta Restaurantes e Cardápio por HTTP e não usa banco próprio.
+
+Mantenha `CATALOGO_IDENTIDADE_TIMEOUT` em `3s`. O frontend desiste da requisição após `10s`. Um limite maior na API pode deixar uma gravação pendente depois que o frontend já exibiu um erro, levando o usuário a repetir a operação.
