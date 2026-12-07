@@ -185,4 +185,5 @@ jobs:
           RENDER_HOOK_RESTAURANTES: ${{ secrets.RENDER_HOOK_RESTAURANTES }}
           RENDER_HOOK_CARDAPIO: ${{ secrets.RENDER_HOOK_CARDAPIO }}
           RENDER_HOOK_BUSCA: ${{ secrets.RENDER_HOOK_BUSCA }}
+          RENDER_HOOK_CHECKOUT_MOCK: ${{ secrets.RENDER_HOOK_CHECKOUT_MOCK }}
         run: node .github/scripts/render-deploy.mjs
