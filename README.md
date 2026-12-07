@@ -491,6 +491,19 @@ do dono do restaurante (`ownerUserId`), obtido do token.
 | IDs dos itens selecionados | Checkout | Consultar e validar informações atuais dos itens | Itens, preços e disponibilidade | Checkout |
 | ID do restaurante | Checkout | Consultar status, horário de funcionamento e pedido mínimo | Status, funcionamento e pedido mínimo | Checkout |
 
+### Registro de validação das integrações — 07/12/2026
+
+| Quem integra | Endpoint ou fluxo | Resultado |
+|---|---|---|
+| Catálogo ↔ Identidade (Equipe 1) | OAuth/PKCE, login, cadastro de loja, pré-preenchimento e logout | Testado no ambiente publicado; revogação do token confirmada |
+| Consumidor → Cardápio (Checkout/Equipe 3) | `POST /api/produtos/validacao` | Contrato testado na API publicada; item válido aprovado e item de outro restaurante rejeitado |
+| Consumidor → Restaurantes (Checkout/Equipe 3) | `GET /api/restaurantes/{id}/funcionamento` | Contrato testado na API publicada, incluindo o campo `pedidoMinimo` |
+| Cardápio e Restaurantes → logs | Registro de requisições recebidas | Testado localmente com Docker Compose |
+
+Os cenários de produto indisponível e restaurante fechado foram testados localmente. Os testes diretos às APIs publicadas não comprovam chamadas originadas pelo backend real do Checkout.
+
+As evidências, respostas observadas, URLs publicadas e pendências de alinhamento estão em [Validação das integrações — Issue #100](docs/validacao-integracoes-issue-100.md).
+
 ### Fora do escopo
 
 Não são responsabilidades do Catálogo, e pertencem aos demais microsserviços da plataforma:
