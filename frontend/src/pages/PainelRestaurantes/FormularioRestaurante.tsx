@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Botao } from '../../components/Botao';
+import { CampoDescricao } from '../../components/CampoDescricao';
 import {
   type CategoriaRestaurante,
   type DadosRestaurante,
@@ -194,17 +195,13 @@ export function FormularioRestaurante({
             ))}
           </select>
         </div>
-        <div className="campo painel-formulario__campo-largo">
-          <label htmlFor="restaurante-descricao">Descrição</label>
-          <textarea
-            id="restaurante-descricao"
-            rows={3}
-            value={campos.restauranteDesc}
-            required
-            disabled={salvando}
-            onChange={(e) => alterar('restauranteDesc', e.target.value)}
-          />
-        </div>
+        <CampoDescricao
+          id="restaurante-descricao"
+          valor={campos.restauranteDesc}
+          onAlterar={(valor) => alterar('restauranteDesc', valor)}
+          desabilitado={salvando}
+          obrigatorio
+        />
         <div className="campo">
           <label htmlFor="restaurante-telefone">Telefone (DDD + número)</label>
           <input

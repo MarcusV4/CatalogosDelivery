@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
 import { Botao } from '../../components/Botao';
+import { CampoDescricao } from '../../components/CampoDescricao';
 import { Carregando } from '../../components/Carregando';
 import { EstadoMensagem } from '../../components/EstadoMensagem';
 import { ImagemComFallback } from '../../components/ImagemComFallback';
@@ -345,17 +346,12 @@ function FormularioProduto({
             ))}
           </select>
         </div>
-        <div className="campo painel-formulario__campo-largo">
-          <label htmlFor="produto-descricao">Descrição</label>
-          <textarea
-            id="produto-descricao"
-            rows={3}
-            value={descricao}
-            onChange={(evento) => setDescricao(evento.target.value)}
-            maxLength={1000}
-            disabled={salvando}
-          />
-        </div>
+        <CampoDescricao
+          id="produto-descricao"
+          valor={descricao}
+          onAlterar={setDescricao}
+          desabilitado={salvando}
+        />
         <div className="campo painel-formulario__campo-largo">
           <label htmlFor="produto-imagem">URL da imagem</label>
           <input
