@@ -232,6 +232,11 @@
                 "type": "string"
               },
               {
+                "key": "state",
+                "value": "{{$guid}}",
+                "type": "string"
+              },
+              {
                 "key": "authUrl",
                 "value": "https://identidade-auth-staging.onrender.com/v1/oauth/autorizar",
                 "type": "string"
@@ -1345,6 +1350,11 @@
           {
             "key": "challengeMethod",
             "value": "S256",
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "value": "{{$guid}}",
             "type": "string"
           },
           {
