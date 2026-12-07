@@ -11,6 +11,8 @@ import jakarta.validation.constraints.*;
 public record RestauranteDTO(
 
         @NotBlank(message = "O nome do restaurante não pode ser vazio.")
+        @Size(max = RestauranteDTO.TAMANHO_MAXIMO_NOME, message = RestauranteDTO.MENSAGEM_NOME_LONGO)
+        @Schema(description = "Nome do restaurante", maxLength = RestauranteDTO.TAMANHO_MAXIMO_NOME)
         String restauranteNome,
 
         @NotBlank(message = "A descrição do restaurante não pode ser vazia.")
@@ -67,7 +69,9 @@ public record RestauranteDTO(
         @NotNull(message = "A categoria do restaurante deve ser informada.")
         CategoriaRestaurante categoriaRestaurante
 ) {
-    /** Limite do protótipo; o painel usa o mesmo valor no campo de descrição. */
+    /** Limites dos textos; o painel usa os mesmos valores nos campos. */
+    public static final int TAMANHO_MAXIMO_NOME = 120;
+    public static final String MENSAGEM_NOME_LONGO = "O nome do restaurante deve ter no máximo {max} caracteres.";
     public static final int TAMANHO_MAXIMO_DESCRICAO = 200;
     public static final String MENSAGEM_DESCRICAO_LONGA =
             "A descrição do restaurante deve ter no máximo {max} caracteres.";
