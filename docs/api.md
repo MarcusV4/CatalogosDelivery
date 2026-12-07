@@ -72,7 +72,8 @@ cruzar a meia-noite.
 No cadastro (`POST`) e na atualização (`PUT`), só `complemento`, `urlImagem` e `pedidoMinimo` são
 opcionais (no `PUT`, `pedidoMinimo` nulo ou ausente remove o mínimo). `estado` é a sigla de 2 letras
 (gravada em maiúsculas), `cep` segue `00000-000` ou `00000000`, `restauranteTelefone` tem 10 ou 11
-dígitos sem máscara (`81999990000`), `restauranteDesc` tem no máximo 200 caracteres, `taxaEntrega`
+dígitos sem máscara (`81999990000`), `restauranteNome` tem no máximo 120 caracteres e
+`restauranteDesc` no máximo 200, `taxaEntrega`
 e `pedidoMinimo` são `>= 0` e os tempos estimados são `> 0`. O cadastro não recebe `statusRestaurante`: todo restaurante nasce `ABERTO`, e outro status
 é definido pelo `PATCH .../status`. Em `PUT .../horarios`, cada item exige `diaSemana`,
 `horaAbertura` e `horaFechamento`.
@@ -101,9 +102,9 @@ a conta do token é a dona.
 use `GET /api/restaurantes/{restauranteId}/cardapio`. A Busca continua usando
 `GET /api/produtos`, e a seed usa a rota do cardápio.
 
-A `descricao` do produto é opcional e tem no máximo 200 caracteres, no cadastro, no `PUT` e no
-`PATCH`. Acima disso, a resposta é
-`400 {"erro": true, "mensagem": "descricao: A descrição deve ter no máximo 200 caracteres."}`.
+O `nome` do produto tem no máximo 120 caracteres e a `descricao`, opcional, no máximo 200, no
+cadastro, no `PUT` e no `PATCH`. Acima disso, a resposta é `400` com o campo na mensagem, por exemplo
+`{"erro": true, "mensagem": "descricao: A descrição deve ter no máximo 200 caracteres."}`.
 
 O produto retornado inclui `restauranteId`, `urlImagem` e `adicionais`.
 Cada adicional tem `id`, `nome`, `preco` em centavos e `disponivel`;

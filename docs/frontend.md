@@ -288,9 +288,10 @@ e trocar `VITE_API_CHECKOUT_URL` basta para usar o real.
 - O `QueryClient` mostra os erros num toast automaticamente, com essas mesmas mensagens. Uma tela
   que trata o erro por conta própria passa `meta: { silenciarErro: true }` na consulta.
   Erros 4xx não são repetidos; falhas de rede e 5xx são tentadas mais duas vezes.
-- As descrições de produto e de restaurante nos painéis usam `CampoDescricao`: limite de
-  `TAMANHO_MAXIMO_DESCRICAO` (200, de `utils/descricao.ts`, o mesmo do back) e contador "45/200"
-  abaixo do campo, como no protótipo.
+- Os limites de texto dos painéis ficam em `utils/limitesTexto.ts` e são os mesmos do back: nome
+  com `TAMANHO_MAXIMO_NOME` (120) e descrição com `TAMANHO_MAXIMO_DESCRICAO` (200). As descrições de
+  produto e de restaurante usam `CampoDescricao`, com o contador "45/200" abaixo do campo, como no
+  protótipo.
 - Preços chegam em centavos: use `formatarPreco(2590)` → `R$ 25,90`. Datas e horas
   usam `formatarDataHora` / `formatarHorario` (fuso `America/Recife`).
 
