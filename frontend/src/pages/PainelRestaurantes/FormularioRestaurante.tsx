@@ -6,6 +6,7 @@ import {
   type DadosRestaurante,
   type Restaurante,
 } from '../../services/restaurantes';
+import { TAMANHO_MAXIMO_NOME } from '../../utils/limitesTexto';
 import { centavosParaReais, reaisParaCentavos } from '../../utils/precoEntrada';
 import { ROTULOS_CATEGORIA_RESTAURANTE } from '../../utils/rotulos';
 
@@ -174,7 +175,7 @@ export function FormularioRestaurante({
           <input
             id="restaurante-nome"
             value={campos.restauranteNome}
-            maxLength={120}
+            maxLength={TAMANHO_MAXIMO_NOME}
             required
             disabled={salvando}
             onChange={(e) => alterar('restauranteNome', e.target.value)}

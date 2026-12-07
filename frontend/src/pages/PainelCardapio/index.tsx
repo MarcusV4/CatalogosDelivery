@@ -10,6 +10,7 @@ import { useTituloPagina } from '../../hooks/useTituloPagina';
 import { type CategoriaProduto, type Produto, type ProdutoCadastro } from '../../services/cardapio';
 import { mensagemDoErro, mensagemDoErroAoSalvar } from '../../utils/mensagensErro';
 import { lerIdDaRota } from '../../utils/identificador';
+import { TAMANHO_MAXIMO_NOME } from '../../utils/limitesTexto';
 import {
   centavosParaReais,
   MENSAGEM_PRECO_INVALIDO,
@@ -311,7 +312,7 @@ function FormularioProduto({
             id="produto-nome"
             value={nome}
             onChange={(evento) => setNome(evento.target.value)}
-            maxLength={120}
+            maxLength={TAMANHO_MAXIMO_NOME}
             required
             disabled={salvando}
           />

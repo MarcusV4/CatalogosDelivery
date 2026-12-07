@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contadorDeCaracteres, TAMANHO_MAXIMO_DESCRICAO } from './descricao';
+import { contadorDeCaracteres, TAMANHO_MAXIMO_DESCRICAO } from './limitesTexto';
 
 describe('contadorDeCaracteres', () => {
   it('usa o limite de 200 caracteres do protótipo', () => {

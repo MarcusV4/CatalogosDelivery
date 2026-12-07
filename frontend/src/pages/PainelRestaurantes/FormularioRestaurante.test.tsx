@@ -119,6 +119,16 @@ describe('FormularioRestaurante', () => {
     expect(aoSalvar).not.toHaveBeenCalled();
   });
 
+  it('limita o nome a 120 caracteres', async () => {
+    const usuario = userEvent.setup();
+    render(<FormularioRestaurante salvando={false} aoSalvar={vi.fn()} aoCancelar={vi.fn()} />);
+
+    await usuario.click(screen.getByLabelText('Nome'));
+    await usuario.paste('a'.repeat(125));
+
+    expect(screen.getByLabelText('Nome')).toHaveProperty('value', 'a'.repeat(120));
+  });
+
   it('limita a descrição a 200 caracteres e mostra o contador', async () => {
     const usuario = userEvent.setup();
     render(<FormularioRestaurante salvando={false} aoSalvar={vi.fn()} aoCancelar={vi.fn()} />);

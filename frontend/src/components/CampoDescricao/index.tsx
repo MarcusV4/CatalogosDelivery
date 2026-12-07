@@ -1,4 +1,4 @@
-import { contadorDeCaracteres, TAMANHO_MAXIMO_DESCRICAO } from '../../utils/descricao';
+import { contadorDeCaracteres, TAMANHO_MAXIMO_DESCRICAO } from '../../utils/limitesTexto';
 
 interface CampoDescricaoProps {
   id: string;
