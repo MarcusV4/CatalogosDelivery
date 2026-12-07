@@ -5,6 +5,7 @@ const services = [
   { name: 'catalogo-restaurantes', hookKey: 'RENDER_HOOK_RESTAURANTES', path: '/actuator/health' },
   { name: 'catalogo-cardapio', hookKey: 'RENDER_HOOK_CARDAPIO', path: '/actuator/health' },
   { name: 'catalogo-busca', hookKey: 'RENDER_HOOK_BUSCA', path: '/actuator/health' },
+  { name: 'catalogo-checkout-mock', hookKey: 'RENDER_HOOK_CHECKOUT_MOCK', path: '/actuator/health' },
 ];
 
 const failedStatuses = new Set([

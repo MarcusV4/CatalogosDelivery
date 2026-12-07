@@ -92,8 +92,10 @@ Logística e Financeiro dependem do pedido e não chamam o Catálogo. Veja o
 | Restaurantes | [API](https://catalogo-restaurantes.onrender.com/) | [Swagger](https://catalogo-restaurantes.onrender.com/swagger-ui/index.html) | [JSON](https://catalogo-restaurantes.onrender.com/v3/api-docs) | [Health](https://catalogo-restaurantes.onrender.com/actuator/health) |
 | Cardápio | [API](https://catalogo-cardapio.onrender.com/) | [Swagger](https://catalogo-cardapio.onrender.com/swagger-ui/index.html) | [JSON](https://catalogo-cardapio.onrender.com/v3/api-docs) | [Health](https://catalogo-cardapio.onrender.com/actuator/health) |
 | Busca | [API](https://catalogo-busca.onrender.com/) | [Swagger](https://catalogo-busca.onrender.com/swagger-ui/index.html) | [JSON](https://catalogo-busca.onrender.com/v3/api-docs) | [Health](https://catalogo-busca.onrender.com/actuator/health) |
+| Checkout simulado | [API](https://catalogo-checkout-mock.onrender.com/) | [Swagger](https://catalogo-checkout-mock.onrender.com/swagger-ui/index.html) | [JSON](https://catalogo-checkout-mock.onrender.com/v3/api-docs) | [Health](https://catalogo-checkout-mock.onrender.com/actuator/health) |
 
-O ambiente publicado usa o staging da Identidade (Equipe 1) para o login. No plano gratuito do
+O ambiente publicado usa o staging da Identidade (Equipe 1) para o login. O Checkout simulado guarda
+carrinhos e pedidos em memória: eles somem quando o serviço reinicia. No plano gratuito do
 Render, os serviços ficam inativos após um período sem uso, e a primeira chamada pode demorar
 enquanto eles voltam a iniciar (*cold start*). Variáveis, bancos e pipeline de publicação estão em
 [`docs/deploy-render.md`](docs/deploy-render.md).
@@ -401,8 +403,8 @@ e os relatórios HTML ficam nos artefatos `cobertura-backend` e `cobertura-front
 um PR do front, rode `npm run format` para o job `Frontend` não falhar na formatação.
 
 **Entrega contínua.** Quando os dois jobs passam na `main`, o GitHub Actions dispara os deploy
-hooks do Render, aguarda a nova versão ficar ativa e confere o `/actuator/health` dos três serviços
-e a raiz do front. Veja [`docs/deploy-render.md`](docs/deploy-render.md).
+hooks do Render, aguarda a nova versão ficar ativa e confere o `/actuator/health` das quatro APIs
+(Restaurantes, Cardápio, Busca e Checkout simulado) e a raiz do front. Veja [`docs/deploy-render.md`](docs/deploy-render.md).
 
 ## Endpoints
 
