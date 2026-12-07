@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
-# Imagem única para os 3 serviços do Catálogo. O serviço é escolhido pelo build arg SERVICE:
-#   restaurantes-service | cardapio-service | busca-service
+# Imagem única para os serviços do Catálogo. O serviço é escolhido pelo build arg SERVICE:
+#   restaurantes-service | cardapio-service | busca-service | checkout-mock-service
 FROM maven:3.9-eclipse-temurin-21 AS build
 ARG SERVICE
 WORKDIR /build
@@ -10,6 +10,7 @@ COPY catalogo-common/pom.xml catalogo-common/
 COPY restaurantes-service/pom.xml restaurantes-service/
 COPY cardapio-service/pom.xml cardapio-service/
 COPY busca-service/pom.xml busca-service/
+COPY checkout-mock-service/pom.xml checkout-mock-service/
 COPY catalogo-common/src catalogo-common/src
 COPY ${SERVICE}/src ${SERVICE}/src
 

@@ -20,6 +20,7 @@
 		<module>restaurantes-service</module>
 		<module>cardapio-service</module>
 		<module>busca-service</module>
+		<module>checkout-mock-service</module>
 	</modules>
 
 	<properties>
