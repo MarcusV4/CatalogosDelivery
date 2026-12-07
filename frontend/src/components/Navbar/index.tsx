@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { useAutenticacao } from '../../hooks/useAutenticacao';
 import { useSacola } from '../../hooks/useSacola';
+import { caminhos } from '../../utils/caminhos';
 import { rotuloDaSacola } from '../../utils/sacola';
 import { ehContaDeLoja } from '../../services/oauth';
 import './styles.css';
@@ -24,7 +25,11 @@ export function Navbar() {
               Área da loja
             </NavLink>
           ) : null}
-          <NavLink to="/sacola" className="topo__link" aria-label={rotuloDaSacola(totalDeItens)}>
+          <NavLink
+            to={caminhos.sacola}
+            className="topo__link"
+            aria-label={rotuloDaSacola(totalDeItens)}
+          >
             Sacola
             {totalDeItens > 0 ? (
               <span className="topo__contador" aria-hidden="true">

@@ -9,6 +9,7 @@ import { useSacola } from '../../hooks/useSacola';
 import { useTituloPagina } from '../../hooks/useTituloPagina';
 import { chavesCheckout, finalizarPedido, sincronizarCarrinho } from '../../services/checkout';
 import { ehContaDeCliente, type SessaoOAuth } from '../../services/oauth';
+import { caminhos } from '../../utils/caminhos';
 import { mensagemDoErro } from '../../utils/mensagensErro';
 import { formatarPreco } from '../../utils/preco';
 import {
@@ -21,8 +22,6 @@ import {
 } from '../../utils/sacola';
 import '../../components/Botao/styles.css';
 import './styles.css';
-
-const CAMINHO = '/sacola';
 
 /** Rota `/sacola`: itens, cupom, resumo com a taxa de entrega e "Finalizar pedido". */
 export function PaginaSacola() {
@@ -62,7 +61,8 @@ function ConteudoSacola({ sacola }: { sacola: Sacola }) {
       <header className="sacola__topo">
         <h1 id="sacola-titulo">Sacola</h1>
         <p className="mudo">
-          Pedido em <Link to={`/restaurante/${dadosRestaurante.id}`}>{dadosRestaurante.nome}</Link>
+          Pedido em{' '}
+          <Link to={caminhos.restaurante(dadosRestaurante.id)}>{dadosRestaurante.nome}</Link>
         </p>
       </header>
 
@@ -103,7 +103,7 @@ function ConteudoSacola({ sacola }: { sacola: Sacola }) {
           ))}
         </ul>
         <div className="sacola__acoes-itens">
-          <Link to={`/restaurante/${dadosRestaurante.id}`}>Adicionar mais itens</Link>
+          <Link to={caminhos.restaurante(dadosRestaurante.id)}>Adicionar mais itens</Link>
           <button
             type="button"
             className="sacola__remover"
@@ -313,7 +313,7 @@ function Finalizar({ sacola, sessao, aguardando }: FinalizarProps) {
     mutationFn: () => finalizarPedido(sacola),
     meta: { silenciarErro: true },
     onSuccess: (pedido) => {
-      void navegar(`/pedido/${pedido.pedidoId}`);
+      void navegar(caminhos.pedido(pedido.pedidoId));
       esvaziar();
     },
   });
@@ -322,7 +322,10 @@ function Finalizar({ sacola, sessao, aguardando }: FinalizarProps) {
     return (
       <div className="sacola__finalizar">
         <p className="mudo pequeno">Entre com sua conta de cliente para usar cupom e finalizar.</p>
-        <Botao larguraTotal onClick={() => navegar('/login', { state: { returnTo: CAMINHO } })}>
+        <Botao
+          larguraTotal
+          onClick={() => navegar('/login', { state: { returnTo: caminhos.sacola } })}
+        >
           Entrar para finalizar
         </Botao>
       </div>

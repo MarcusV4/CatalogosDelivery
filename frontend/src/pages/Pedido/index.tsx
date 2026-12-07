@@ -8,6 +8,7 @@ import { useRestaurante } from '../../hooks/useRestaurante';
 import { useTituloPagina } from '../../hooks/useTituloPagina';
 import { buscarPedido, chavesCheckout, type PedidoCheckout } from '../../services/checkout';
 import { ApiError } from '../../services/http';
+import { caminhos } from '../../utils/caminhos';
 import { lerIdDaRota } from '../../utils/identificador';
 import { mensagemAoCarregar, mensagemDoErro } from '../../utils/mensagensErro';
 import {
@@ -178,7 +179,7 @@ function NomeDoRestaurante({ id }: { id: number }) {
   if (!restaurante.data) return null;
   return (
     <p>
-      Restaurante <Link to={`/restaurante/${id}`}>{restaurante.data.restauranteNome}</Link>
+      Restaurante <Link to={caminhos.restaurante(id)}>{restaurante.data.restauranteNome}</Link>
     </p>
   );
 }
