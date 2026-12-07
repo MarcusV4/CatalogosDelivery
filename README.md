@@ -369,8 +369,9 @@ Suba só os bancos com `docker compose up -d db-restaurantes db-cardapio` e rode
 ### Frontend
 
 O front (React + Vite + TypeScript) sobe junto no Compose, em <http://localhost:3000>. Ele é
-complementar: a avaliação é feita pelas APIs. Tem a busca, a página do restaurante, o painel da
-loja e o login pela Identidade. Para rodar com `npm run dev`, páginas, variáveis e convenções,
+complementar: a avaliação é feita pelas APIs. Tem a busca, a página do restaurante, a sacola e o
+fechamento do pedido pelo Checkout simulado (com conta `CLIENTE`), o painel da loja e o login pela
+Identidade. Para rodar com `npm run dev`, páginas, variáveis e convenções,
 veja [`docs/frontend.md`](docs/frontend.md).
 
 ## Testes, cobertura e CI/CD

@@ -1,8 +1,9 @@
 # Frontend
 
 O front em `frontend/` é **complementar**: a avaliação continua sendo feita pelas APIs
-(Postman/Swagger). Ele inclui a Home com a busca, a página somente leitura do restaurante, o painel
-da loja (restaurantes e cardápio) e o login OAuth de usuário com Authorization Code + PKCE. A
+(Postman/Swagger). Ele inclui a Home com a busca, a página do restaurante, a sacola e o
+fechamento do pedido pelo [Checkout simulado](integracao-checkout.md#checkout-simulado-apresentação),
+o painel da loja (restaurantes e cardápio) e o login OAuth de usuário com Authorization Code + PKCE. A
 decisão pela SPA com a sessão em memória está no [ADR 0011](adr/0011-front-spa-sessao-em-memoria.md).
 
 A guarda de rotas mostra o painel só para contas `LOJA`, mas isso é só interface: quem valida o
@@ -16,12 +17,12 @@ do protótipo), Vitest, ESLint e Prettier. Requer Node 22.12 ou mais novo.
 frontend/src/
 ├── assets/       # imagens, fontes e arquivos estáticos
 ├── components/   # componentes compartilhados (Layout, Navbar, Botao, EstadoMensagem, Carregando...)
-├── context/      # estado global: notificações, consultas e sessão de autenticação
+├── context/      # estado global: notificações, consultas, sessão de autenticação e sacola
 ├── hooks/        # hooks reutilizáveis e de consulta, incluindo useAutenticacao
-├── pages/        # Home, Restaurante, PainelRestaurantes, PainelCardapio, Login (e callback OAuth) e NaoEncontrada (404)
-├── services/     # client HTTP, OAuth PKCE, consultas e APIs do catálogo e do Perfis
+├── pages/        # Home, Restaurante, Sacola, Pedido, PainelRestaurantes, PainelCardapio, Login (e callback OAuth) e NaoEncontrada (404)
+├── services/     # client HTTP, OAuth PKCE, consultas e APIs do catálogo, do Perfis e do Checkout
 ├── styles/       # tema.css (variáveis) e global.css
-└── utils/        # preço (centavos e digitado em reais), datas, rótulos, cardápio, horários, filtros da busca e paginação
+└── utils/        # preço (centavos e digitado em reais), datas, rótulos, cardápio, horários, filtros da busca, paginação, sacola e pedido
 ```
 
 ## Variáveis de ambiente
@@ -31,6 +32,7 @@ frontend/src/
 | `VITE_API_RESTAURANTES_URL` | `http://localhost:8004` | Serviço de Restaurantes |
 | `VITE_API_CARDAPIO_URL` | `http://localhost:8005` | Serviço de Cardápio |
 | `VITE_API_BUSCA_URL` | `http://localhost:8006` | Serviço de Busca |
+| `VITE_API_CHECKOUT_URL` | `http://localhost:8007` | Checkout: hoje, a simulação `checkout-mock-service`; quando o Checkout da Equipe 3 existir, basta trocar a URL |
 | `VITE_API_IDENTIDADE_URL` | `http://127.0.0.1:18001` | Emissor OAuth usado para descoberta de metadados |
 | `VITE_API_PERFIS_URL` | vazio | API de Perfis, usada só para pré-preencher o cadastro do restaurante; vazia, o formulário começa em branco |
 | `VITE_IDENTIDADE_CLIENT_ID` | `delivery-app` | Cliente público registrado para o front na Identidade |
@@ -51,7 +53,7 @@ ambiente publicado estão em [Publicação](deploy-render.md#variáveis-de-ambie
 ## Rodando localmente
 
 ```bash
-docker compose up -d restaurantes cardapio busca   # back-end (ou tudo, com a seed)
+docker compose up -d restaurantes cardapio busca checkout-mock   # back-end (ou tudo, com a seed)
 cd frontend
 cp .env.example .env
 npm install
@@ -92,7 +94,8 @@ exige novo login.
 
 O painel abre só para contas `LOJA`, o mesmo papel que o back-end exige nas escritas
 (comparado sem diferenciar maiúsculas e sem o prefixo `ROLE_`). Um papel desconhecido não
-impede o login; ele só não abre o painel.
+impede o login; ele só não abre o painel. Pedidos são só de contas `CLIENTE`, o papel que o
+Checkout exige.
 O papel lido do access token serve somente para mostrar/esconder rotas na interface;
 não valida a assinatura no navegador e não substitui a autorização do back-end. As
 operações de escrita enviam `Authorization: Bearer <access_token>` quando há sessão.
@@ -102,7 +105,9 @@ operações de escrita enviam `Authorization: Bearer <access_token>` quando há 
 | Rota | Página | Dados |
 |---|---|---|
 | `/` | Home: busca de restaurantes e de pratos (somente leitura) | `GET /api/busca/restaurantes` e `GET /api/busca/itens` |
-| `/restaurante/:id` | Restaurante e cardápio (somente leitura) | `GET /api/restaurantes/{id}`, `GET /api/restaurantes/{id}/horarios` e `GET /api/restaurantes/{id}/cardapio` |
+| `/restaurante/:id` | Restaurante e cardápio, com "Adicionar" à sacola | `GET /api/restaurantes/{id}`, `GET /api/restaurantes/{id}/horarios` e `GET /api/restaurantes/{id}/cardapio` |
+| `/sacola` | Itens, quantidades, cupom, resumo e "Finalizar pedido"; pede login para o cupom e para finalizar | `GET /api/restaurantes/{id}` e, com conta `CLIENTE`, as rotas `/carrinhos` e `POST /pedidos/checkout` do Checkout |
+| `/pedido/:id` | Status e total do pedido; pede login se a sessão não existir | `GET /pedidos/{id}` do Checkout e `GET /api/restaurantes/{id}` (nome) |
 | `/painel` | Redireciona para `/painel/restaurantes` | — |
 | `/painel/restaurantes` | Painel protegido para contas de loja; lista os restaurantes da conta (com o link para o cardápio de cada um), cadastra e altera dados, status e horários | `GET/POST /api/restaurantes`, `PUT/PATCH /api/restaurantes/{id}`, `GET/PUT /api/restaurantes/{id}/horarios` e, no cadastro, o Perfis |
 | `/painel/restaurantes/:restauranteId/cardapio` | Painel protegido para contas de loja; lista e gerencia itens do restaurante indicado na rota | `GET /api/restaurantes/{id}/cardapio`, `GET /api/categorias`, `POST /api/restaurantes/{id}/cardapio`, `PUT /api/produtos/{id}`, `PATCH /api/produtos/{id}/disponibilidade` e `DELETE /api/produtos/{id}` |
@@ -200,7 +205,10 @@ bloqueia a tela.
   alfabética. Dentro da categoria, a ordem é a de cadastro (`id`). Preços via
   `formatarPreco`. Itens indisponíveis aparecem esmaecidos, com `aria-disabled` e o
   texto "Indisponível no momento". Sem imagem (ou se ela falhar), aparece a inicial do nome.
-  Os adicionais e o botão de adicionar à sacola não aparecem: a sacola é do Checkout.
+  Cada item tem "Adicionar"; depois de adicionado, a quantidade muda com − e +. Item
+  indisponível ou restaurante fechado (`abertoAgora`) deixam o botão bloqueado, e com o
+  restaurante fechado um aviso no cardápio explica o motivo. Os adicionais não aparecem: o
+  Checkout não os recebe.
 - **Estados:** carregando; id inválido (ex.: `/restaurante/abc`, sem chamar o back) ou
   404 de Restaurantes mostram "Restaurante não encontrado"; falha de Restaurantes mostra
   erro com "Tentar de novo" ("A página do restaurante está indisponível…", para não parecer o
@@ -211,13 +219,59 @@ bloqueia a tela.
 A seed não cadastra horários; para ver a semana preenchida, use
 `PUT /api/restaurantes/{id}/horarios` (veja o Swagger de Restaurantes).
 
+## Sacola e pedido
+
+A sacola fica no front e só vai para o Checkout quando é preciso: ao aplicar o cupom e ao
+finalizar. As chamadas seguem o contrato do Checkout da Equipe 3 (`/carrinhos` e `/pedidos`);
+hoje quem responde é o [Checkout simulado](integracao-checkout.md#checkout-simulado-apresentação),
+e trocar `VITE_API_CHECKOUT_URL` basta para usar o real.
+
+- **Onde fica:** `utils/sacola.ts` tem as funções puras (adicionar, quantidade, subtotal, mínimo,
+  total) e o `SacolaProvider`/`useSacola` guarda o resultado no `sessionStorage`. Assim a sacola
+  continua depois do redirecionamento do login e de um recarregamento, mas some ao fechar a aba.
+  Os tokens continuam só na memória ([ADR 0011](adr/0011-front-spa-sessao-em-memoria.md)).
+- **Um restaurante por sacola:** adicionar um item de outro restaurante pergunta (com
+  `window.confirm`, como a exclusão do painel) se deve esvaziar a sacola e começar uma nova.
+  Cada produto vai até 99 unidades, o limite do Checkout simulado.
+- **Contador:** a Navbar mostra "Sacola" com o número de unidades (lido também pelo leitor de
+  tela: "Sacola, 3 itens").
+- **Resumo:** subtotal, desconto do cupom, taxa de entrega ("Grátis" quando é zero) e total
+  (subtotal − desconto + taxa, como no protótipo). A taxa e o pedido mínimo vêm de
+  `GET /api/restaurantes/{id}`; até ele responder, valem os guardados ao adicionar o item.
+  Abaixo do mínimo, um aviso diz quanto falta, mas o botão continua ativo: quem recusa é o
+  Checkout, e a recusa aparece na tela. Com o restaurante fechado, outro aviso explica que o
+  pedido só fecha quando ele abrir.
+- **Cupom:** só com conta `CLIENTE`. O front não conhece as regras dos cupons: aplicar sincroniza
+  o carrinho do Checkout e mostra o desconto que ele devolve. Com o cupom aplicado, cada mudança
+  na sacola sincroniza de novo para recalcular o desconto. Cupom inválido mostra a mensagem do
+  Checkout e não é guardado. Sem login, o cupom guardado aparece como "Calculado ao entrar".
+- **Sincronizar o carrinho:** `services/checkout.ts` lê o carrinho (`GET /carrinhos`), esvazia o
+  que houver (`DELETE /carrinhos/itens`), cria o do restaurante (`POST /carrinhos`), adiciona os
+  itens um por um (`POST /carrinhos/itens`) e aplica o cupom (`PUT /carrinhos/cupom`). Repetir
+  com a mesma sacola chega ao mesmo carrinho. As sincronizações da aba rodam em fila, para uma
+  não misturar os itens de outra.
+- **Finalizar:** sem login, o botão vira "Entrar para finalizar" e volta para `/sacola` depois
+  do login. Contas que não são `CLIENTE` veem um aviso no lugar do botão. Com conta `CLIENTE`,
+  o front sincroniza o carrinho e chama `POST /pedidos/checkout` com `{"metodo": "pix"}`, sem
+  pedir dados de cartão: o pagamento é do Financeiro (Equipe 5). Deu certo, a sacola é esvaziada
+  e o front abre `/pedido/{pedidoId}`.
+- **Erros:** os `4xx` mostram a mensagem do Checkout (restaurante fechado, pedido mínimo, item
+  indisponível, cupom inválido). Sem resposta ou com `5xx`, aparece "O fechamento do pedido está
+  indisponível no momento. Tente novamente em instantes." A sacola não muda quando o pedido falha.
+- **Pedido:** `/pedido/:id` mostra o status ("Aguardando pagamento" para `pendente_pagamento`), o
+  restaurante, os itens, o subtotal, o desconto, a taxa, o total e o método. Itens, subtotal,
+  desconto, taxa e método são extras do Checkout simulado; sem eles (como no contrato do
+  Checkout real), a tela mostra só o status e o total. Como a sessão fica na memória, depois de
+  recarregar a página é preciso entrar de novo para ver o pedido. Um id que não é UUID ou o `404`
+  mostram "Pedido não encontrado" (a simulação perde os pedidos quando reinicia).
+
 ## Erros e convenções
 
 - Todo acesso às APIs passa por `services/http.ts`, que converte o erro padrão
   `{"erro": true, "mensagem": "..."}`, respostas 5xx, falhas de rede e timeout
   (10 s) em `ApiError` (`status` e `message` em português; status `0` sem resposta).
-  **Exceção:** `services/acordarServicos.ts` chama o `/actuator/health` dos três serviços com
-  `fetch` direto (`no-cors`), ao abrir o site, só para acordá-los no Render gratuito. A resposta
+  **Exceção:** `services/acordarServicos.ts` chama o `/actuator/health` dos três serviços e do
+  Checkout simulado com `fetch` direto (`no-cors`), ao abrir o site, só para acordá-los no Render gratuito. A resposta
   não é lida e as falhas são ignoradas, então não há erro a converter.
 - **Mensagens na tela** saem sempre de `utils/mensagensErro.ts`, nunca direto de `message`, que
   pode citar o serviço ou a falha de rede:
@@ -239,8 +293,9 @@ A seed não cadastra horários; para ver a semana preenchida, use
 
 ## CORS
 
-Os três serviços aceitam chamadas do navegador vindas das origens em
+Os três serviços e o Checkout simulado aceitam chamadas do navegador vindas das origens em
 `catalogo.cors.origens-permitidas` (variável `CATALOGO_CORS_ORIGENS_PERMITIDAS`,
 lista separada por vírgula). O padrão é `http://localhost:5173,http://localhost:3000`.
-A configuração fica no `catalogo-common` e vale para as rotas `/api/**`, com os
-métodos `GET`, `POST`, `PUT`, `PATCH` e `DELETE`, sem credenciais (cookies).
+A configuração fica no `catalogo-common` e vale para as rotas `/api/**` (no Checkout simulado,
+`/carrinhos/**` e `/pedidos/**`), com os métodos `GET`, `POST`, `PUT`, `PATCH` e `DELETE`, sem
+credenciais (cookies).
