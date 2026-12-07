@@ -44,16 +44,7 @@
               "request": {
                 "method": "GET",
                 "header": [],
-                "url": {
-                  "raw": "{{baseUrlRestaurantes}}/api/restaurantes",
-                  "host": [
-                    "{{baseUrlRestaurantes}}"
-                  ],
-                  "path": [
-                    "api",
-                    "restaurantes"
-                  ]
-                },
+                "url": "{{baseurlrestaurantes}}/api/restaurantes",
                 "auth": {
                   "type": "noauth"
                 }
@@ -82,23 +73,7 @@
               "request": {
                 "method": "GET",
                 "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/api/busca/restaurantes?nome={{nomeRestaurante}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "busca",
-                    "restaurantes"
-                  ],
-                  "query": [
-                    {
-                      "key": "nome",
-                      "value": "{{nomeRestaurante}}"
-                    }
-                  ]
-                },
+                "url": "{{baseurl}}/api/busca/restaurantes?nome={{nomeRestaurante}}",
                 "auth": {
                   "type": "noauth"
                 }
@@ -127,31 +102,7 @@
               "request": {
                 "method": "GET",
                 "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/api/busca/itens?nome={{nomePrato}}&restauranteId={{restauranteDemoId}}&disponivel=true",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "busca",
-                    "itens"
-                  ],
-                  "query": [
-                    {
-                      "key": "nome",
-                      "value": "{{nomePrato}}"
-                    },
-                    {
-                      "key": "restauranteId",
-                      "value": "{{restauranteDemoId}}"
-                    },
-                    {
-                      "key": "disponivel",
-                      "value": "true"
-                    }
-                  ]
-                },
+                "url": "{{baseurl}}/api/busca/itens?nome={{nomePrato}}&restauranteId={{restauranteDemoId}}&disponivel=true",
                 "auth": {
                   "type": "noauth"
                 }
@@ -180,18 +131,7 @@
               "request": {
                 "method": "GET",
                 "header": [],
-                "url": {
-                  "raw": "{{baseUrlCardapio}}/api/restaurantes/{{restauranteDemoId}}/cardapio",
-                  "host": [
-                    "{{baseUrlCardapio}}"
-                  ],
-                  "path": [
-                    "api",
-                    "restaurantes",
-                    "{{restauranteDemoId}}",
-                    "cardapio"
-                  ]
-                },
+                "url": "{{baseurlcardapio}}/api/restaurantes/{{restauranteDemoId}}/cardapio",
                 "auth": {
                   "type": "noauth"
                 }
@@ -289,16 +229,7 @@
                     "value": "application/json"
                   }
                 ],
-                "url": {
-                  "raw": "{{baseUrlRestaurantes}}/api/restaurantes",
-                  "host": [
-                    "{{baseUrlRestaurantes}}"
-                  ],
-                  "path": [
-                    "api",
-                    "restaurantes"
-                  ]
-                },
+                "url": "{{baseurlrestaurantes}}/api/restaurantes",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"restauranteNome\": \"Loja Postman {{sufixoDemo}}\",\n  \"restauranteDesc\": \"Restaurante para a demonstração\",\n  \"logradouro\": \"Rua do Amparo\",\n  \"numero\": \"50\",\n  \"bairro\": \"Carmo\",\n  \"cidade\": \"Olinda\",\n  \"estado\": \"PE\",\n  \"cep\": \"53020-190\",\n  \"restauranteTelefone\": \"8133330002\",\n  \"taxaEntrega\": 0,\n  \"pedidoMinimo\": 2000,\n  \"tempoEstimadoMin\": 20,\n  \"tempoEstimadoMax\": 40,\n  \"categoriaRestaurante\": \"PIZZARIA\"\n}",
@@ -348,18 +279,7 @@
                     "value": "application/json"
                   }
                 ],
-                "url": {
-                  "raw": "{{baseUrlRestaurantes}}/api/restaurantes/{{restauranteCriadoId}}/horarios",
-                  "host": [
-                    "{{baseUrlRestaurantes}}"
-                  ],
-                  "path": [
-                    "api",
-                    "restaurantes",
-                    "{{restauranteCriadoId}}",
-                    "horarios"
-                  ]
-                },
+                "url": "{{baseurlrestaurantes}}/api/restaurantes/{{restauranteCriadoId}}/horarios",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"horarios\": [\n    {\n      \"diaSemana\": \"DOMINGO\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"SEGUNDA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"TERCA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"QUARTA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"QUINTA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"SEXTA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"SABADO\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    }\n  ]\n}",
@@ -398,18 +318,7 @@
                     "value": "application/json"
                   }
                 ],
-                "url": {
-                  "raw": "{{baseUrlCardapio}}/api/restaurantes/{{restauranteCriadoId}}/cardapio",
-                  "host": [
-                    "{{baseUrlCardapio}}"
-                  ],
-                  "path": [
-                    "api",
-                    "restaurantes",
-                    "{{restauranteCriadoId}}",
-                    "cardapio"
-                  ]
-                },
+                "url": "{{baseurlcardapio}}/api/restaurantes/{{restauranteCriadoId}}/cardapio",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"nome\": \"Pizza de demonstração\",\n  \"descricao\": \"Tomate e manjericão\",\n  \"preco\": 2590,\n  \"disponivel\": true,\n  \"categoria\": \"PIZZA\"\n}",
@@ -454,17 +363,7 @@
                     "value": "application/json"
                   }
                 ],
-                "url": {
-                  "raw": "{{baseUrlCardapio}}/api/produtos/validacao",
-                  "host": [
-                    "{{baseUrlCardapio}}"
-                  ],
-                  "path": [
-                    "api",
-                    "produtos",
-                    "validacao"
-                  ]
-                },
+                "url": "{{baseurlcardapio}}/api/produtos/validacao",
                 "auth": {
                   "type": "noauth"
                 },
@@ -505,18 +404,7 @@
               "request": {
                 "method": "GET",
                 "header": [],
-                "url": {
-                  "raw": "{{baseUrlRestaurantes}}/api/restaurantes/{{restauranteCriadoId}}/funcionamento",
-                  "host": [
-                    "{{baseUrlRestaurantes}}"
-                  ],
-                  "path": [
-                    "api",
-                    "restaurantes",
-                    "{{restauranteCriadoId}}",
-                    "funcionamento"
-                  ]
-                },
+                "url": "{{baseurlrestaurantes}}/api/restaurantes/{{restauranteCriadoId}}/funcionamento",
                 "auth": {
                   "type": "noauth"
                 }
@@ -553,16 +441,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrlRestaurantes}}/api/restaurantes",
-              "host": [
-                "{{baseUrlRestaurantes}}"
-              ],
-              "path": [
-                "api",
-                "restaurantes"
-              ]
-            },
+            "url": "{{baseurlrestaurantes}}/api/restaurantes",
             "auth": {
               "type": "noauth"
             }
@@ -591,23 +470,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/busca/restaurantes?nome={{nomeRestaurante}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "busca",
-                "restaurantes"
-              ],
-              "query": [
-                {
-                  "key": "nome",
-                  "value": "{{nomeRestaurante}}"
-                }
-              ]
-            },
+            "url": "{{baseurl}}/api/busca/restaurantes?nome={{nomeRestaurante}}",
             "auth": {
               "type": "noauth"
             }
@@ -636,31 +499,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/busca/itens?nome={{nomePrato}}&restauranteId={{restauranteDemoId}}&disponivel=true",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "busca",
-                "itens"
-              ],
-              "query": [
-                {
-                  "key": "nome",
-                  "value": "{{nomePrato}}"
-                },
-                {
-                  "key": "restauranteId",
-                  "value": "{{restauranteDemoId}}"
-                },
-                {
-                  "key": "disponivel",
-                  "value": "true"
-                }
-              ]
-            },
+            "url": "{{baseurl}}/api/busca/itens?nome={{nomePrato}}&restauranteId={{restauranteDemoId}}&disponivel=true",
             "auth": {
               "type": "noauth"
             }
@@ -689,18 +528,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrlCardapio}}/api/restaurantes/{{restauranteDemoId}}/cardapio",
-              "host": [
-                "{{baseUrlCardapio}}"
-              ],
-              "path": [
-                "api",
-                "restaurantes",
-                "{{restauranteDemoId}}",
-                "cardapio"
-              ]
-            },
+            "url": "{{baseurlcardapio}}/api/restaurantes/{{restauranteDemoId}}/cardapio",
             "auth": {
               "type": "noauth"
             }
@@ -733,17 +561,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrlCardapio}}/api/produtos/validacao",
-              "host": [
-                "{{baseUrlCardapio}}"
-              ],
-              "path": [
-                "api",
-                "produtos",
-                "validacao"
-              ]
-            },
+            "url": "{{baseurlcardapio}}/api/produtos/validacao",
             "auth": {
               "type": "noauth"
             },
@@ -784,18 +602,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrlRestaurantes}}/api/restaurantes/{{restauranteDemoId}}/funcionamento",
-              "host": [
-                "{{baseUrlRestaurantes}}"
-              ],
-              "path": [
-                "api",
-                "restaurantes",
-                "{{restauranteDemoId}}",
-                "funcionamento"
-              ]
-            },
+            "url": "{{baseurlrestaurantes}}/api/restaurantes/{{restauranteDemoId}}/funcionamento",
             "auth": {
               "type": "noauth"
             }
@@ -830,27 +637,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/busca/restaurantes?page=1&size=12",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "busca",
-                "restaurantes"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "1"
-                },
-                {
-                  "key": "size",
-                  "value": "12"
-                }
-              ]
-            },
+            "url": "{{baseurl}}/api/busca/restaurantes?page=1&size=12",
             "auth": {
               "type": "noauth"
             }
@@ -878,27 +665,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/busca/itens?page=1&size=12",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "busca",
-                "itens"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "1"
-                },
-                {
-                  "key": "size",
-                  "value": "12"
-                }
-              ]
-            },
+            "url": "{{baseurl}}/api/busca/itens?page=1&size=12",
             "auth": {
               "type": "noauth"
             }
@@ -926,27 +693,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/busca/restaurantes?abertoAgora=true&entregaGratis=true",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "busca",
-                "restaurantes"
-              ],
-              "query": [
-                {
-                  "key": "abertoAgora",
-                  "value": "true"
-                },
-                {
-                  "key": "entregaGratis",
-                  "value": "true"
-                }
-              ]
-            },
+            "url": "{{baseurl}}/api/busca/restaurantes?abertoAgora=true&entregaGratis=true",
             "auth": {
               "type": "noauth"
             }
@@ -975,23 +722,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/busca/restaurantes?nome=Caf%C3%A9%20Sem%20Card%C3%A1pio",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "busca",
-                "restaurantes"
-              ],
-              "query": [
-                {
-                  "key": "nome",
-                  "value": "Caf%C3%A9%20Sem%20Card%C3%A1pio"
-                }
-              ]
-            },
+            "url": "{{baseurl}}/api/busca/restaurantes?nome=Caf%C3%A9%20Sem%20Card%C3%A1pio",
             "auth": {
               "type": "noauth"
             }
@@ -1020,18 +751,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrlCardapio}}/api/restaurantes/{{semCardapioId}}/cardapio",
-              "host": [
-                "{{baseUrlCardapio}}"
-              ],
-              "path": [
-                "api",
-                "restaurantes",
-                "{{semCardapioId}}",
-                "cardapio"
-              ]
-            },
+            "url": "{{baseurlcardapio}}/api/restaurantes/{{semCardapioId}}/cardapio",
             "auth": {
               "type": "noauth"
             }
@@ -1059,23 +779,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/busca/restaurantes?nome=Restaurante%20Desativado%20Exemplo",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "busca",
-                "restaurantes"
-              ],
-              "query": [
-                {
-                  "key": "nome",
-                  "value": "Restaurante%20Desativado%20Exemplo"
-                }
-              ]
-            },
+            "url": "{{baseurl}}/api/busca/restaurantes?nome=Restaurante%20Desativado%20Exemplo",
             "auth": {
               "type": "noauth"
             }
@@ -1103,18 +807,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrlRestaurantes}}/api/restaurantes/{{restauranteDemoId}}/horarios",
-              "host": [
-                "{{baseUrlRestaurantes}}"
-              ],
-              "path": [
-                "api",
-                "restaurantes",
-                "{{restauranteDemoId}}",
-                "horarios"
-              ]
-            },
+            "url": "{{baseurlrestaurantes}}/api/restaurantes/{{restauranteDemoId}}/horarios",
             "auth": {
               "type": "noauth"
             }
@@ -1152,16 +845,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrlRestaurantes}}/api/restaurantes",
-              "host": [
-                "{{baseUrlRestaurantes}}"
-              ],
-              "path": [
-                "api",
-                "restaurantes"
-              ]
-            },
+            "url": "{{baseurlrestaurantes}}/api/restaurantes",
             "auth": {
               "type": "noauth"
             },
@@ -1203,18 +887,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrlRestaurantes}}/api/restaurantes/{{restauranteCriadoId}}/horarios",
-              "host": [
-                "{{baseUrlRestaurantes}}"
-              ],
-              "path": [
-                "api",
-                "restaurantes",
-                "{{restauranteCriadoId}}",
-                "horarios"
-              ]
-            },
+            "url": "{{baseurlrestaurantes}}/api/restaurantes/{{restauranteCriadoId}}/horarios",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -1258,17 +931,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrlRestaurantes}}/api/restaurantes/9223372036854775807",
-              "host": [
-                "{{baseUrlRestaurantes}}"
-              ],
-              "path": [
-                "api",
-                "restaurantes",
-                "9223372036854775807"
-              ]
-            },
+            "url": "{{baseurlrestaurantes}}/api/restaurantes/9223372036854775807",
             "auth": {
               "type": "noauth"
             }
@@ -1296,23 +959,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/busca/itens?size=0",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "busca",
-                "itens"
-              ],
-              "query": [
-                {
-                  "key": "size",
-                  "value": "0"
-                }
-              ]
-            },
+            "url": "{{baseurl}}/api/busca/itens?size=0",
             "auth": {
               "type": "noauth"
             }
@@ -1405,17 +1052,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrlRestaurantes}}/api/restaurantes/{{restauranteCriadoId}}",
-              "host": [
-                "{{baseUrlRestaurantes}}"
-              ],
-              "path": [
-                "api",
-                "restaurantes",
-                "{{restauranteCriadoId}}"
-              ]
-            },
+            "url": "{{baseurlrestaurantes}}/api/restaurantes/{{restauranteCriadoId}}",
             "auth": {
               "type": "noauth"
             }
@@ -1443,16 +1080,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrlCardapio}}/api/categorias",
-              "host": [
-                "{{baseUrlCardapio}}"
-              ],
-              "path": [
-                "api",
-                "categorias"
-              ]
-            },
+            "url": "{{baseurlcardapio}}/api/categorias",
             "auth": {
               "type": "noauth"
             }
@@ -1480,16 +1108,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrlCardapio}}/api/produtos",
-              "host": [
-                "{{baseUrlCardapio}}"
-              ],
-              "path": [
-                "api",
-                "produtos"
-              ]
-            },
+            "url": "{{baseurlcardapio}}/api/produtos",
             "auth": {
               "type": "noauth"
             }
@@ -1517,17 +1136,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoCriadoId}}",
-              "host": [
-                "{{baseUrlCardapio}}"
-              ],
-              "path": [
-                "api",
-                "produtos",
-                "{{produtoCriadoId}}"
-              ]
-            },
+            "url": "{{baseurlcardapio}}/api/produtos/{{produtoCriadoId}}",
             "auth": {
               "type": "noauth"
             }
@@ -1560,17 +1169,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrlRestaurantes}}/api/restaurantes/{{restauranteCriadoId}}",
-              "host": [
-                "{{baseUrlRestaurantes}}"
-              ],
-              "path": [
-                "api",
-                "restaurantes",
-                "{{restauranteCriadoId}}"
-              ]
-            },
+            "url": "{{baseurlrestaurantes}}/api/restaurantes/{{restauranteCriadoId}}",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"restauranteNome\": \"Loja Postman {{sufixoDemo}}\",\n  \"restauranteDesc\": \"Restaurante para a demonstração\",\n  \"logradouro\": \"Rua do Amparo\",\n  \"numero\": \"50\",\n  \"bairro\": \"Carmo\",\n  \"cidade\": \"Olinda\",\n  \"estado\": \"PE\",\n  \"cep\": \"53020-190\",\n  \"restauranteTelefone\": \"8133330002\",\n  \"taxaEntrega\": 500,\n  \"pedidoMinimo\": 2000,\n  \"tempoEstimadoMin\": 20,\n  \"tempoEstimadoMax\": 40,\n  \"categoriaRestaurante\": \"PIZZARIA\"\n}",
@@ -1609,18 +1208,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrlRestaurantes}}/api/restaurantes/{{restauranteCriadoId}}/status",
-              "host": [
-                "{{baseUrlRestaurantes}}"
-              ],
-              "path": [
-                "api",
-                "restaurantes",
-                "{{restauranteCriadoId}}",
-                "status"
-              ]
-            },
+            "url": "{{baseurlrestaurantes}}/api/restaurantes/{{restauranteCriadoId}}/status",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"statusRestaurante\": \"ABERTO\"\n}",
@@ -1659,17 +1247,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrlCardapio}}/api/produtos/{{restauranteCriadoId}}",
-              "host": [
-                "{{baseUrlCardapio}}"
-              ],
-              "path": [
-                "api",
-                "produtos",
-                "{{restauranteCriadoId}}"
-              ]
-            },
+            "url": "{{baseurlcardapio}}/api/produtos/{{restauranteCriadoId}}",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nome\": \"Pizza extra\",\n  \"descricao\": \"Tomate e manjericão\",\n  \"preco\": 2590,\n  \"disponivel\": true,\n  \"categoria\": \"PIZZA\"\n}",
@@ -1709,17 +1287,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoCriadoId}}",
-              "host": [
-                "{{baseUrlCardapio}}"
-              ],
-              "path": [
-                "api",
-                "produtos",
-                "{{produtoCriadoId}}"
-              ]
-            },
+            "url": "{{baseurlcardapio}}/api/produtos/{{produtoCriadoId}}",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nome\": \"Pizza de demonstração\",\n  \"descricao\": \"Tomate e manjericão\",\n  \"preco\": 2590,\n  \"disponivel\": true,\n  \"categoria\": \"PIZZA\"\n}",
@@ -1758,17 +1326,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoCriadoId}}",
-              "host": [
-                "{{baseUrlCardapio}}"
-              ],
-              "path": [
-                "api",
-                "produtos",
-                "{{produtoCriadoId}}"
-              ]
-            },
+            "url": "{{baseurlcardapio}}/api/produtos/{{produtoCriadoId}}",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"preco\": 2890\n}",
@@ -1807,18 +1365,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoCriadoId}}/disponibilidade",
-              "host": [
-                "{{baseUrlCardapio}}"
-              ],
-              "path": [
-                "api",
-                "produtos",
-                "{{produtoCriadoId}}",
-                "disponibilidade"
-              ]
-            },
+            "url": "{{baseurlcardapio}}/api/produtos/{{produtoCriadoId}}/disponibilidade",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"disponivel\": true\n}",
@@ -1857,18 +1404,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoCriadoId}}/adicionais",
-              "host": [
-                "{{baseUrlCardapio}}"
-              ],
-              "path": [
-                "api",
-                "produtos",
-                "{{produtoCriadoId}}",
-                "adicionais"
-              ]
-            },
+            "url": "{{baseurlcardapio}}/api/produtos/{{produtoCriadoId}}/adicionais",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nome\": \"Queijo extra\",\n  \"preco\": 350,\n  \"disponivel\": true\n}",
@@ -1903,18 +1439,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoCriadoId}}/adicionais",
-              "host": [
-                "{{baseUrlCardapio}}"
-              ],
-              "path": [
-                "api",
-                "produtos",
-                "{{produtoCriadoId}}",
-                "adicionais"
-              ]
-            },
+            "url": "{{baseurlcardapio}}/api/produtos/{{produtoCriadoId}}/adicionais",
             "auth": {
               "type": "noauth"
             }
@@ -1947,19 +1472,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoCriadoId}}/adicionais/{{adicionalCriadoId}}",
-              "host": [
-                "{{baseUrlCardapio}}"
-              ],
-              "path": [
-                "api",
-                "produtos",
-                "{{produtoCriadoId}}",
-                "adicionais",
-                "{{adicionalCriadoId}}"
-              ]
-            },
+            "url": "{{baseurlcardapio}}/api/produtos/{{produtoCriadoId}}/adicionais/{{adicionalCriadoId}}",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nome\": \"Queijo extra\",\n  \"preco\": 350,\n  \"disponivel\": true\n}",
@@ -1998,19 +1511,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoCriadoId}}/adicionais/{{adicionalCriadoId}}",
-              "host": [
-                "{{baseUrlCardapio}}"
-              ],
-              "path": [
-                "api",
-                "produtos",
-                "{{produtoCriadoId}}",
-                "adicionais",
-                "{{adicionalCriadoId}}"
-              ]
-            },
+            "url": "{{baseurlcardapio}}/api/produtos/{{produtoCriadoId}}/adicionais/{{adicionalCriadoId}}",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"preco\": 500\n}",
@@ -2049,20 +1550,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoCriadoId}}/adicionais/{{adicionalCriadoId}}/disponibilidade",
-              "host": [
-                "{{baseUrlCardapio}}"
-              ],
-              "path": [
-                "api",
-                "produtos",
-                "{{produtoCriadoId}}",
-                "adicionais",
-                "{{adicionalCriadoId}}",
-                "disponibilidade"
-              ]
-            },
+            "url": "{{baseurlcardapio}}/api/produtos/{{produtoCriadoId}}/adicionais/{{adicionalCriadoId}}/disponibilidade",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"disponivel\": false\n}",
@@ -2096,19 +1584,7 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": {
-              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoCriadoId}}/adicionais/{{adicionalCriadoId}}",
-              "host": [
-                "{{baseUrlCardapio}}"
-              ],
-              "path": [
-                "api",
-                "produtos",
-                "{{produtoCriadoId}}",
-                "adicionais",
-                "{{adicionalCriadoId}}"
-              ]
-            }
+            "url": "{{baseurlcardapio}}/api/produtos/{{produtoCriadoId}}/adicionais/{{adicionalCriadoId}}"
           },
           "event": [
             {
@@ -2130,17 +1606,7 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": {
-              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoExtraId}}",
-              "host": [
-                "{{baseUrlCardapio}}"
-              ],
-              "path": [
-                "api",
-                "produtos",
-                "{{produtoExtraId}}"
-              ]
-            }
+            "url": "{{baseurlcardapio}}/api/produtos/{{produtoExtraId}}"
           },
           "event": [
             {
@@ -2162,18 +1628,7 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": {
-              "raw": "{{baseUrlCardapio}}/api/cardapios/restaurante/{{restauranteCriadoId}}",
-              "host": [
-                "{{baseUrlCardapio}}"
-              ],
-              "path": [
-                "api",
-                "cardapios",
-                "restaurante",
-                "{{restauranteCriadoId}}"
-              ]
-            }
+            "url": "{{baseurlcardapio}}/api/cardapios/restaurante/{{restauranteCriadoId}}"
           },
           "event": [
             {
@@ -2195,17 +1650,7 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": {
-              "raw": "{{baseUrlRestaurantes}}/api/restaurantes/{{restauranteCriadoId}}",
-              "host": [
-                "{{baseUrlRestaurantes}}"
-              ],
-              "path": [
-                "api",
-                "restaurantes",
-                "{{restauranteCriadoId}}"
-              ]
-            }
+            "url": "{{baseurlrestaurantes}}/api/restaurantes/{{restauranteCriadoId}}"
           },
           "event": [
             {
