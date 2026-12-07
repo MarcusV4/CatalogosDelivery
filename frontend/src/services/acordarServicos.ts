@@ -1,11 +1,12 @@
 import { origemDoServico, type Servico } from './config';
 
-const SERVICOS: readonly Servico[] = ['busca', 'restaurantes', 'cardapio'];
+// O Checkout simulado também dorme no Render; acordá-lo já ao abrir o site poupa a espera na sacola.
+const SERVICOS: readonly Servico[] = ['busca', 'restaurantes', 'cardapio', 'checkout'];
 
 /**
  * No plano gratuito do Render, um serviço parado só começa a acordar quando recebe uma
  * requisição, e a Busca só chama Restaurantes e Cardápio depois de acordar: as esperas se somam
- * (issue #95). Chamar o health dos três ao abrir o site faz os três acordarem ao mesmo tempo.
+ * (issue #95). Chamar o health de todos ao abrir o site faz todos acordarem ao mesmo tempo.
  *
  * `no-cors`: a resposta não é lida (e o health não precisa de CORS); basta a requisição chegar.
  * Falhas são ignoradas: é só um "despertador", a tela não depende dele.

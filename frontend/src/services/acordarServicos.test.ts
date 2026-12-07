@@ -6,13 +6,14 @@ describe('acordarServicos', () => {
     vi.stubEnv('VITE_API_BUSCA_URL', 'https://busca.test/');
     vi.stubEnv('VITE_API_RESTAURANTES_URL', 'https://restaurantes.test');
     vi.stubEnv('VITE_API_CARDAPIO_URL', 'https://cardapio.test');
+    vi.stubEnv('VITE_API_CHECKOUT_URL', 'https://checkout.test');
   });
 
   afterEach(() => {
     vi.unstubAllEnvs();
   });
 
-  it('chama o health dos três serviços de uma vez, sem esperar resposta', () => {
+  it('chama o health dos serviços de uma vez, inclusive o do Checkout, sem esperar resposta', () => {
     const buscar = vi.fn<typeof fetch>(() => new Promise<Response>(() => undefined));
 
     acordarServicos(buscar);
@@ -21,6 +22,7 @@ describe('acordarServicos', () => {
       'https://busca.test/actuator/health',
       'https://restaurantes.test/actuator/health',
       'https://cardapio.test/actuator/health',
+      'https://checkout.test/actuator/health',
     ]);
     for (const [, opcoes] of buscar.mock.calls) {
       expect(opcoes).toEqual({ mode: 'no-cors', cache: 'no-store' });
@@ -33,7 +35,7 @@ describe('acordarServicos', () => {
 
     acordarServicos(buscar);
 
-    expect(buscar).toHaveBeenCalledTimes(2);
+    expect(buscar).toHaveBeenCalledTimes(3);
   });
 
   it('ignora falhas de rede', async () => {
@@ -42,6 +44,6 @@ describe('acordarServicos', () => {
     expect(() => acordarServicos(buscar)).not.toThrow();
     // Deixa as promessas rejeitadas serem tratadas; uma rejeição sem tratamento falharia o teste.
     await new Promise((resolver) => setTimeout(resolver, 0));
-    expect(buscar).toHaveBeenCalledTimes(3);
+    expect(buscar).toHaveBeenCalledTimes(4);
   });
 });

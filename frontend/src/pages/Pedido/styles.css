@@ -1,0 +1,68 @@
+.pedido {
+  max-width: var(--largura-formulario-painel);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+}
+
+.pedido h1,
+.pedido h2,
+.pedido p {
+  margin: 0;
+}
+
+.pedido__topo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+/* Selo no tom de aviso: texto escuro sobre fundo claro (≈ 5,8:1). */
+.pedido__status {
+  align-self: flex-start;
+  background: var(--aviso-fundo);
+  color: var(--aviso-texto);
+  border-radius: var(--raio-pilula);
+  padding: var(--esp-1) var(--esp-4);
+  font-size: var(--fonte-pequena);
+  font-weight: var(--peso-extra);
+}
+
+.pedido__itens {
+  list-style: none;
+  margin: var(--esp-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.pedido__itens li,
+.pedido__resumo > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--esp-4);
+}
+
+.pedido__resumo {
+  margin: var(--esp-3) 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.pedido__resumo dd {
+  margin: 0;
+}
+
+.pedido__total {
+  border-top: 1px solid var(--linha);
+  padding-top: var(--esp-3);
+  font-weight: var(--peso-extra);
+  font-size: var(--fonte-destaque);
+}
+
+.pedido__voltar {
+  align-self: center;
+}

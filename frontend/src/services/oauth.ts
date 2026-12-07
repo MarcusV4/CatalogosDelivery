@@ -7,6 +7,9 @@ export type Papel = string;
  */
 export const PAPEIS_DE_LOJA: readonly Papel[] = ['LOJA'];
 
+/** Papel que compra: o Checkout (e a simulação dele) só aceita pedidos de contas `CLIENTE`. */
+export const PAPEL_DE_CLIENTE: Papel = 'CLIENTE';
+
 export interface ConfiguracaoOAuth {
   emissor: string;
   clientId: string;
@@ -78,6 +81,11 @@ export function normalizarPapel(role: string): Papel {
 /** A sessão é de uma conta de loja (dona de restaurantes)? Só controla a interface. */
 export function ehContaDeLoja(sessao: SessaoOAuth | null): boolean {
   return sessao !== null && PAPEIS_DE_LOJA.includes(sessao.tipo);
+}
+
+/** A sessão é de uma conta de cliente, a única que fecha pedidos? Só controla a interface. */
+export function ehContaDeCliente(sessao: SessaoOAuth | null): boolean {
+  return sessao !== null && sessao.tipo === PAPEL_DE_CLIENTE;
 }
 
 /** Lê a configuração do cliente público de navegador; segredo nunca é aceito aqui. */
