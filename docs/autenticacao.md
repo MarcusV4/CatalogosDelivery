@@ -139,10 +139,10 @@ CATALOGO_IDENTIDADE_AUDIENCIAS=delivery-api
 CATALOGO_IDENTIDADE_RBAC_URL=http://host.docker.internal:18003
 ```
 
-> **Atenção:** sem `.env`, o Compose aponta para a pilha **local** da Equipe 1 (`127.0.0.1:18001`).
+> Para usar a pilha local da Equipe 1, copie as variáveis acima para o `.env`.
 > Para o staging, use o `.env.staging.example` (abaixo).
 
-**Desenvolvendo sem a Identidade (modo mock):** suba com `CATALOGO_IDENTIDADE_MODO=mock`. Os
+**Desenvolvendo sem a Identidade (modo mock):** o Compose local usa `mock` por padrão. Os
 serviços avisam no log e aceitam um JWT sem assinatura com `sub` (UUID) e `role`, como
 `eyJhbGciOiJub25lIn0.eyJzdWIiOiI1ZWVkMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJyb2xlIjoiTE9KQSJ9.`
 (conta `5eed0000-0000-4000-8000-000000000001`, papel `LOJA`, a mesma da seed). Nunca use o mock fora

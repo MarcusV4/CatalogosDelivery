@@ -1,14 +1,14 @@
 """Dados de exemplo para o Compose local, cadastrados pelas APIs dos serviços.
 
 Pode ser executada várias vezes: restaurantes, produtos e adicionais que já
-existem (mesmo nome dentro do respectivo restaurante ou produto) são mantidos,
-e só o que falta é cadastrado.
+existem são mantidos e recebem os horários e imagens que ainda faltam.
 """
 
 import base64
 import json
 import os
 import sys
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -131,6 +131,56 @@ RESTAURANTES = [
 ]
 
 
+IMAGENS = {
+    "PIZZA": "photo-1513104890138-7c749659a591",
+    "LANCHE": "photo-1568901346375-23c9450c58cd",
+    "PRATO_PRINCIPAL": "photo-1547592180-85f173990554",
+    "SOBREMESA": "photo-1563805042-7684c019e1cb",
+    "ORIENTAL": "photo-1579871494447-9811cf80d66c",
+    "BEBIDA": "photo-1544145945-f90425340c7e",
+}
+HORARIOS = [
+    {"diaSemana": dia, "horaAbertura": "00:00:00", "horaFechamento": "23:59:59"}
+    for dia in ("DOMINGO", "SEGUNDA", "TERCA", "QUARTA", "QUINTA", "SEXTA", "SABADO")
+]
+ESTADO_DESATIVADO = Path(os.getenv("SEED_STATE_DIR", "/var/lib/catalogo-seed")) / "desativado.json"
+
+
+def url_imagem(categoria):
+    return f"https://images.unsplash.com/{IMAGENS[categoria]}?auto=format&fit=crop&w=480&q=80"
+
+
+def exemplos():
+    for nome, categoria, prato, tipo in [
+        ("Hamburgueria do Porto", "HAMBURGUERIA", "Hambúrguer do Porto", "LANCHE"),
+        ("Cozinha do Recife", "COMIDA_REGIONAL", "Baião de Dois", "PRATO_PRINCIPAL"),
+        ("Sushi da Aurora", "COMIDA_JAPONESA", "Combinado de Salmão", "ORIENTAL"),
+        ("Cantina do Carmo", "COMIDA_ITALIANA", "Lasanha da Casa", "PRATO_PRINCIPAL"),
+        ("Marmitaria da Praça", "MARMITARIA", "Marmita de Frango", "PRATO_PRINCIPAL"),
+        ("Doceria Boa Vista", "DOCERIA", "Bolo de Chocolate", "SOBREMESA"),
+        ("Sorveteria do Parque", "SORVETERIA", "Sorvete de Baunilha", "SOBREMESA"),
+        ("Lanches da Várzea", "LANCHONETE", "Sanduíche da Várzea", "LANCHE"),
+        ("Horta do Bairro", "COMIDA_SAUDAVEL", "Salada da Estação", "PRATO_PRINCIPAL"),
+        ("Pastelaria da Feira", "LANCHONETE", "Pastel de Carne", "LANCHE"),
+        ("Café Sem Cardápio", "PADARIA", None, "SOBREMESA"),
+        ("Restaurante Desativado Exemplo", "OUTROS", None, "PRATO_PRINCIPAL"),
+    ]:
+        dados = {
+            **RESTAURANTES[0]["dados"],
+            CAMPO_NOME: nome,
+            "restauranteDesc": f"{nome} para a demonstração",
+            "categoriaRestaurante": categoria,
+            "taxaEntrega": 0 if nome == "Hamburgueria do Porto" else 450,
+            "urlImagem": url_imagem(tipo),
+        }
+        produtos = [] if prato is None else [
+            {"nome": prato, "descricao": f"{prato} preparado na casa",
+             "preco": 2400, "disponivel": True, "categoria": tipo}
+        ]
+        status = "INDISPONIVEL" if nome == "Restaurante Desativado Exemplo" else "ABERTO"
+        yield {"dados": dados, "status": status, "produtos": produtos}
+
+
 def token_de_dev(conta, papel="LOJA"):
     """JWT sem assinatura, aceito só pelo modo mock dos serviços."""
     def b64(dados):
@@ -151,7 +201,7 @@ def token_da_seed():
 TOKEN = None
 
 
-def api_json(base_url, path, method="GET", data=None):
+def api_json(base_url, path, method="GET", data=None, *, aceitar_404=False):
     body = json.dumps(data).encode("utf-8") if data is not None else None
     headers = {"Content-Type": "application/json"} if body else {}
     if method != "GET" and TOKEN:
@@ -159,8 +209,10 @@ def api_json(base_url, path, method="GET", data=None):
     request = Request(base_url + path, data=body, headers=headers, method=method)
     try:
         with urlopen(request, timeout=10) as response:
-            return json.load(response)
+            return json.load(response) if response.status != 204 else None
     except HTTPError as error:
+        if aceitar_404 and error.code == 404:
+            return None
         detail = error.read().decode("utf-8", errors="replace")
         raise RuntimeError(f"{method} {base_url}{path}: HTTP {error.code}: {detail}") from error
     except URLError as error:
@@ -169,21 +221,38 @@ def api_json(base_url, path, method="GET", data=None):
 
 def obter_ou_criar_restaurante(dados, status, existentes):
     nome = dados[CAMPO_NOME]
-    restaurante = next((item for item in existentes if item.get(CAMPO_NOME) == nome), None)
-    if restaurante is not None:
-        print(f"Restaurante já existe: {nome}")
-        return restaurante
-    restaurante = api_json(RESTAURANTES_URL, "/api/restaurantes", "POST", dados)
-    print(f"Restaurante criado: {nome}")
-    # O cadastro não recebe status (todo restaurante nasce ABERTO); outro status vai pelo PATCH.
-    if restaurante.get("statusRestaurante") != status:
-        restaurante = api_json(
-            RESTAURANTES_URL,
-            f"/api/restaurantes/{restaurante[CAMPO_ID]}/status",
-            "PATCH",
-            {"statusRestaurante": status},
-        )
-        print(f"  Status alterado para {status}")
+    desativar = status == "INDISPONIVEL"
+    restaurante = existentes.get(nome)
+    if desativar and ESTADO_DESATIVADO.exists():
+        # A listagem pública omite desativados. O ID persistido é confirmado
+        # pela API, inclusive se o banco tiver sido recriado separadamente.
+        registro = json.loads(ESTADO_DESATIVADO.read_text(encoding="utf-8"))
+        candidato = api_json(RESTAURANTES_URL, f"/api/restaurantes/{registro[CAMPO_ID]}", aceitar_404=True)
+        if candidato and candidato[CAMPO_NOME] == nome and candidato["ownerUserId"] == registro["ownerUserId"]:
+            restaurante = candidato
+
+    criado = restaurante is None
+    if criado:
+        restaurante = api_json(RESTAURANTES_URL, "/api/restaurantes", "POST", dados)
+        print(f"Restaurante criado: {nome}")
+
+    path = f"/api/restaurantes/{restaurante[CAMPO_ID]}"
+    if not restaurante.get("urlImagem"):
+        atualizacao = {campo: restaurante.get(campo) for campo in dados}
+        atualizacao["complemento"] = restaurante.get("complemento")
+        atualizacao["urlImagem"] = dados["urlImagem"]
+        api_json(RESTAURANTES_URL, path, "PUT", atualizacao)
+    if not api_json(RESTAURANTES_URL, f"{path}/horarios"):
+        api_json(RESTAURANTES_URL, f"{path}/horarios", "PUT", {"horarios": HORARIOS})
+
+    if desativar:
+        ESTADO_DESATIVADO.parent.mkdir(parents=True, exist_ok=True)
+        registro = {campo: restaurante[campo] for campo in (CAMPO_ID, "ownerUserId")}
+        temporario = ESTADO_DESATIVADO.with_suffix(".tmp")
+        temporario.write_text(json.dumps(registro), encoding="utf-8")
+        temporario.replace(ESTADO_DESATIVADO)
+    if (criado or desativar) and restaurante["statusRestaurante"] != status:
+        api_json(RESTAURANTES_URL, f"{path}/status", "PATCH", {"statusRestaurante": status})
     return restaurante
 
 
@@ -207,13 +276,14 @@ def cadastrar_produtos_faltantes(restaurante_id, produtos):
     existentes = {produto["nome"]: produto for produto in api_json(CARDAPIO_URL, path)}
     for exemplo in produtos:
         produto = existentes.get(exemplo["nome"])
+        imagem = url_imagem(exemplo["categoria"])
         if produto is None:
             dados_produto = {chave: valor for chave, valor in exemplo.items() if chave != "adicionais"}
-            produto = api_json(CARDAPIO_URL, path, "POST", dados_produto)
+            produto = api_json(CARDAPIO_URL, path, "POST", {**dados_produto, "urlImagem": imagem})
             existentes[exemplo["nome"]] = produto
             print(f"  Produto criado: {exemplo['nome']}")
-        else:
-            print(f"  Produto já existe: {exemplo['nome']}")
+        elif not produto.get("urlImagem"):
+            api_json(CARDAPIO_URL, f"/api/produtos/{produto['id']}", "PATCH", {"urlImagem": imagem})
 
         cadastrar_adicionais_faltantes(produto["id"], exemplo.get("adicionais", []))
 
@@ -239,10 +309,14 @@ def main():
         )
         return
 
-    existentes = api_json(RESTAURANTES_URL, "/api/restaurantes")
-    for exemplo in RESTAURANTES:
-        restaurante = obter_ou_criar_restaurante(exemplo["dados"], exemplo["status"], existentes)
-        cadastrar_produtos_faltantes(restaurante[CAMPO_ID], exemplo["produtos"])
+    existentes = {item[CAMPO_NOME]: item for item in api_json(RESTAURANTES_URL, "/api/restaurantes")}
+    for exemplo in [*RESTAURANTES, *exemplos()]:
+        dados = exemplo["dados"]
+        categoria = "PIZZA" if dados["categoriaRestaurante"] == "PIZZARIA" else "SOBREMESA"
+        dados = {"urlImagem": url_imagem(categoria), **dados}
+        restaurante = obter_ou_criar_restaurante(dados, exemplo["status"], existentes)
+        if exemplo["produtos"]:
+            cadastrar_produtos_faltantes(restaurante[CAMPO_ID], exemplo["produtos"])
 
     print("Seed concluída.")
 

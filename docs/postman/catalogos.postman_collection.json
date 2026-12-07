@@ -1,0 +1,2218 @@
+{
+  "info": {
+    "name": "Catálogos Delivery",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.response.headers.get(\"Content-Type\")?.includes(\"json\")) {",
+          "    const centavos = [];",
+          "    const horarios = [];",
+          "    function coletar(valor) {",
+          "        if (!valor || typeof valor !== \"object\") return;",
+          "        Object.entries(valor).forEach(([campo, dado]) => {",
+          "            if ([\"preco\", \"taxaEntrega\", \"pedidoMinimo\"].includes(campo) && dado !== null) centavos.push(dado);",
+          "            if ([\"horaAbertura\", \"horaFechamento\"].includes(campo)) horarios.push(dado);",
+          "            coletar(dado);",
+          "        });",
+          "    }",
+          "    coletar(pm.response.json());",
+          "    if (centavos.length) pm.test(\"Valores monetários em centavos inteiros\", () => {",
+          "        centavos.forEach(valor => pm.expect(Number.isSafeInteger(valor) && valor >= 0).to.be.true);",
+          "    });",
+          "    if (horarios.length) pm.test(\"Horários ISO 8601\", () => {",
+          "        horarios.forEach(valor => pm.expect(valor).to.match(/^(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?$/));",
+          "    });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Fluxo da demonstração",
+      "item": [
+        {
+          "name": "1. Busca e cardápio",
+          "item": [
+            {
+              "name": "Listar restaurantes",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrlRestaurantes}}/api/restaurantes",
+                  "host": [
+                    "{{baseUrlRestaurantes}}"
+                  ],
+                  "path": [
+                    "api",
+                    "restaurantes"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "if (pm.response.code === 200) {",
+                      "    const d = pm.response.json();",
+                      "    pm.test(\"Formato e valores da resposta\", () => {",
+                      "        pm.expect(d).to.be.an(\"array\"); pm.expect(d).to.not.be.empty;",
+                      "        pm.expect(d.some(x => x.statusRestaurante === \"INDISPONIVEL\")).to.be.false;",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Buscar restaurante pelo nome",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/busca/restaurantes?nome={{nomeRestaurante}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "busca",
+                    "restaurantes"
+                  ],
+                  "query": [
+                    {
+                      "key": "nome",
+                      "value": "{{nomeRestaurante}}"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "if (pm.response.code === 200) {",
+                      "    const d = pm.response.json();",
+                      "    pm.test(\"Formato e valores da resposta\", () => {",
+                      "        pm.expect(d.conteudo).to.be.an(\"array\"); pm.expect(d.conteudo).to.not.be.empty;",
+                      "    });",
+                      "    if (d.conteudo.length) pm.environment.set(\"restauranteDemoId\", d.conteudo[0].restauranteId);",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Buscar prato do restaurante",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/busca/itens?nome={{nomePrato}}&restauranteId={{restauranteDemoId}}&disponivel=true",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "busca",
+                    "itens"
+                  ],
+                  "query": [
+                    {
+                      "key": "nome",
+                      "value": "{{nomePrato}}"
+                    },
+                    {
+                      "key": "restauranteId",
+                      "value": "{{restauranteDemoId}}"
+                    },
+                    {
+                      "key": "disponivel",
+                      "value": "true"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "if (pm.response.code === 200) {",
+                      "    const d = pm.response.json();",
+                      "    pm.test(\"Formato e valores da resposta\", () => {",
+                      "        pm.expect(d.conteudo).to.be.an(\"array\"); pm.expect(d.conteudo).to.not.be.empty;",
+                      "    });",
+                      "    if (d.conteudo.length) pm.environment.set(\"produtoDemoId\", d.conteudo[0].id);",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Ver cardápio",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrlCardapio}}/api/restaurantes/{{restauranteDemoId}}/cardapio",
+                  "host": [
+                    "{{baseUrlCardapio}}"
+                  ],
+                  "path": [
+                    "api",
+                    "restaurantes",
+                    "{{restauranteDemoId}}",
+                    "cardapio"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "if (pm.response.code === 200) {",
+                      "    const d = pm.response.json();",
+                      "    pm.test(\"Formato e valores da resposta\", () => {",
+                      "        pm.expect(d).to.be.an(\"array\"); pm.expect(d.some(x => x.id === Number(pm.environment.get(\"produtoDemoId\")))).to.be.true;",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "2. Cadastro da loja (autenticado)",
+          "auth": {
+            "type": "oauth2",
+            "oauth2": [
+              {
+                "key": "grant_type",
+                "value": "authorization_code_with_pkce",
+                "type": "string"
+              },
+              {
+                "key": "challengeMethod",
+                "value": "S256",
+                "type": "string"
+              },
+              {
+                "key": "authUrl",
+                "value": "{{identidadeUrl}}/v1/oauth/autorizar",
+                "type": "string"
+              },
+              {
+                "key": "accessTokenUrl",
+                "value": "{{identidadeUrl}}/v1/oauth/tokens",
+                "type": "string"
+              },
+              {
+                "key": "clientId",
+                "value": "delivery-app",
+                "type": "string"
+              },
+              {
+                "key": "redirect_uri",
+                "value": "{{callbackOAuth}}",
+                "type": "string"
+              },
+              {
+                "key": "client_authentication",
+                "value": "body",
+                "type": "string"
+              },
+              {
+                "key": "addTokenTo",
+                "value": "header",
+                "type": "string"
+              },
+              {
+                "key": "tokenName",
+                "value": "Identidade de staging",
+                "type": "string"
+              },
+              {
+                "key": "accessToken",
+                "value": "{{token}}",
+                "type": "string"
+              }
+            ]
+          },
+          "item": [
+            {
+              "name": "Cadastrar restaurante",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrlRestaurantes}}/api/restaurantes",
+                  "host": [
+                    "{{baseUrlRestaurantes}}"
+                  ],
+                  "path": [
+                    "api",
+                    "restaurantes"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"restauranteNome\": \"Loja Postman {{sufixoDemo}}\",\n  \"restauranteDesc\": \"Restaurante para a demonstração\",\n  \"logradouro\": \"Rua do Amparo\",\n  \"numero\": \"50\",\n  \"bairro\": \"Carmo\",\n  \"cidade\": \"Olinda\",\n  \"estado\": \"PE\",\n  \"cep\": \"53020-190\",\n  \"restauranteTelefone\": \"8133330002\",\n  \"taxaEntrega\": 0,\n  \"pedidoMinimo\": 2000,\n  \"tempoEstimadoMin\": 20,\n  \"tempoEstimadoMax\": 40,\n  \"categoriaRestaurante\": \"PIZZARIA\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.environment.set(\"sufixoDemo\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                      "[\"restauranteCriadoId\", \"produtoCriadoId\", \"produtoExtraId\", \"adicionalCriadoId\"].forEach(k => pm.environment.unset(k));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "if (pm.response.code === 201) {",
+                      "    const d = pm.response.json();",
+                      "    pm.test(\"Formato e valores da resposta\", () => {",
+                      "        pm.expect(d).to.be.an(\"object\");",
+                      "    });",
+                      "    pm.environment.set(\"restauranteCriadoId\", d.restauranteId);",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Cadastrar horários",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrlRestaurantes}}/api/restaurantes/{{restauranteCriadoId}}/horarios",
+                  "host": [
+                    "{{baseUrlRestaurantes}}"
+                  ],
+                  "path": [
+                    "api",
+                    "restaurantes",
+                    "{{restauranteCriadoId}}",
+                    "horarios"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"horarios\": [\n    {\n      \"diaSemana\": \"DOMINGO\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"SEGUNDA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"TERCA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"QUARTA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"QUINTA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"SEXTA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"SABADO\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "if (pm.response.code === 200) {",
+                      "    const d = pm.response.json();",
+                      "    pm.test(\"Formato e valores da resposta\", () => {",
+                      "        pm.expect(d).to.be.an(\"array\"); pm.expect(d).to.have.lengthOf(7);",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Cadastrar prato no cardápio",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrlCardapio}}/api/restaurantes/{{restauranteCriadoId}}/cardapio",
+                  "host": [
+                    "{{baseUrlCardapio}}"
+                  ],
+                  "path": [
+                    "api",
+                    "restaurantes",
+                    "{{restauranteCriadoId}}",
+                    "cardapio"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nome\": \"Pizza de demonstração\",\n  \"descricao\": \"Tomate e manjericão\",\n  \"preco\": 2590,\n  \"disponivel\": true,\n  \"categoria\": \"PIZZA\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "if (pm.response.code === 201) {",
+                      "    const d = pm.response.json();",
+                      "    pm.test(\"Formato e valores da resposta\", () => {",
+                      "        pm.expect(d.preco).to.equal(2590);",
+                      "    });",
+                      "    pm.environment.set(\"produtoCriadoId\", d.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3. Checkout",
+          "item": [
+            {
+              "name": "Validar item para o Checkout",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrlCardapio}}/api/produtos/validacao",
+                  "host": [
+                    "{{baseUrlCardapio}}"
+                  ],
+                  "path": [
+                    "api",
+                    "produtos",
+                    "validacao"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"restauranteId\": {{restauranteCriadoId}},\n  \"itens\": [\n    {\n      \"itemId\": {{produtoCriadoId}},\n      \"quantidade\": 1\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "if (pm.response.code === 200) {",
+                      "    const d = pm.response.json();",
+                      "    pm.test(\"Formato e valores da resposta\", () => {",
+                      "        pm.expect(d).to.be.an(\"array\"); pm.expect(d).to.have.lengthOf(1);",
+                      "        pm.expect(d[0].itemId).to.equal(Number(pm.environment.get(\"produtoCriadoId\")));",
+                      "        pm.expect(d[0].existe).to.be.true;",
+                      "        pm.expect(d[0].disponivel).to.be.true;",
+                      "        pm.expect(d[0].preco).to.be.a(\"number\");",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Consultar funcionamento para o Checkout",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrlRestaurantes}}/api/restaurantes/{{restauranteCriadoId}}/funcionamento",
+                  "host": [
+                    "{{baseUrlRestaurantes}}"
+                  ],
+                  "path": [
+                    "api",
+                    "restaurantes",
+                    "{{restauranteCriadoId}}",
+                    "funcionamento"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "if (pm.response.code === 200) {",
+                      "    const d = pm.response.json();",
+                      "    pm.test(\"Formato e valores da resposta\", () => {",
+                      "        pm.expect(d.status).to.be.a(\"string\");",
+                      "        pm.expect(d.abertoAgora).to.be.a(\"boolean\");",
+                      "        pm.expect(d.horarios).to.be.an(\"array\");",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fluxo público (sem autenticação)",
+      "item": [
+        {
+          "name": "Listar restaurantes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlRestaurantes}}/api/restaurantes",
+              "host": [
+                "{{baseUrlRestaurantes}}"
+              ],
+              "path": [
+                "api",
+                "restaurantes"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d).to.be.an(\"array\"); pm.expect(d).to.not.be.empty;",
+                  "        pm.expect(d.some(x => x.statusRestaurante === \"INDISPONIVEL\")).to.be.false;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar restaurante pelo nome",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/busca/restaurantes?nome={{nomeRestaurante}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "busca",
+                "restaurantes"
+              ],
+              "query": [
+                {
+                  "key": "nome",
+                  "value": "{{nomeRestaurante}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d.conteudo).to.be.an(\"array\"); pm.expect(d.conteudo).to.not.be.empty;",
+                  "    });",
+                  "    if (d.conteudo.length) pm.environment.set(\"restauranteDemoId\", d.conteudo[0].restauranteId);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar prato do restaurante",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/busca/itens?nome={{nomePrato}}&restauranteId={{restauranteDemoId}}&disponivel=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "busca",
+                "itens"
+              ],
+              "query": [
+                {
+                  "key": "nome",
+                  "value": "{{nomePrato}}"
+                },
+                {
+                  "key": "restauranteId",
+                  "value": "{{restauranteDemoId}}"
+                },
+                {
+                  "key": "disponivel",
+                  "value": "true"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d.conteudo).to.be.an(\"array\"); pm.expect(d.conteudo).to.not.be.empty;",
+                  "    });",
+                  "    if (d.conteudo.length) pm.environment.set(\"produtoDemoId\", d.conteudo[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver cardápio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlCardapio}}/api/restaurantes/{{restauranteDemoId}}/cardapio",
+              "host": [
+                "{{baseUrlCardapio}}"
+              ],
+              "path": [
+                "api",
+                "restaurantes",
+                "{{restauranteDemoId}}",
+                "cardapio"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d).to.be.an(\"array\"); pm.expect(d.some(x => x.id === Number(pm.environment.get(\"produtoDemoId\")))).to.be.true;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validar item para o Checkout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrlCardapio}}/api/produtos/validacao",
+              "host": [
+                "{{baseUrlCardapio}}"
+              ],
+              "path": [
+                "api",
+                "produtos",
+                "validacao"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restauranteId\": {{restauranteDemoId}},\n  \"itens\": [\n    {\n      \"itemId\": {{produtoDemoId}},\n      \"quantidade\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d).to.be.an(\"array\"); pm.expect(d).to.have.lengthOf(1);",
+                  "        pm.expect(d[0].itemId).to.equal(Number(pm.environment.get(\"produtoDemoId\")));",
+                  "        pm.expect(d[0].existe).to.be.true;",
+                  "        pm.expect(d[0].disponivel).to.be.true;",
+                  "        pm.expect(d[0].preco).to.be.a(\"number\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar funcionamento para o Checkout",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlRestaurantes}}/api/restaurantes/{{restauranteDemoId}}/funcionamento",
+              "host": [
+                "{{baseUrlRestaurantes}}"
+              ],
+              "path": [
+                "api",
+                "restaurantes",
+                "{{restauranteDemoId}}",
+                "funcionamento"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d.status).to.be.a(\"string\");",
+                  "        pm.expect(d.abertoAgora).to.be.a(\"boolean\");",
+                  "        pm.expect(d.horarios).to.be.an(\"array\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Paginação e estados da seed local",
+      "item": [
+        {
+          "name": "Segunda página de restaurantes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/busca/restaurantes?page=1&size=12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "busca",
+                "restaurantes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "12"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d.conteudo).to.be.an(\"array\"); pm.expect(d.conteudo).to.not.be.empty; pm.expect(d.pagina).to.equal(1); d.conteudo.forEach(x => pm.expect(x.urlImagem).to.match(/^https:/));",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Segunda página de pratos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/busca/itens?page=1&size=12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "busca",
+                "itens"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "12"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d.conteudo).to.be.an(\"array\"); pm.expect(d.conteudo).to.not.be.empty; pm.expect(d.pagina).to.equal(1); d.conteudo.forEach(x => pm.expect(x.urlImagem).to.match(/^https:/));",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Abertos agora e com entrega grátis",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/busca/restaurantes?abertoAgora=true&entregaGratis=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "busca",
+                "restaurantes"
+              ],
+              "query": [
+                {
+                  "key": "abertoAgora",
+                  "value": "true"
+                },
+                {
+                  "key": "entregaGratis",
+                  "value": "true"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d.conteudo).to.be.an(\"array\"); pm.expect(d.conteudo).to.not.be.empty;",
+                  "        d.conteudo.forEach(x => { pm.expect(x.abertoAgora).to.be.true; pm.expect(x.taxaEntrega).to.equal(0); });",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Localizar restaurante sem cardápio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/busca/restaurantes?nome=Caf%C3%A9%20Sem%20Card%C3%A1pio",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "busca",
+                "restaurantes"
+              ],
+              "query": [
+                {
+                  "key": "nome",
+                  "value": "Caf%C3%A9%20Sem%20Card%C3%A1pio"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d.conteudo).to.be.an(\"array\"); pm.expect(d.conteudo).to.have.lengthOf(1);",
+                  "    });",
+                  "    if (d.conteudo.length) pm.environment.set(\"semCardapioId\", d.conteudo[0].restauranteId);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cardápio vazio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlCardapio}}/api/restaurantes/{{semCardapioId}}/cardapio",
+              "host": [
+                "{{baseUrlCardapio}}"
+              ],
+              "path": [
+                "api",
+                "restaurantes",
+                "{{semCardapioId}}",
+                "cardapio"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d).to.be.an(\"array\"); pm.expect(d).to.be.empty;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Desativado fora da busca",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/busca/restaurantes?nome=Restaurante%20Desativado%20Exemplo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "busca",
+                "restaurantes"
+              ],
+              "query": [
+                {
+                  "key": "nome",
+                  "value": "Restaurante%20Desativado%20Exemplo"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d.conteudo).to.be.an(\"array\"); pm.expect(d.conteudo).to.be.empty;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Horários do restaurante de exemplo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlRestaurantes}}/api/restaurantes/{{restauranteDemoId}}/horarios",
+              "host": [
+                "{{baseUrlRestaurantes}}"
+              ],
+              "path": [
+                "api",
+                "restaurantes",
+                "{{restauranteDemoId}}",
+                "horarios"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d).to.be.an(\"array\"); pm.expect(d).to.have.lengthOf(7);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Respostas de erro",
+      "item": [
+        {
+          "name": "401 sem token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrlRestaurantes}}/api/restaurantes",
+              "host": [
+                "{{baseUrlRestaurantes}}"
+              ],
+              "path": [
+                "api",
+                "restaurantes"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restauranteNome\": \"Loja Postman {{sufixoDemo}}\",\n  \"restauranteDesc\": \"Restaurante para a demonstração\",\n  \"logradouro\": \"Rua do Amparo\",\n  \"numero\": \"50\",\n  \"bairro\": \"Carmo\",\n  \"cidade\": \"Olinda\",\n  \"estado\": \"PE\",\n  \"cep\": \"53020-190\",\n  \"restauranteTelefone\": \"8133330002\",\n  \"taxaEntrega\": 0,\n  \"pedidoMinimo\": 2000,\n  \"tempoEstimadoMin\": 20,\n  \"tempoEstimadoMax\": 40,\n  \"categoriaRestaurante\": \"PIZZARIA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "if (pm.response.code === 401) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato de erro padrão\", () => {",
+                  "        pm.expect(d.erro).to.equal(true); pm.expect(d.mensagem).to.be.a(\"string\").and.not.be.empty;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 com outra loja",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrlRestaurantes}}/api/restaurantes/{{restauranteCriadoId}}/horarios",
+              "host": [
+                "{{baseUrlRestaurantes}}"
+              ],
+              "path": [
+                "api",
+                "restaurantes",
+                "{{restauranteCriadoId}}",
+                "horarios"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOutraLoja}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"horarios\": [\n    {\n      \"diaSemana\": \"DOMINGO\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"SEGUNDA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"TERCA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"QUARTA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"QUINTA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"SEXTA\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    },\n    {\n      \"diaSemana\": \"SABADO\",\n      \"horaAbertura\": \"00:00:00\",\n      \"horaFechamento\": \"23:59:59\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "if (pm.response.code === 403) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato de erro padrão\", () => {",
+                  "        pm.expect(d.erro).to.equal(true); pm.expect(d.mensagem).to.be.a(\"string\").and.not.be.empty;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 restaurante inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlRestaurantes}}/api/restaurantes/9223372036854775807",
+              "host": [
+                "{{baseUrlRestaurantes}}"
+              ],
+              "path": [
+                "api",
+                "restaurantes",
+                "9223372036854775807"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "if (pm.response.code === 404) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato de erro padrão\", () => {",
+                  "        pm.expect(d.erro).to.equal(true); pm.expect(d.mensagem).to.be.a(\"string\").and.not.be.empty;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 paginação inválida",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/busca/itens?size=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "busca",
+                "itens"
+              ],
+              "query": [
+                {
+                  "key": "size",
+                  "value": "0"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "if (pm.response.code === 400) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato de erro padrão\", () => {",
+                  "        pm.expect(d.erro).to.equal(true); pm.expect(d.mensagem).to.be.a(\"string\").and.not.be.empty;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Demais rotas (dados da loja da demo)",
+      "auth": {
+        "type": "oauth2",
+        "oauth2": [
+          {
+            "key": "grant_type",
+            "value": "authorization_code_with_pkce",
+            "type": "string"
+          },
+          {
+            "key": "challengeMethod",
+            "value": "S256",
+            "type": "string"
+          },
+          {
+            "key": "authUrl",
+            "value": "{{identidadeUrl}}/v1/oauth/autorizar",
+            "type": "string"
+          },
+          {
+            "key": "accessTokenUrl",
+            "value": "{{identidadeUrl}}/v1/oauth/tokens",
+            "type": "string"
+          },
+          {
+            "key": "clientId",
+            "value": "delivery-app",
+            "type": "string"
+          },
+          {
+            "key": "redirect_uri",
+            "value": "{{callbackOAuth}}",
+            "type": "string"
+          },
+          {
+            "key": "client_authentication",
+            "value": "body",
+            "type": "string"
+          },
+          {
+            "key": "addTokenTo",
+            "value": "header",
+            "type": "string"
+          },
+          {
+            "key": "tokenName",
+            "value": "Identidade de staging",
+            "type": "string"
+          },
+          {
+            "key": "accessToken",
+            "value": "{{token}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Consultar restaurante",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlRestaurantes}}/api/restaurantes/{{restauranteCriadoId}}",
+              "host": [
+                "{{baseUrlRestaurantes}}"
+              ],
+              "path": [
+                "api",
+                "restaurantes",
+                "{{restauranteCriadoId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d).to.be.an(\"object\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar categorias",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlCardapio}}/api/categorias",
+              "host": [
+                "{{baseUrlCardapio}}"
+              ],
+              "path": [
+                "api",
+                "categorias"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d).to.be.an(\"array\"); pm.expect(d).to.include(\"PIZZA\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar produtos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlCardapio}}/api/produtos",
+              "host": [
+                "{{baseUrlCardapio}}"
+              ],
+              "path": [
+                "api",
+                "produtos"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d).to.be.an(\"array\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar produto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoCriadoId}}",
+              "host": [
+                "{{baseUrlCardapio}}"
+              ],
+              "path": [
+                "api",
+                "produtos",
+                "{{produtoCriadoId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d).to.be.an(\"object\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Atualizar restaurante",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrlRestaurantes}}/api/restaurantes/{{restauranteCriadoId}}",
+              "host": [
+                "{{baseUrlRestaurantes}}"
+              ],
+              "path": [
+                "api",
+                "restaurantes",
+                "{{restauranteCriadoId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restauranteNome\": \"Loja Postman {{sufixoDemo}}\",\n  \"restauranteDesc\": \"Restaurante para a demonstração\",\n  \"logradouro\": \"Rua do Amparo\",\n  \"numero\": \"50\",\n  \"bairro\": \"Carmo\",\n  \"cidade\": \"Olinda\",\n  \"estado\": \"PE\",\n  \"cep\": \"53020-190\",\n  \"restauranteTelefone\": \"8133330002\",\n  \"taxaEntrega\": 500,\n  \"pedidoMinimo\": 2000,\n  \"tempoEstimadoMin\": 20,\n  \"tempoEstimadoMax\": 40,\n  \"categoriaRestaurante\": \"PIZZARIA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d).to.be.an(\"object\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Alterar status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrlRestaurantes}}/api/restaurantes/{{restauranteCriadoId}}/status",
+              "host": [
+                "{{baseUrlRestaurantes}}"
+              ],
+              "path": [
+                "api",
+                "restaurantes",
+                "{{restauranteCriadoId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"statusRestaurante\": \"ABERTO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d).to.be.an(\"object\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cadastrar pela rota de produtos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrlCardapio}}/api/produtos/{{restauranteCriadoId}}",
+              "host": [
+                "{{baseUrlCardapio}}"
+              ],
+              "path": [
+                "api",
+                "produtos",
+                "{{restauranteCriadoId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Pizza extra\",\n  \"descricao\": \"Tomate e manjericão\",\n  \"preco\": 2590,\n  \"disponivel\": true,\n  \"categoria\": \"PIZZA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d).to.be.an(\"object\");",
+                  "    });",
+                  "    pm.environment.set(\"produtoExtraId\", d.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Substituir produto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoCriadoId}}",
+              "host": [
+                "{{baseUrlCardapio}}"
+              ],
+              "path": [
+                "api",
+                "produtos",
+                "{{produtoCriadoId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Pizza de demonstração\",\n  \"descricao\": \"Tomate e manjericão\",\n  \"preco\": 2590,\n  \"disponivel\": true,\n  \"categoria\": \"PIZZA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d).to.be.an(\"object\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar parte do produto",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoCriadoId}}",
+              "host": [
+                "{{baseUrlCardapio}}"
+              ],
+              "path": [
+                "api",
+                "produtos",
+                "{{produtoCriadoId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preco\": 2890\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d).to.be.an(\"object\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Alterar disponibilidade do produto",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoCriadoId}}/disponibilidade",
+              "host": [
+                "{{baseUrlCardapio}}"
+              ],
+              "path": [
+                "api",
+                "produtos",
+                "{{produtoCriadoId}}",
+                "disponibilidade"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"disponivel\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d).to.be.an(\"object\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cadastrar adicional",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoCriadoId}}/adicionais",
+              "host": [
+                "{{baseUrlCardapio}}"
+              ],
+              "path": [
+                "api",
+                "produtos",
+                "{{produtoCriadoId}}",
+                "adicionais"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Queijo extra\",\n  \"preco\": 350,\n  \"disponivel\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d).to.be.an(\"object\");",
+                  "    });",
+                  "    pm.environment.set(\"adicionalCriadoId\", d.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar adicionais",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoCriadoId}}/adicionais",
+              "host": [
+                "{{baseUrlCardapio}}"
+              ],
+              "path": [
+                "api",
+                "produtos",
+                "{{produtoCriadoId}}",
+                "adicionais"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d).to.be.an(\"array\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Substituir adicional",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoCriadoId}}/adicionais/{{adicionalCriadoId}}",
+              "host": [
+                "{{baseUrlCardapio}}"
+              ],
+              "path": [
+                "api",
+                "produtos",
+                "{{produtoCriadoId}}",
+                "adicionais",
+                "{{adicionalCriadoId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Queijo extra\",\n  \"preco\": 350,\n  \"disponivel\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d).to.be.an(\"object\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar parte do adicional",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoCriadoId}}/adicionais/{{adicionalCriadoId}}",
+              "host": [
+                "{{baseUrlCardapio}}"
+              ],
+              "path": [
+                "api",
+                "produtos",
+                "{{produtoCriadoId}}",
+                "adicionais",
+                "{{adicionalCriadoId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preco\": 500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d).to.be.an(\"object\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Alterar disponibilidade do adicional",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoCriadoId}}/adicionais/{{adicionalCriadoId}}/disponibilidade",
+              "host": [
+                "{{baseUrlCardapio}}"
+              ],
+              "path": [
+                "api",
+                "produtos",
+                "{{produtoCriadoId}}",
+                "adicionais",
+                "{{adicionalCriadoId}}",
+                "disponibilidade"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"disponivel\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json();",
+                  "    pm.test(\"Formato e valores da resposta\", () => {",
+                  "        pm.expect(d).to.be.an(\"object\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Excluir adicional",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoCriadoId}}/adicionais/{{adicionalCriadoId}}",
+              "host": [
+                "{{baseUrlCardapio}}"
+              ],
+              "path": [
+                "api",
+                "produtos",
+                "{{produtoCriadoId}}",
+                "adicionais",
+                "{{adicionalCriadoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+                  "if (pm.response.code === 204) {",
+                  "    pm.test(\"Sem corpo\", () => pm.expect(pm.response.text()).to.equal(\"\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Excluir produto extra",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlCardapio}}/api/produtos/{{produtoExtraId}}",
+              "host": [
+                "{{baseUrlCardapio}}"
+              ],
+              "path": [
+                "api",
+                "produtos",
+                "{{produtoExtraId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+                  "if (pm.response.code === 204) {",
+                  "    pm.test(\"Sem corpo\", () => pm.expect(pm.response.text()).to.equal(\"\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Excluir cardápio",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlCardapio}}/api/cardapios/restaurante/{{restauranteCriadoId}}",
+              "host": [
+                "{{baseUrlCardapio}}"
+              ],
+              "path": [
+                "api",
+                "cardapios",
+                "restaurante",
+                "{{restauranteCriadoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+                  "if (pm.response.code === 204) {",
+                  "    pm.test(\"Sem corpo\", () => pm.expect(pm.response.text()).to.equal(\"\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Desativar restaurante",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlRestaurantes}}/api/restaurantes/{{restauranteCriadoId}}",
+              "host": [
+                "{{baseUrlRestaurantes}}"
+              ],
+              "path": [
+                "api",
+                "restaurantes",
+                "{{restauranteCriadoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+                  "if (pm.response.code === 204) {",
+                  "    pm.test(\"Sem corpo\", () => pm.expect(pm.response.text()).to.equal(\"\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
