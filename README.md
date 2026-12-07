@@ -286,7 +286,8 @@ No Swagger UI, abra uma rota e use **Try it out**. As escritas aparecem com cade
 No Compose local, o contêiner `seed` espera Restaurantes e Cardápio ficarem saudáveis e cadastra,
 pelas APIs, 14 restaurantes e 16 produtos com categorias, horários e imagens para a demonstração.
 A busca encontra 13 restaurantes, pois omite o **Restaurante Desativado Exemplo**. O **Café Sem
-Cardápio** retorna uma lista vazia, e a **Hamburgueria do Porto** tem frete grátis. Dois exemplos:
+Cardápio** retorna uma lista vazia, a **Hamburgueria do Porto** tem frete grátis e a **Marmitaria
+da Praça** abre das 11h às 14h. Dois exemplos:
 
 | Restaurante | Cidade | Status | Categoria | Produtos |
 |---|---|---|---|---|

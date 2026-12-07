@@ -139,10 +139,7 @@ IMAGENS = {
     "ORIENTAL": "photo-1579871494447-9811cf80d66c",
     "BEBIDA": "photo-1544145945-f90425340c7e",
 }
-HORARIOS = [
-    {"diaSemana": dia, "horaAbertura": "00:00:00", "horaFechamento": "23:59:59"}
-    for dia in ("DOMINGO", "SEGUNDA", "TERCA", "QUARTA", "QUINTA", "SEXTA", "SABADO")
-]
+DIAS_DA_SEMANA = ("DOMINGO", "SEGUNDA", "TERCA", "QUARTA", "QUINTA", "SEXTA", "SABADO")
 ESTADO_DESATIVADO = Path(os.getenv("SEED_STATE_DIR", "/var/lib/catalogo-seed")) / "desativado.json"
 
 
@@ -151,34 +148,33 @@ def url_imagem(categoria):
 
 
 def exemplos():
-    for nome, categoria, prato, tipo in [
-        ("Hamburgueria do Porto", "HAMBURGUERIA", "Hambúrguer do Porto", "LANCHE"),
-        ("Cozinha do Recife", "COMIDA_REGIONAL", "Baião de Dois", "PRATO_PRINCIPAL"),
-        ("Sushi da Aurora", "COMIDA_JAPONESA", "Combinado de Salmão", "ORIENTAL"),
-        ("Cantina do Carmo", "COMIDA_ITALIANA", "Lasanha da Casa", "PRATO_PRINCIPAL"),
-        ("Marmitaria da Praça", "MARMITARIA", "Marmita de Frango", "PRATO_PRINCIPAL"),
-        ("Doceria Boa Vista", "DOCERIA", "Bolo de Chocolate", "SOBREMESA"),
-        ("Sorveteria do Parque", "SORVETERIA", "Sorvete de Baunilha", "SOBREMESA"),
-        ("Lanches da Várzea", "LANCHONETE", "Sanduíche da Várzea", "LANCHE"),
-        ("Horta do Bairro", "COMIDA_SAUDAVEL", "Salada da Estação", "PRATO_PRINCIPAL"),
-        ("Pastelaria da Feira", "LANCHONETE", "Pastel de Carne", "LANCHE"),
-        ("Café Sem Cardápio", "PADARIA", None, "SOBREMESA"),
-        ("Restaurante Desativado Exemplo", "OUTROS", None, "PRATO_PRINCIPAL"),
+    for nome, categoria, prato, tipo, taxa, status, intervalo in [
+        ("Hamburgueria do Porto", "HAMBURGUERIA", "Hambúrguer do Porto", "LANCHE", 0, "ABERTO", None),
+        ("Cozinha do Recife", "COMIDA_REGIONAL", "Baião de Dois", "PRATO_PRINCIPAL", 450, "ABERTO", None),
+        ("Sushi da Aurora", "COMIDA_JAPONESA", "Combinado de Salmão", "ORIENTAL", 450, "ABERTO", None),
+        ("Cantina do Carmo", "COMIDA_ITALIANA", "Lasanha da Casa", "PRATO_PRINCIPAL", 450, "ABERTO", None),
+        ("Marmitaria da Praça", "MARMITARIA", "Marmita de Frango", "PRATO_PRINCIPAL", 450, "ABERTO", ("11:00:00", "14:00:00")),
+        ("Doceria Boa Vista", "DOCERIA", "Bolo de Chocolate", "SOBREMESA", 450, "ABERTO", None),
+        ("Sorveteria do Parque", "SORVETERIA", "Sorvete de Baunilha", "SOBREMESA", 450, "ABERTO", None),
+        ("Lanches da Várzea", "LANCHONETE", "Sanduíche da Várzea", "LANCHE", 450, "ABERTO", None),
+        ("Horta do Bairro", "COMIDA_SAUDAVEL", "Salada da Estação", "PRATO_PRINCIPAL", 450, "ABERTO", None),
+        ("Pastelaria da Feira", "LANCHONETE", "Pastel de Carne", "LANCHE", 450, "ABERTO", None),
+        ("Café Sem Cardápio", "PADARIA", None, "SOBREMESA", 450, "ABERTO", None),
+        ("Restaurante Desativado Exemplo", "OUTROS", None, "PRATO_PRINCIPAL", 450, "INDISPONIVEL", None),
     ]:
         dados = {
             **RESTAURANTES[0]["dados"],
             CAMPO_NOME: nome,
             "restauranteDesc": f"{nome} para a demonstração",
             "categoriaRestaurante": categoria,
-            "taxaEntrega": 0 if nome == "Hamburgueria do Porto" else 450,
+            "taxaEntrega": taxa,
             "urlImagem": url_imagem(tipo),
         }
         produtos = [] if prato is None else [
             {"nome": prato, "descricao": f"{prato} preparado na casa",
              "preco": 2400, "disponivel": True, "categoria": tipo}
         ]
-        status = "INDISPONIVEL" if nome == "Restaurante Desativado Exemplo" else "ABERTO"
-        yield {"dados": dados, "status": status, "produtos": produtos}
+        yield {"dados": dados, "status": status, "produtos": produtos, "intervalo": intervalo}
 
 
 def token_de_dev(conta, papel="LOJA"):
@@ -219,7 +215,7 @@ def api_json(base_url, path, method="GET", data=None, *, aceitar_404=False):
         raise RuntimeError(f"{method} {base_url}{path}: {error.reason}") from error
 
 
-def obter_ou_criar_restaurante(dados, status, existentes):
+def obter_ou_criar_restaurante(dados, status, existentes, intervalo=None):
     nome = dados[CAMPO_NOME]
     desativar = status == "INDISPONIVEL"
     restaurante = existentes.get(nome)
@@ -243,7 +239,12 @@ def obter_ou_criar_restaurante(dados, status, existentes):
         atualizacao["urlImagem"] = dados["urlImagem"]
         api_json(RESTAURANTES_URL, path, "PUT", atualizacao)
     if not api_json(RESTAURANTES_URL, f"{path}/horarios"):
-        api_json(RESTAURANTES_URL, f"{path}/horarios", "PUT", {"horarios": HORARIOS})
+        abertura, fechamento = intervalo or ("00:00:00", "23:59:59")
+        horarios = [
+            {"diaSemana": dia, "horaAbertura": abertura, "horaFechamento": fechamento}
+            for dia in DIAS_DA_SEMANA
+        ]
+        api_json(RESTAURANTES_URL, f"{path}/horarios", "PUT", {"horarios": horarios})
 
     if desativar:
         ESTADO_DESATIVADO.parent.mkdir(parents=True, exist_ok=True)
@@ -314,7 +315,9 @@ def main():
         dados = exemplo["dados"]
         categoria = "PIZZA" if dados["categoriaRestaurante"] == "PIZZARIA" else "SOBREMESA"
         dados = {"urlImagem": url_imagem(categoria), **dados}
-        restaurante = obter_ou_criar_restaurante(dados, exemplo["status"], existentes)
+        restaurante = obter_ou_criar_restaurante(
+            dados, exemplo["status"], existentes, intervalo=exemplo.get("intervalo")
+        )
         if exemplo["produtos"]:
             cadastrar_produtos_faltantes(restaurante[CAMPO_ID], exemplo["produtos"])
 

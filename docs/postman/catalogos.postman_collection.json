@@ -1238,7 +1238,7 @@
           ]
         },
         {
-          "name": "Cadastrar pela rota de produtos",
+          "name": "Cadastrar pela rota de produtos (obsoleta)",
           "request": {
             "method": "POST",
             "header": [

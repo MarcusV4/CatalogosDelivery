@@ -155,7 +155,7 @@ jobs:
   deploy:
     name: Publicar e verificar no Render
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [verify, frontend]
+    needs: [verify, frontend, postman]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
