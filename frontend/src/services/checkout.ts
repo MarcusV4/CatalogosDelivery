@@ -3,7 +3,7 @@ import { ApiError, requisitar } from './http';
 
 /**
  * Rotas do contrato do Checkout (Equipe 3). Hoje quem responde é a simulação
- * `checkout-mock-service`; quando o Checkout real existir, basta trocar `VITE_API_CHECKOUT_URL`.
+ * `checkout-mock-service`, com uma URL para Carrinho e outra para Pedidos.
  * Todas exigem o token de uma conta `CLIENTE`. Valores em centavos.
  */
 
@@ -77,16 +77,16 @@ const AUTENTICADO = { exigirAutenticacao: true } as const;
 /** Carrinho do cliente; `null` quando ele ainda não tem um (404). */
 export async function buscarCarrinho(signal?: AbortSignal): Promise<CarrinhoCheckout | null> {
   try {
-    return await requisitar<CarrinhoCheckout>('checkout', '/carrinhos', { ...AUTENTICADO, signal });
+    return await requisitar<CarrinhoCheckout>('carrinho', '/carrinhos', { ...AUTENTICADO, signal });
   } catch (erro) {
     if (erro instanceof ApiError && erro.ehNaoEncontrado) return null;
     throw erro;
   }
 }
 
-/** Cria o carrinho do restaurante; um carrinho vazio do cliente é substituído. */
+/** Cria o carrinho do restaurante; o mock permite substituir um carrinho vazio. */
 export function criarCarrinho(idRestaurante: number, signal?: AbortSignal) {
-  return requisitar<CarrinhoCheckout>('checkout', `/carrinhos?idRestaurante=${idRestaurante}`, {
+  return requisitar<CarrinhoCheckout>('carrinho', `/carrinhos?idRestaurante=${idRestaurante}`, {
     ...AUTENTICADO,
     metodo: 'POST',
     signal,
@@ -94,7 +94,7 @@ export function criarCarrinho(idRestaurante: number, signal?: AbortSignal) {
 }
 
 export function esvaziarCarrinho(signal?: AbortSignal) {
-  return requisitar<CarrinhoCheckout>('checkout', '/carrinhos/itens', {
+  return requisitar<CarrinhoCheckout>('carrinho', '/carrinhos/itens', {
     ...AUTENTICADO,
     metodo: 'DELETE',
     signal,
@@ -103,7 +103,7 @@ export function esvaziarCarrinho(signal?: AbortSignal) {
 
 /** O Checkout consulta o produto no Cardápio e guarda o nome e o preço atuais. */
 export function adicionarAoCarrinho(idProduto: number, quantidade: number, signal?: AbortSignal) {
-  return requisitar<CarrinhoCheckout>('checkout', '/carrinhos/itens', {
+  return requisitar<CarrinhoCheckout>('carrinho', '/carrinhos/itens', {
     ...AUTENTICADO,
     metodo: 'POST',
     corpo: { idProduto, quantidade },
@@ -111,9 +111,17 @@ export function adicionarAoCarrinho(idProduto: number, quantidade: number, signa
   });
 }
 
+function removerCupom(signal?: AbortSignal) {
+  return requisitar<CarrinhoCheckout>('carrinho', '/carrinhos/cupom', {
+    ...AUTENTICADO,
+    metodo: 'DELETE',
+    signal,
+  });
+}
+
 /** `400` com a mensagem do Checkout quando o cupom é inválido ou expirou. */
 export function aplicarCupom(codigo: string, signal?: AbortSignal) {
-  return requisitar<CarrinhoCheckout>('checkout', '/carrinhos/cupom', {
+  return requisitar<CarrinhoCheckout>('carrinho', '/carrinhos/cupom', {
     ...AUTENTICADO,
     metodo: 'PUT',
     corpo: { codigo },
@@ -122,9 +130,8 @@ export function aplicarCupom(codigo: string, signal?: AbortSignal) {
 }
 
 /**
- * Deixa o carrinho do Checkout igual à sacola: esvazia o que houver, cria o carrinho do
- * restaurante, adiciona os itens um por um e aplica o cupom. Repetir com a mesma sacola chega ao
- * mesmo carrinho. As sincronizações desta aba rodam em fila, para uma não misturar os itens de outra.
+ * Reaproveita o carrinho do mesmo restaurante e sincroniza os itens e o cupom da sacola.
+ * As sincronizações desta aba rodam em fila, para uma não misturar os itens de outra.
  */
 export function sincronizarCarrinho(
   sacola: Sacola,
@@ -133,9 +140,9 @@ export function sincronizarCarrinho(
   return emSequencia(() => copiarSacola(sacola, signal));
 }
 
-/** Fecha o pedido a partir do carrinho. O Checkout apaga o carrinho depois. */
+/** Fecha o pedido a partir do carrinho. O Checkout simulado apaga o carrinho depois. */
 export function realizarCheckout(signal?: AbortSignal): Promise<PedidoCriado> {
-  return requisitar<PedidoCriado>('checkout', '/pedidos/checkout', {
+  return requisitar<PedidoCriado>('pedidos', '/pedidos/checkout', {
     ...AUTENTICADO,
     metodo: 'POST',
     corpo: { metodo: METODO_DE_PAGAMENTO },
@@ -153,7 +160,7 @@ export function finalizarPedido(sacola: Sacola): Promise<PedidoCriado> {
 
 /** Pedido do cliente: `404` se não existir (a simulação perde os pedidos ao reiniciar), `403` se for de outro. */
 export function buscarPedido(id: string, signal?: AbortSignal): Promise<PedidoCheckout> {
-  return requisitar<PedidoCheckout>('checkout', `/pedidos/${encodeURIComponent(id)}`, {
+  return requisitar<PedidoCheckout>('pedidos', `/pedidos/${encodeURIComponent(id)}`, {
     ...AUTENTICADO,
     signal,
   });
@@ -172,10 +179,28 @@ async function copiarSacola(sacola: Sacola, signal?: AbortSignal): Promise<Carri
   // Uma consulta cancelada enquanto esperava na fila não chega a chamar o Checkout.
   signal?.throwIfAborted();
   const atual = await buscarCarrinho(signal);
-  if (atual && atual.itens.length > 0) {
-    await esvaziarCarrinho(signal);
+  let carrinho = atual && atual.itens.length > 0 ? await esvaziarCarrinho(signal) : atual;
+  if (carrinho?.idRestaurante !== sacola.restaurante.id) {
+    try {
+      carrinho = await criarCarrinho(sacola.restaurante.id, signal);
+    } catch (erro) {
+      if (
+        atual &&
+        atual.idRestaurante !== sacola.restaurante.id &&
+        erro instanceof ApiError &&
+        erro.status === 409
+      ) {
+        throw new ApiError(
+          409,
+          'Seu carrinho no Checkout é de outro restaurante. Finalize ou esvazie o pedido anterior, ou entre com outra conta.',
+        );
+      }
+      throw erro;
+    }
   }
-  let carrinho = await criarCarrinho(sacola.restaurante.id, signal);
+  if (carrinho.codigoCupom && carrinho.codigoCupom !== sacola.cupom) {
+    carrinho = await removerCupom(signal);
+  }
   for (const item of sacola.itens) {
     carrinho = await adicionarAoCarrinho(item.idProduto, item.quantidade, signal);
   }
