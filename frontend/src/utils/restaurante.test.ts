@@ -21,10 +21,10 @@ const ENDERECO_COMPLETO = {
 };
 
 describe('textoEntrega', () => {
-  it('formata a taxa em centavos, sem "entrega grátis" (#130)', () => {
-    expect(textoEntrega({ taxaEntrega: 550 })).toBe(reais('Entrega R$ 5,50'));
+  it('formata a taxa em centavos como valor inicial, sem "entrega grátis" (#130)', () => {
+    expect(textoEntrega({ taxaEntrega: 550 })).toBe(reais('Entrega a partir de R$ 5,50'));
     expect(textoEntrega({ taxaEntrega: TAXA_ENTREGA_MINIMA_CENTAVOS })).toBe(
-      reais('Entrega R$ 5,00'),
+      reais('Entrega a partir de R$ 5,00'),
     );
   });
 });
