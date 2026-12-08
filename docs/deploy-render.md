@@ -29,10 +29,16 @@ O `catalogo-checkout-mock` simula o Checkout da Equipe 3 para a apresentação. 
 
 1. No Render, crie um **Web Service** com o nome exato `catalogo-checkout-mock`: repositório do Catálogo, branch `main`, runtime Docker, `Dockerfile` da raiz, plano gratuito, região Oregon e health check em `/actuator/health`. Cadastre as variáveis da tabela abaixo, inclusive `SERVICE=checkout-mock-service`, e deixe **Auto-Deploy** em **Off**. O Blueprint segue a `main` e só passa a descrever o serviço depois do merge, por isso a criação é manual.
 2. Copie o deploy hook em **Settings → Deploy → Deploy Hook** e cadastre-o no GitHub como `RENDER_HOOK_CHECKOUT_MOCK`.
-3. Em **catalogo-delivery → Environment**, adicione `VITE_API_CHECKOUT_URL` com `https://catalogo-checkout-mock.onrender.com`. A variável só entra no front no próximo build.
+3. Em **catalogo-delivery → Environment**, adicione `VITE_API_CARRINHO_URL` e `VITE_API_PEDIDOS_URL` com `https://catalogo-checkout-mock.onrender.com`. As variáveis entram no frontend no próximo build.
 4. Confirme que há uma conta `CLIENTE` no staging da Identidade para a demonstração. O mock responde 403 para os outros papéis.
 5. Depois do release na `main`, confira na aba **Actions** as cinco mensagens de SHA ativo, o `UP` em `https://catalogo-checkout-mock.onrender.com/actuator/health` e, no front publicado, um pedido criado e exibido como "aguardando pagamento".
 6. Sincronize o Blueprint manualmente e confira na prévia a adoção do `catalogo-checkout-mock` existente, sem criar outro serviço, e nenhuma diferença nas variáveis.
+
+## Atualizar as URLs do Checkout no frontend publicado
+
+1. Antes de publicar a versão que separa Carrinho e Pedidos, adicione as duas variáveis listadas acima em **catalogo-delivery → Environment**. Salve a configuração e aguarde a publicação pela `main`.
+2. Depois que a versão com as duas URLs estiver ativa, remova a variável única anterior do Checkout e republique o frontend.
+3. Com uma conta `CLIENTE`, adicione um item à sacola, aplique o cupom `PRIMEIRA`, finalize e abra o pedido. Nas requisições do navegador, confira que `/carrinhos` e `/pedidos` continuam no mock.
 
 ## Recriar os bancos no Neon
 
@@ -69,7 +75,8 @@ Use serviços, hooks, credenciais e bancos de teste isolados. Em um repositório
 | `VITE_API_RESTAURANTES_URL` | URL base da API de Restaurantes | `https://catalogo-restaurantes.onrender.com` |
 | `VITE_API_CARDAPIO_URL` | URL base da API de Cardápio | `https://catalogo-cardapio.onrender.com` |
 | `VITE_API_BUSCA_URL` | URL base da API de Busca | `https://catalogo-busca.onrender.com` |
-| `VITE_API_CHECKOUT_URL` | URL base do Checkout (hoje, o Checkout simulado) | `https://catalogo-checkout-mock.onrender.com` |
+| `VITE_API_CARRINHO_URL` | URL base de Carrinho (Checkout simulado) | `https://catalogo-checkout-mock.onrender.com` |
+| `VITE_API_PEDIDOS_URL` | URL base de Pedidos (Checkout simulado) | `https://catalogo-checkout-mock.onrender.com` |
 | `VITE_API_IDENTIDADE_URL` | URL base do servidor de autenticação da Identidade | `https://identidade-auth-staging.onrender.com` |
 | `VITE_API_PERFIS_URL` | URL base da API de Perfis, usada no pré-preenchimento do cadastro de restaurante | `https://identidade-perfis-staging.onrender.com` |
 | `VITE_IDENTIDADE_CADASTRO_URL` | Destino do link **Criar conta de loja** | `https://front-delivery-identidade.pages.dev/cadastro?tipo=loja` |

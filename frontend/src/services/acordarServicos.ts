@@ -1,7 +1,7 @@
 import { origemDoServico, type Servico } from './config';
 
 // O Checkout simulado também dorme no Render; acordá-lo já ao abrir o site poupa a espera na sacola.
-const SERVICOS: readonly Servico[] = ['busca', 'restaurantes', 'cardapio', 'checkout'];
+const SERVICOS: readonly Servico[] = ['busca', 'restaurantes', 'cardapio', 'carrinho', 'pedidos'];
 
 /**
  * No plano gratuito do Render, um serviço parado só começa a acordar quando recebe uma
@@ -12,6 +12,7 @@ const SERVICOS: readonly Servico[] = ['busca', 'restaurantes', 'cardapio', 'chec
  * Falhas são ignoradas: é só um "despertador", a tela não depende dele.
  */
 export function acordarServicos(buscar: typeof fetch = fetch): void {
+  const origens = new Set<string>();
   for (const servico of SERVICOS) {
     let origem: string;
     try {
@@ -19,6 +20,8 @@ export function acordarServicos(buscar: typeof fetch = fetch): void {
     } catch {
       continue; // variável VITE_API_* não configurada: nada a acordar
     }
+    if (origens.has(origem)) continue;
+    origens.add(origem);
     void buscar(`${origem}/actuator/health`, { mode: 'no-cors', cache: 'no-store' }).catch(
       () => undefined,
     );

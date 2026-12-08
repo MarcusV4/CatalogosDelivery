@@ -11,7 +11,13 @@ import {
 import { ApiError } from './http';
 import { definirSessaoAtual, limparSessaoAtual } from './oauth';
 
-const ORIGEM = 'http://localhost:8007';
+const CARRINHO = 'https://carrinho.test';
+const PEDIDOS = 'https://pedidos.test';
+
+function rotaDe(url: string, metodo = 'GET') {
+  const origem = new URL(url).pathname.startsWith('/pedidos') ? PEDIDOS : CARRINHO;
+  return `${metodo} ${url.replace(origem, '')}`;
+}
 
 const SACOLA: Sacola = {
   restaurante: { id: 1, nome: 'Cantina', taxaEntregaCentavos: 599, pedidoMinimoCentavos: null },
@@ -53,7 +59,11 @@ describe('serviço do Checkout', () => {
   const fetchFalso = vi.fn<typeof fetch>();
 
   beforeEach(() => {
-    vi.stubEnv('VITE_API_CHECKOUT_URL', `${ORIGEM}/`);
+    vi.stubEnv('VITE_API_CARRINHO_URL', `${CARRINHO}/`);
+    vi.stubEnv('VITE_API_PEDIDOS_URL', PEDIDOS);
+    fetchFalso.mockImplementation(async (url, opcoes) => {
+      throw new Error(`Requisição inesperada: ${rotaDe(String(url), opcoes?.method)}`);
+    });
     vi.stubGlobal('fetch', fetchFalso);
     definirSessaoAtual({
       accessToken: 'token-cliente',
@@ -73,7 +83,7 @@ describe('serviço do Checkout', () => {
 
   function chamadas() {
     return fetchFalso.mock.calls.map(([url, opcoes]) => ({
-      rota: `${opcoes?.method ?? 'GET'} ${String(url).replace(ORIGEM, '')}`,
+      rota: rotaDe(String(url), opcoes?.method),
       corpo: opcoes?.body ? JSON.parse(String(opcoes.body)) : undefined,
       autorizacao: (opcoes?.headers as Record<string, string> | undefined)?.Authorization,
     }));
@@ -122,42 +132,107 @@ describe('serviço do Checkout', () => {
     );
   });
 
-  it('esvazia antes um carrinho com itens e não aplica cupom sem cupom na sacola', async () => {
-    const comItens = carrinho({
-      itens: [
-        {
-          idItem: 1,
-          idProduto: 9,
-          nomeProduto: 'Antigo',
-          precoUnitarioCentavos: 100,
-          quantidade: 1,
-        },
-      ],
-    });
+  it.each([1, 2])(
+    'esvazia o carrinho do restaurante %i e só cria outro ao trocar de restaurante',
+    async (idRestaurante) => {
+      const comItens = carrinho({
+        idRestaurante,
+        itens: [
+          {
+            idItem: 1,
+            idProduto: 9,
+            nomeProduto: 'Antigo',
+            precoUnitarioCentavos: 100,
+            quantidade: 1,
+          },
+        ],
+      });
+      fetchFalso
+        .mockResolvedValueOnce(resposta(comItens))
+        .mockResolvedValueOnce(resposta(carrinho({ idRestaurante })));
+      if (idRestaurante !== SACOLA.restaurante.id) {
+        fetchFalso.mockResolvedValueOnce(resposta(carrinho(), 201));
+      }
+      fetchFalso.mockResolvedValueOnce(resposta(carrinho({ subtotal: 2590 }), 201));
+
+      const sacola: Sacola = { ...SACOLA, itens: SACOLA.itens.slice(0, 1), cupom: null };
+      await expect(sincronizarCarrinho(sacola)).resolves.toMatchObject({ subtotal: 2590 });
+      expect(chamadas().map(({ rota }) => rota)).toEqual([
+        'GET /carrinhos',
+        'DELETE /carrinhos/itens',
+        ...(idRestaurante === SACOLA.restaurante.id ? [] : ['POST /carrinhos?idRestaurante=1']),
+        'POST /carrinhos/itens',
+      ]);
+    },
+  );
+
+  it('reaproveita um carrinho vazio do mesmo restaurante', async () => {
+    fetchFalso.mockResolvedValueOnce(resposta(carrinho()));
+
+    await expect(sincronizarCarrinho({ ...SACOLA, itens: [], cupom: null })).resolves.toEqual(
+      carrinho(),
+    );
+    expect(chamadas().map(({ rota }) => rota)).toEqual(['GET /carrinhos']);
+  });
+
+  it('remove o cupom anterior ao reaproveitar um carrinho sem cupom na sacola', async () => {
     fetchFalso
-      .mockResolvedValueOnce(resposta(comItens))
+      .mockResolvedValueOnce(resposta(carrinho({ codigoCupom: 'PRIMEIRA' })))
       .mockResolvedValueOnce(resposta(carrinho()))
-      .mockResolvedValueOnce(resposta(carrinho(), 201))
       .mockResolvedValueOnce(resposta(carrinho({ subtotal: 2590 }), 201));
 
     const sacola: Sacola = { ...SACOLA, itens: SACOLA.itens.slice(0, 1), cupom: null };
-    await expect(sincronizarCarrinho(sacola)).resolves.toMatchObject({ subtotal: 2590 });
+    await expect(sincronizarCarrinho(sacola)).resolves.toMatchObject({
+      codigoCupom: null,
+      subtotal: 2590,
+    });
     expect(chamadas().map(({ rota }) => rota)).toEqual([
       'GET /carrinhos',
-      'DELETE /carrinhos/itens',
-      'POST /carrinhos?idRestaurante=1',
+      'DELETE /carrinhos/cupom',
       'POST /carrinhos/itens',
     ]);
   });
 
-  it('não esvazia um carrinho que já está vazio', async () => {
+  it('remove o cupom anterior mesmo quando o novo cupom é recusado', async () => {
     fetchFalso
+      .mockResolvedValueOnce(resposta(carrinho({ codigoCupom: 'ZEPPEL10' })))
       .mockResolvedValueOnce(resposta(carrinho()))
-      .mockImplementation(async () => resposta(carrinho(), 201));
+      .mockResolvedValueOnce(resposta(carrinho({ subtotal: 2590 }), 201))
+      .mockResolvedValueOnce(erro(400, 'Cupom inválido ou expirado.'));
 
-    await sincronizarCarrinho({ ...SACOLA, cupom: null });
+    const sacola: Sacola = { ...SACOLA, itens: SACOLA.itens.slice(0, 1) };
+    await expect(sincronizarCarrinho(sacola)).rejects.toMatchObject({ status: 400 });
+    expect(chamadas().map(({ rota }) => rota)).toEqual([
+      'GET /carrinhos',
+      'DELETE /carrinhos/cupom',
+      'POST /carrinhos/itens',
+      'PUT /carrinhos/cupom',
+    ]);
+  });
 
-    expect(chamadas().map(({ rota }) => rota)).not.toContain('DELETE /carrinhos/itens');
+  it('finaliza duas vezes sem recriar o carrinho quando ele continua no mesmo restaurante', async () => {
+    const pedido = { pedidoId: 'p1', status: 'pendente_pagamento', valorTotalCentavos: 2590 };
+    fetchFalso
+      .mockResolvedValueOnce(erro(404, 'Carrinho não encontrado.'))
+      .mockResolvedValueOnce(resposta(carrinho(), 201))
+      .mockResolvedValueOnce(resposta(carrinho({ subtotal: 2590 }), 201))
+      .mockResolvedValueOnce(resposta(pedido, 201))
+      .mockResolvedValueOnce(resposta(carrinho()))
+      .mockResolvedValueOnce(resposta(carrinho({ subtotal: 2590 }), 201))
+      .mockResolvedValueOnce(resposta({ ...pedido, pedidoId: 'p2' }, 201));
+
+    const sacola: Sacola = { ...SACOLA, itens: SACOLA.itens.slice(0, 1), cupom: null };
+    await expect(finalizarPedido(sacola)).resolves.toMatchObject({ pedidoId: 'p1' });
+    await expect(finalizarPedido(sacola)).resolves.toMatchObject({ pedidoId: 'p2' });
+    expect(chamadas().map(({ rota }) => rota)).toEqual([
+      'GET /carrinhos',
+      'POST /carrinhos?idRestaurante=1',
+      'POST /carrinhos/itens',
+      'POST /pedidos/checkout',
+      'GET /carrinhos',
+      'POST /carrinhos/itens',
+      'POST /pedidos/checkout',
+    ]);
   });
 
   it('para no primeiro erro, com a mensagem do Checkout', async () => {
@@ -217,7 +292,8 @@ describe('fila de sincronização do Checkout', () => {
   const fetchFalso = vi.fn<typeof fetch>();
 
   beforeEach(() => {
-    vi.stubEnv('VITE_API_CHECKOUT_URL', ORIGEM);
+    vi.stubEnv('VITE_API_CARRINHO_URL', CARRINHO);
+    vi.stubEnv('VITE_API_PEDIDOS_URL', PEDIDOS);
     vi.stubGlobal('fetch', fetchFalso);
   });
 
@@ -230,7 +306,7 @@ describe('fila de sincronização do Checkout', () => {
   it('não mistura duas sincronizações nem a finalização', async () => {
     const rotas: string[] = [];
     fetchFalso.mockImplementation(async (url, opcoes) => {
-      const rota = `${opcoes?.method ?? 'GET'} ${String(url).replace(ORIGEM, '')}`;
+      const rota = rotaDe(String(url), opcoes?.method);
       rotas.push(rota);
       await new Promise((resolver) => setTimeout(resolver, 1));
       if (rota === 'GET /carrinhos') return erro(404, 'Carrinho não encontrado.');
