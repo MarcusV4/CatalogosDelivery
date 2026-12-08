@@ -1,12 +1,13 @@
 /** APIs acessadas pelo frontend: as do Catálogo, o Perfis e o Checkout (hoje, a simulação). */
-export type Servico = 'restaurantes' | 'cardapio' | 'busca' | 'perfis' | 'checkout';
+export type Servico = 'restaurantes' | 'cardapio' | 'busca' | 'perfis' | 'carrinho' | 'pedidos';
 
 export const NOMES_DOS_SERVICOS: Record<Servico, string> = {
   restaurantes: 'Restaurantes',
   cardapio: 'Cardápio',
   busca: 'Busca',
   perfis: 'Perfis',
-  checkout: 'Checkout',
+  carrinho: 'Carrinho',
+  pedidos: 'Pedidos',
 };
 
 const VARIAVEIS_DOS_SERVICOS: Record<Servico, keyof ImportMetaEnv> = {
@@ -14,7 +15,8 @@ const VARIAVEIS_DOS_SERVICOS: Record<Servico, keyof ImportMetaEnv> = {
   cardapio: 'VITE_API_CARDAPIO_URL',
   busca: 'VITE_API_BUSCA_URL',
   perfis: 'VITE_API_PERFIS_URL',
-  checkout: 'VITE_API_CHECKOUT_URL',
+  carrinho: 'VITE_API_CARRINHO_URL',
+  pedidos: 'VITE_API_PEDIDOS_URL',
 };
 
 /** Origem (ex.: `http://localhost:8004`) do serviço, lida das variáveis `VITE_API_*` gravadas no build. */

@@ -10,7 +10,7 @@ import { definirSessaoAtual, limparSessaoAtual, type SessaoOAuth } from '../../s
 import { PaginaPedido } from './index';
 
 const RESTAURANTES = 'http://localhost:8004';
-const CHECKOUT = 'http://localhost:8007';
+const PEDIDOS = 'https://pedidos.test';
 const ID = '6f1c2a9e-1b2d-4c3e-8f4a-5b6c7d8e9f01';
 
 const PEDIDO: PedidoCheckout = {
@@ -56,12 +56,12 @@ describe('PaginaPedido', () => {
 
   beforeEach(() => {
     vi.stubEnv('VITE_API_RESTAURANTES_URL', RESTAURANTES);
-    vi.stubEnv('VITE_API_CHECKOUT_URL', CHECKOUT);
+    vi.stubEnv('VITE_API_PEDIDOS_URL', PEDIDOS);
     vi.stubGlobal('fetch', fetchFalso);
     respostaDoPedido = () => json(PEDIDO);
     fetchFalso.mockImplementation(async (url) => {
       const endereco = String(url);
-      if (endereco === `${CHECKOUT}/pedidos/${ID}`) return respostaDoPedido();
+      if (endereco === `${PEDIDOS}/pedidos/${ID}`) return respostaDoPedido();
       if (endereco === `${RESTAURANTES}/api/restaurantes/1`) {
         return json({ restauranteId: 1, restauranteNome: 'Cantina da Praça' });
       }
@@ -122,7 +122,7 @@ describe('PaginaPedido', () => {
     expect(valorDe('Taxa de entrega')).toBe('R$ 5,00');
     expect(valorDe('Total')).toBe('R$ 56,82');
     expect(valorDe('Pagamento')).toBe('Pix');
-    const chamada = fetchFalso.mock.calls.find(([url]) => String(url).startsWith(CHECKOUT));
+    const chamada = fetchFalso.mock.calls.find(([url]) => String(url).startsWith(PEDIDOS));
     expect((chamada?.[1]?.headers as Record<string, string>).Authorization).toBe(
       'Bearer token-cliente',
     );

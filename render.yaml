@@ -146,7 +146,9 @@ services:
     value: "https://catalogo-cardapio.onrender.com"
   - key: VITE_API_RESTAURANTES_URL
     value: "https://catalogo-restaurantes.onrender.com"
-  - key: VITE_API_CHECKOUT_URL
+  - key: VITE_API_CARRINHO_URL
+    value: "https://catalogo-checkout-mock.onrender.com"
+  - key: VITE_API_PEDIDOS_URL
     value: "https://catalogo-checkout-mock.onrender.com"
   - key: NODE_VERSION
     value: "24"

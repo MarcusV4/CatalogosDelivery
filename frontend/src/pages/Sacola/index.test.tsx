@@ -12,7 +12,8 @@ import { CHAVE_SACOLA, lerSacola, type Sacola } from '../../utils/sacola';
 import { PaginaSacola } from './index';
 
 const RESTAURANTES = 'http://localhost:8004';
-const CHECKOUT = 'http://localhost:8007';
+const CARRINHO = 'https://carrinho.test';
+const PEDIDOS = 'https://pedidos.test';
 
 const CANTINA = {
   restauranteId: 1,
@@ -61,6 +62,7 @@ function criarCheckoutFalso() {
   let carrinho: { idRestaurante: number; itens: Item[]; cupom: string | null } | null = null;
   const precos: Record<number, number> = { 101: 2590, 102: 800 };
   const estado = {
+    recusarTrocaDeRestaurante: false,
     falharCheckoutCom: null as Response | null,
     chamadas: [] as string[],
   };
@@ -93,7 +95,14 @@ function criarCheckoutFalso() {
       return resposta();
     }
     if (metodo === 'POST' && caminho.startsWith('/carrinhos?idRestaurante=')) {
-      carrinho = { idRestaurante: Number(caminho.split('=')[1]), itens: [], cupom: null };
+      const idRestaurante = Number(caminho.split('=')[1]);
+      if (carrinho && estado.recusarTrocaDeRestaurante) {
+        return erro(409, 'Usuário já possui um carrinho!');
+      }
+      if (carrinho?.idRestaurante === idRestaurante || carrinho?.itens.length) {
+        return erro(409, 'Já existe um carrinho.');
+      }
+      carrinho = { idRestaurante, itens: [], cupom: null };
       return resposta();
     }
     if (metodo === 'POST' && caminho === '/carrinhos/itens' && carrinho && corpo) {
@@ -105,6 +114,10 @@ function criarCheckoutFalso() {
         precoUnitarioCentavos: precos[idProduto] ?? 0,
         quantidade: Number(corpo.quantidade),
       });
+      return resposta();
+    }
+    if (metodo === 'DELETE' && caminho === '/carrinhos/cupom' && carrinho) {
+      carrinho.cupom = null;
       return resposta();
     }
     if (metodo === 'PUT' && caminho === '/carrinhos/cupom' && carrinho && corpo) {
@@ -157,16 +170,18 @@ describe('PaginaSacola', () => {
   beforeEach(() => {
     window.sessionStorage.clear();
     vi.stubEnv('VITE_API_RESTAURANTES_URL', RESTAURANTES);
-    vi.stubEnv('VITE_API_CHECKOUT_URL', CHECKOUT);
+    vi.stubEnv('VITE_API_CARRINHO_URL', CARRINHO);
+    vi.stubEnv('VITE_API_PEDIDOS_URL', PEDIDOS);
     vi.stubGlobal('fetch', fetchFalso);
     checkout = criarCheckoutFalso();
     restaurante = CANTINA;
     fetchFalso.mockImplementation(async (url, opcoes) => {
       const endereco = String(url);
       if (endereco === `${RESTAURANTES}/api/restaurantes/1`) return json(restaurante);
-      if (endereco.startsWith(CHECKOUT)) {
+      const origem = new URL(endereco).pathname.startsWith('/carrinhos') ? CARRINHO : PEDIDOS;
+      if (endereco.startsWith(`${origem}/`)) {
         const corpo = opcoes?.body ? JSON.parse(String(opcoes.body)) : undefined;
-        return checkout.atender(opcoes?.method ?? 'GET', endereco.slice(CHECKOUT.length), corpo);
+        return checkout.atender(opcoes?.method ?? 'GET', endereco.slice(origem.length), corpo);
       }
       throw new TypeError('Failed to fetch');
     });
@@ -241,7 +256,7 @@ describe('PaginaSacola', () => {
     expect(valorDe('Total')).toBe('R$ 65,79');
     expect(screen.queryByLabelText('Código do cupom')).toBeNull();
     await waitFor(() => expect(fetchFalso).toHaveBeenCalled());
-    expect(fetchFalso.mock.calls.some(([url]) => String(url).startsWith(CHECKOUT))).toBe(false);
+    expect(checkout.estado.chamadas).toEqual([]);
   });
 
   it('usa a taxa atual do restaurante e mostra quando ele está fechado', async () => {
@@ -378,6 +393,20 @@ describe('PaginaSacola', () => {
       String(url).endsWith('/pedidos/checkout'),
     );
     expect(JSON.parse(String(finalizacao?.[1]?.body))).toEqual({ metodo: 'pix' });
+  });
+
+  it('orienta o cliente quando o Checkout recusa a troca de restaurante', async () => {
+    checkout.atender('POST', '/carrinhos?idRestaurante=2', undefined);
+    checkout.estado.recusarTrocaDeRestaurante = true;
+    const usuario = abrir({ tipo: 'CLIENTE' });
+
+    await usuario.click(screen.getByRole('button', { name: 'Finalizar pedido' }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Seu carrinho no Checkout é de outro restaurante. Finalize ou esvazie o pedido anterior, ou entre com outra conta.',
+    );
+    expect(lerSacola(window.sessionStorage)).toEqual(SACOLA);
+    expect(checkout.estado.chamadas).not.toContain('POST /pedidos/checkout');
   });
 
   it.each([

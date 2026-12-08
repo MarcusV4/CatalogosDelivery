@@ -32,7 +32,8 @@ frontend/src/
 | `VITE_API_RESTAURANTES_URL` | `http://localhost:8004` | Serviço de Restaurantes |
 | `VITE_API_CARDAPIO_URL` | `http://localhost:8005` | Serviço de Cardápio |
 | `VITE_API_BUSCA_URL` | `http://localhost:8006` | Serviço de Busca |
-| `VITE_API_CHECKOUT_URL` | `http://localhost:8007` | Checkout: hoje, a simulação `checkout-mock-service`; quando o Checkout da Equipe 3 existir, basta trocar a URL |
+| `VITE_API_CARRINHO_URL` | `http://localhost:8007` | URL base de Carrinho (Checkout simulado) |
+| `VITE_API_PEDIDOS_URL` | `http://localhost:8007` | URL base de Pedidos (Checkout simulado) |
 | `VITE_API_IDENTIDADE_URL` | `http://127.0.0.1:18001` | Emissor OAuth usado para descoberta de metadados |
 | `VITE_API_PERFIS_URL` | vazio | API de Perfis, usada só para pré-preencher o cadastro do restaurante; vazia, o formulário começa em branco |
 | `VITE_IDENTIDADE_CLIENT_ID` | `delivery-app` | Cliente público registrado para o front na Identidade |
@@ -231,8 +232,7 @@ A seed não cadastra horários; para ver a semana preenchida, use
 
 A sacola fica no front e só vai para o Checkout quando é preciso: ao aplicar o cupom e ao
 finalizar. As chamadas seguem o contrato do Checkout da Equipe 3 (`/carrinhos` e `/pedidos`);
-hoje quem responde é o [Checkout simulado](integracao-checkout.md#checkout-simulado-apresentação),
-e trocar `VITE_API_CHECKOUT_URL` basta para usar o real.
+hoje as duas URLs apontam para o [Checkout simulado](integracao-checkout.md#checkout-simulado-apresentação).
 
 - **Onde fica:** `utils/sacola.ts` tem as funções puras (adicionar, quantidade, subtotal, mínimo,
   total) e o `SacolaProvider`/`useSacola` guarda o resultado no `sessionStorage`. Assim a sacola
@@ -253,11 +253,14 @@ e trocar `VITE_API_CHECKOUT_URL` basta para usar o real.
   o carrinho do Checkout e mostra o desconto que ele devolve. Com o cupom aplicado, cada mudança
   na sacola sincroniza de novo para recalcular o desconto. Cupom inválido mostra a mensagem do
   Checkout e não é guardado. Sem login, o cupom guardado aparece como "Calculado ao entrar".
-- **Sincronizar o carrinho:** `services/checkout.ts` lê o carrinho (`GET /carrinhos`), esvazia o
-  que houver (`DELETE /carrinhos/itens`), cria o do restaurante (`POST /carrinhos`), adiciona os
-  itens um por um (`POST /carrinhos/itens`) e aplica o cupom (`PUT /carrinhos/cupom`). Repetir
-  com a mesma sacola chega ao mesmo carrinho. As sincronizações da aba rodam em fila, para uma
-  não misturar os itens de outra.
+- **Sincronizar o carrinho:** `services/checkout.ts` consulta o carrinho (`GET /carrinhos`) e
+  esvazia os itens existentes (`DELETE /carrinhos/itens`). Reaproveita o carrinho do mesmo
+  restaurante e cria outro (`POST /carrinhos`) se não houver carrinho ou se o restaurante mudou.
+  Se o cupom do carrinho difere do da sacola, remove o anterior (`DELETE /carrinhos/cupom`). Depois,
+  adiciona os itens um por um (`POST /carrinhos/itens`) e aplica o cupom da sacola, se houver
+  (`PUT /carrinhos/cupom`). Se o Checkout recusar a troca de restaurante com `409` na criação
+  do carrinho, a sacola orienta a resolver o pedido anterior ou entrar com outra conta.
+  As sincronizações da aba rodam em fila para preservar a ordem.
 - **Finalizar:** sem login, o botão vira "Entrar para finalizar" e volta para `/sacola` depois
   do login. Contas que não são `CLIENTE` veem um aviso no lugar do botão. Com conta `CLIENTE`,
   o front sincroniza o carrinho e chama `POST /pedidos/checkout` com `{"metodo": "pix"}`, sem
