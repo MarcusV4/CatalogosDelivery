@@ -92,6 +92,24 @@ class CarrinhoServiceTest {
     }
 
     @Test
+    void excluiOCarrinhoComItensParaCriarOutroDeOutroRestaurante() {
+        service.criar(CLIENTE, RESTAURANTE);
+        service.adicionarItem(CLIENTE, new AdicionarItemDTO(101L, 1));
+
+        service.excluir(CLIENTE);
+
+        assertThrows(RecursoNaoEncontradoException.class, () -> service.buscar(CLIENTE));
+        assertEquals(20L, service.criar(CLIENTE, 20L).idRestaurante());
+    }
+
+    @Test
+    void excluirSemCarrinhoNaoFalha() {
+        service.excluir(CLIENTE);
+
+        assertThrows(RecursoNaoEncontradoException.class, () -> service.buscar(CLIENTE));
+    }
+
+    @Test
     void semCarrinhoResponde404() {
         RecursoNaoEncontradoException erro = assertThrows(RecursoNaoEncontradoException.class,
                 () -> service.buscar(CLIENTE));
