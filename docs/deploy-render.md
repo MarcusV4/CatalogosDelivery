@@ -34,11 +34,19 @@ O `catalogo-checkout-mock` simula o Checkout da Equipe 3 para a apresentação. 
 5. Depois do release na `main`, confira na aba **Actions** as cinco mensagens de SHA ativo, o `UP` em `https://catalogo-checkout-mock.onrender.com/actuator/health` e, no front publicado, um pedido criado e exibido como "aguardando pagamento".
 6. Sincronize o Blueprint manualmente e confira na prévia a adoção do `catalogo-checkout-mock` existente, sem criar outro serviço, e nenhuma diferença nas variáveis.
 
-## Atualizar as URLs do Checkout no frontend publicado
+## URLs do Checkout no frontend publicado
 
-1. Antes do release na `main`, adicione `VITE_API_CARRINHO_URL` e `VITE_API_PEDIDOS_URL` em **catalogo-delivery → Environment**, ambas com `https://catalogo-checkout-mock.onrender.com`. Selecione **Save only** para que o próximo build leia as duas variáveis.
-2. Depois que a versão com as duas URLs estiver ativa, remova a variável única anterior do Checkout e republique o frontend.
-3. Com uma conta `CLIENTE`, adicione um item à sacola, aplique o cupom `PRIMEIRA`, finalize e abra o pedido. Nas requisições do navegador, confira que `/carrinhos` e `/pedidos` continuam no mock.
+Desde 08/12/2026, o front publicado usa o Checkout da Equipe 3. Em **catalogo-delivery → Environment**:
+
+| Variável | Checkout da Equipe 3 (atual) | Checkout simulado (plano de volta) |
+|---|---|---|
+| `VITE_API_CARRINHO_URL` | `https://carrinho-cw71.onrender.com` | `https://catalogo-checkout-mock.onrender.com` |
+| `VITE_API_PEDIDOS_URL` | `https://pedidos-s7yv.onrender.com` | `https://catalogo-checkout-mock.onrender.com` |
+
+1. Para trocar, altere as duas variáveis e salve com **Save, rebuild, and deploy**: as variáveis `VITE_` são gravadas no build, então só valem depois de um novo build.
+2. Quando o deploy ficar **Live**, recarregue o site com Ctrl+Shift+R. Com uma conta `CLIENTE`, adicione itens de um restaurante, finalize e abra o pedido. Na aba Network do navegador, confira para onde vão `/carrinhos` e `/pedidos`.
+3. Os serviços da Equipe 3 também dormem no plano gratuito: antes de uma demonstração, abra os Swaggers do [Carrinho](https://carrinho-cw71.onrender.com/swagger-ui/index.html) e do [Pedidos](https://pedidos-s7yv.onrender.com/swagger-ui/index.html).
+4. Mantenha os mesmos valores no `render.yaml`, para o Blueprint não divergir do painel.
 
 ## Recriar os bancos no Neon
 
@@ -75,8 +83,8 @@ Use serviços, hooks, credenciais e bancos de teste isolados. Em um repositório
 | `VITE_API_RESTAURANTES_URL` | URL base da API de Restaurantes | `https://catalogo-restaurantes.onrender.com` |
 | `VITE_API_CARDAPIO_URL` | URL base da API de Cardápio | `https://catalogo-cardapio.onrender.com` |
 | `VITE_API_BUSCA_URL` | URL base da API de Busca | `https://catalogo-busca.onrender.com` |
-| `VITE_API_CARRINHO_URL` | URL base de Carrinho (Checkout simulado) | `https://catalogo-checkout-mock.onrender.com` |
-| `VITE_API_PEDIDOS_URL` | URL base de Pedidos (Checkout simulado) | `https://catalogo-checkout-mock.onrender.com` |
+| `VITE_API_CARRINHO_URL` | URL base do Carrinho (Checkout da Equipe 3) | `https://carrinho-cw71.onrender.com` |
+| `VITE_API_PEDIDOS_URL` | URL base do Pedidos (Checkout da Equipe 3) | `https://pedidos-s7yv.onrender.com` |
 | `VITE_API_IDENTIDADE_URL` | URL base do servidor de autenticação da Identidade | `https://identidade-auth-staging.onrender.com` |
 | `VITE_API_PERFIS_URL` | URL base da API de Perfis, usada no pré-preenchimento do cadastro de restaurante | `https://identidade-perfis-staging.onrender.com` |
 | `VITE_IDENTIDADE_CADASTRO_URL` | Destino do link **Criar conta de loja** | `https://front-delivery-identidade.pages.dev/cadastro?tipo=loja` |

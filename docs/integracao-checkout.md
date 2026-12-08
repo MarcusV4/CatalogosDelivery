@@ -74,12 +74,57 @@ consulta do Checkout gera uma linha própria, que serve de prova da integração
 [Restaurantes] Checkout consultou o funcionamento do restaurante 10: status=ABERTO, abertoAgora=true, pedidoMinimo=2000
 ```
 
-## Checkout simulado (apresentação)
+## Checkout da Equipe 3 (publicado)
 
-O Checkout da Equipe 3 ainda não tem deploy nem front. Para mostrar o fluxo completo (sacola →
-pedido), o módulo `checkout-mock-service` **simula** o serviço deles, seguindo o contrato do
-repositório da Equipe 3 (LKS-16/Checkout). **Não é o serviço da Equipe 3** e não substitui a
-integração real: quando o Checkout deles estiver no ar, o front passa a apontar para ele.
+Desde 08/12/2026, o front publicado fecha o pedido pelo Checkout da Equipe 3
+([LKS-16/Checkout](https://github.com/LKS-16/Checkout)):
+
+| Serviço | URL | Usado pelo front para |
+|---|---|---|
+| Carrinho | <https://carrinho-cw71.onrender.com> ([Swagger](https://carrinho-cw71.onrender.com/swagger-ui/index.html)) | `/carrinhos`: sincronizar a sacola e aplicar o cupom |
+| Pedidos | <https://pedidos-s7yv.onrender.com> ([Swagger](https://pedidos-s7yv.onrender.com/swagger-ui/index.html)) | `POST /pedidos/checkout` e `GET /pedidos/{id}` |
+| Promoções | <https://promocoes-hr0x.onrender.com> ([Swagger](https://promocoes-hr0x.onrender.com/swagger-ui/index.html)) | Não é chamado pelo front: o Carrinho valida os cupons nele (`GET /cupons` lista os existentes) |
+
+- O front lê as URLs de `VITE_API_CARRINHO_URL` e `VITE_API_PEDIDOS_URL`, gravadas no build
+  ([deploy no Render](deploy-render.md#urls-do-checkout-no-frontend-publicado)).
+- O token é o mesmo do login: o Checkout valida em `POST /v1/tokens/validar` da Identidade, como o
+  Catálogo.
+- O Carrinho chama o nosso `POST /api/produtos/validacao` (servidor a servidor, sem CORS) e guarda o
+  nome e o preço do Cardápio. O Pedidos cobra pelo Pagamentos (Equipe 5): `pago` quando aprovado;
+  se o Pagamentos falhar, o pedido fica `pendente_pagamento`.
+- Para o navegador chamar os dois serviços, a Equipe 3 liberou o CORS para
+  `https://catalogo-delivery.onrender.com` e `http://localhost:5173`
+  ([LKS-16/Checkout#20](https://github.com/LKS-16/Checkout/issues/20)) e criou `DELETE /carrinhos`
+  ([#21](https://github.com/LKS-16/Checkout/issues/21)).
+- Ao sincronizar a sacola, o front reaproveita o carrinho do mesmo restaurante, porque o
+  `POST /carrinhos` deles responde `409` se o cliente já tem carrinho. Se o carrinho for de outro
+  restaurante, a sacola mostra "Seu carrinho no Checkout é de outro restaurante..." (o front ainda
+  não usa o `DELETE /carrinhos`).
+
+### Diferenças em relação ao Checkout simulado
+
+- **O total do pedido não inclui a taxa de entrega** (é subtotal − desconto). A sacola mostra o
+  total com a taxa, então o valor da página do pedido sai menor. Pendente com a Equipe 3
+  ([LKS-16/Checkout#12](https://github.com/LKS-16/Checkout/issues/12)): a taxa está em
+  `GET /api/restaurantes/{id}`, campo `taxaEntrega`.
+- O checkout não confere se o restaurante está aberto nem o pedido mínimo; a sacola bloqueia esses
+  casos no front.
+- `GET /pedidos/{id}` devolve só `id`, `cliente_id`, `restaurante_id`, `valor_total_centavos` e
+  `status`: a página do pedido mostra o status e o total.
+- Os cupons são os do Promoções deles; `PRIMEIRA` e `ZEPPEL10` só existem no simulado.
+- Não exige papel `CLIENTE`: qualquer token válido usa o carrinho.
+
+### Voltar para o Checkout simulado
+
+Em **catalogo-delivery → Environment** no Render, trocar as duas variáveis para
+`https://catalogo-checkout-mock.onrender.com` e salvar com **Save, rebuild, and deploy**.
+
+## Checkout simulado (Compose local e plano de volta)
+
+O módulo `checkout-mock-service` **simula** o Checkout da Equipe 3, seguindo o contrato do
+repositório deles. **Não é o serviço da Equipe 3.** Ele foi feito para a apresentação, quando o
+Checkout deles ainda não estava no ar; hoje é o Checkout do Compose local e continua publicado em
+`https://catalogo-checkout-mock.onrender.com` como plano de volta.
 
 - Porta `8007` (`CHECKOUT_MOCK_PORT`), Swagger em <http://localhost:8007/swagger-ui.html>.
 - No Compose local, sobe em modo `mock`, como Restaurantes e Cardápio: use um token com `role`
@@ -109,15 +154,17 @@ abaixo do pedido mínimo responde `409`). O pedido mínimo vale para o subtotal 
 desconto do cupom e sem a taxa de entrega. A taxa de entrega vem de `GET /api/restaurantes/{id}`.
 Cupons de teste, os do protótipo: `PRIMEIRA` (15%) e `ZEPPEL10` (10%).
 
-### Diferenças em relação ao Checkout da Equipe 3
+### Diferenças do simulado em relação ao Checkout da Equipe 3
 
 - O **total do pedido soma a taxa de entrega** (subtotal − desconto + taxa), como no protótipo. No
   carrinho, `total` continua sem a taxa, como no contrato deles.
 - `POST /carrinhos` substitui um carrinho **vazio** (para trocar de restaurante); com itens,
-  responde `409`, como o deles.
+  responde `409`. O deles responde `409` sempre que o cliente já tem carrinho e tem
+  `DELETE /carrinhos`, que o simulado não tem.
 - `GET /pedidos/{id}` devolve, além dos campos deles (`id`, `cliente_id`, `restaurante_id`,
   `valor_total_centavos`, `status`), os itens, o subtotal, o desconto, a taxa, o cupom, o método e
   `criado_em`, para a tela do pedido.
 - Datas em ISO 8601 UTC com `Z`, como no resto do Catálogo.
-- O Checkout deles ainda não chama `/api/produtos/validacao` nem `/funcionamento`, e tem a URL do
-  Cardápio fixa em `localhost:8005`, que colide com as nossas portas (8005–8007).
+- O simulado confere o funcionamento e o pedido mínimo no checkout e não processa pagamento (o
+  pedido termina em `pendente_pagamento`); o deles não confere o funcionamento e cobra pelo
+  Pagamentos (Equipe 5).

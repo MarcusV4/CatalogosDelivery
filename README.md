@@ -91,10 +91,13 @@ Logística e Financeiro dependem do pedido e não chamam o Catálogo. Veja o
 | Restaurantes | [API](https://catalogo-restaurantes.onrender.com/) | [Swagger](https://catalogo-restaurantes.onrender.com/swagger-ui/index.html) | [JSON](https://catalogo-restaurantes.onrender.com/v3/api-docs) | [Health](https://catalogo-restaurantes.onrender.com/actuator/health) |
 | Cardápio | [API](https://catalogo-cardapio.onrender.com/) | [Swagger](https://catalogo-cardapio.onrender.com/swagger-ui/index.html) | [JSON](https://catalogo-cardapio.onrender.com/v3/api-docs) | [Health](https://catalogo-cardapio.onrender.com/actuator/health) |
 | Busca | [API](https://catalogo-busca.onrender.com/) | [Swagger](https://catalogo-busca.onrender.com/swagger-ui/index.html) | [JSON](https://catalogo-busca.onrender.com/v3/api-docs) | [Health](https://catalogo-busca.onrender.com/actuator/health) |
-| Checkout simulado | [API](https://catalogo-checkout-mock.onrender.com/) | [Swagger](https://catalogo-checkout-mock.onrender.com/swagger-ui/index.html) | [JSON](https://catalogo-checkout-mock.onrender.com/v3/api-docs) | [Health](https://catalogo-checkout-mock.onrender.com/actuator/health) |
+| Checkout: Carrinho (Equipe 3) | [API](https://carrinho-cw71.onrender.com/) | [Swagger](https://carrinho-cw71.onrender.com/swagger-ui/index.html) | [JSON](https://carrinho-cw71.onrender.com/v3/api-docs) | — |
+| Checkout: Pedidos (Equipe 3) | [API](https://pedidos-s7yv.onrender.com/) | [Swagger](https://pedidos-s7yv.onrender.com/swagger-ui/index.html) | [JSON](https://pedidos-s7yv.onrender.com/v3/api-docs) | — |
+| Checkout simulado (plano de volta) | [API](https://catalogo-checkout-mock.onrender.com/) | [Swagger](https://catalogo-checkout-mock.onrender.com/swagger-ui/index.html) | [JSON](https://catalogo-checkout-mock.onrender.com/v3/api-docs) | [Health](https://catalogo-checkout-mock.onrender.com/actuator/health) |
 
-O ambiente publicado usa o staging da Identidade (Equipe 1) para o login. O Checkout simulado guarda
-carrinhos e pedidos em memória: eles somem quando o serviço reinicia. No plano gratuito do
+O ambiente publicado usa o staging da Identidade (Equipe 1) para o login e, na sacola, o
+Checkout da Equipe 3 (Carrinho e Pedidos). O Checkout simulado continua publicado como plano de
+volta: guarda carrinhos e pedidos em memória, que somem quando o serviço reinicia. No plano gratuito do
 Render, os serviços ficam inativos após um período sem uso, e a primeira chamada pode demorar
 enquanto eles voltam a iniciar (*cold start*). Variáveis, bancos e pipeline de publicação estão em
 [`docs/deploy-render.md`](docs/deploy-render.md).
@@ -188,10 +191,15 @@ Antes de fechar um pedido, o Checkout consulta dois endpoints públicos:
 O Catálogo só informa os dados; aceitar ou recusar o pedido é do Checkout. Contratos e exemplos em
 [`docs/integracao-checkout.md`](docs/integracao-checkout.md).
 
-Como o Checkout ainda não tem deploy, o módulo `checkout-mock-service` (porta `8007`) **simula** o
-serviço da Equipe 3 para a apresentação: carrinho e pedido em memória, com as rotas do contrato
-deles (`/carrinhos` e `/pedidos`) e sem pagamento. Não faz parte do Catálogo. Detalhes e diferenças
-em [`docs/integracao-checkout.md`](docs/integracao-checkout.md#checkout-simulado-apresentação).
+O front publicado fecha o pedido pelo **Checkout da Equipe 3**: o Carrinho
+(`https://carrinho-cw71.onrender.com`) e o Pedidos (`https://pedidos-s7yv.onrender.com`), que
+chamam os dois endpoints acima e cobram pelo Pagamentos (Equipe 5). Trocar entre ele e o
+simulado é só mudar `VITE_API_CARRINHO_URL` e `VITE_API_PEDIDOS_URL` no front.
+
+No Compose local, o módulo `checkout-mock-service` (porta `8007`) **simula** o serviço da Equipe 3:
+carrinho e pedido em memória, com as mesmas rotas (`/carrinhos` e `/pedidos`) e sem pagamento. Não
+faz parte do Catálogo. Detalhes e diferenças em
+[`docs/integracao-checkout.md`](docs/integracao-checkout.md#checkout-da-equipe-3-publicado).
 
 ## Resiliência
 
@@ -371,7 +379,8 @@ Suba só os bancos com `docker compose up -d db-restaurantes db-cardapio` e rode
 
 O front (React + Vite + TypeScript) sobe junto no Compose, em <http://localhost:3000>. Ele é
 complementar: a avaliação é feita pelas APIs. Tem a busca, a página do restaurante, a sacola e o
-fechamento do pedido pelo Checkout simulado (com conta `CLIENTE`), o painel da loja e o login pela
+fechamento do pedido (com conta `CLIENTE`) pelo Checkout da Equipe 3 no site publicado e pelo
+Checkout simulado no Compose, o painel da loja e o login pela
 Identidade. Para rodar com `npm run dev`, páginas, variáveis e convenções,
 veja [`docs/frontend.md`](docs/frontend.md).
 

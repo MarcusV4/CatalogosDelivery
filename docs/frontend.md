@@ -2,7 +2,8 @@
 
 O front em `frontend/` é **complementar**: a avaliação continua sendo feita pelas APIs
 (Postman/Swagger). Ele inclui a Home com a busca, a página do restaurante, a sacola e o
-fechamento do pedido pelo [Checkout simulado](integracao-checkout.md#checkout-simulado-apresentação),
+fechamento do pedido pelo [Checkout da Equipe 3](integracao-checkout.md#checkout-da-equipe-3-publicado)
+(no Compose local, pelo [Checkout simulado](integracao-checkout.md#checkout-simulado-compose-local-e-plano-de-volta)),
 o painel da loja (restaurantes e cardápio) e o login OAuth de usuário com Authorization Code + PKCE. A
 decisão pela SPA com a sessão em memória está no [ADR 0011](adr/0011-front-spa-sessao-em-memoria.md).
 
@@ -32,8 +33,8 @@ frontend/src/
 | `VITE_API_RESTAURANTES_URL` | `http://localhost:8004` | Serviço de Restaurantes |
 | `VITE_API_CARDAPIO_URL` | `http://localhost:8005` | Serviço de Cardápio |
 | `VITE_API_BUSCA_URL` | `http://localhost:8006` | Serviço de Busca |
-| `VITE_API_CARRINHO_URL` | `http://localhost:8007` | URL base de Carrinho (Checkout simulado) |
-| `VITE_API_PEDIDOS_URL` | `http://localhost:8007` | URL base de Pedidos (Checkout simulado) |
+| `VITE_API_CARRINHO_URL` | `http://localhost:8007` | URL base do Carrinho: Checkout simulado no local; no Render, `https://carrinho-cw71.onrender.com` (Equipe 3) |
+| `VITE_API_PEDIDOS_URL` | `http://localhost:8007` | URL base do Pedidos: Checkout simulado no local; no Render, `https://pedidos-s7yv.onrender.com` (Equipe 3) |
 | `VITE_API_IDENTIDADE_URL` | `http://127.0.0.1:18001` | Emissor OAuth usado para descoberta de metadados |
 | `VITE_API_PERFIS_URL` | vazio | API de Perfis, usada só para pré-preencher o cadastro do restaurante; vazia, o formulário começa em branco |
 | `VITE_IDENTIDADE_CLIENT_ID` | `delivery-app` | Cliente público registrado para o front na Identidade |
@@ -232,7 +233,9 @@ A seed não cadastra horários; para ver a semana preenchida, use
 
 A sacola fica no front e só vai para o Checkout quando é preciso: ao aplicar o cupom e ao
 finalizar. As chamadas seguem o contrato do Checkout da Equipe 3 (`/carrinhos` e `/pedidos`);
-hoje as duas URLs apontam para o [Checkout simulado](integracao-checkout.md#checkout-simulado-apresentação).
+no site publicado, as duas URLs apontam para o
+[Checkout da Equipe 3](integracao-checkout.md#checkout-da-equipe-3-publicado), e no Compose local,
+para o [Checkout simulado](integracao-checkout.md#checkout-simulado-compose-local-e-plano-de-volta).
 
 - **Onde fica:** `utils/sacola.ts` tem as funções puras (adicionar, quantidade, subtotal, mínimo,
   total) e o `SacolaProvider`/`useSacola` guarda o resultado no `sessionStorage`. Assim a sacola
@@ -271,8 +274,9 @@ hoje as duas URLs apontam para o [Checkout simulado](integracao-checkout.md#chec
   indisponível no momento. Tente novamente em instantes." A sacola não muda quando o pedido falha.
 - **Pedido:** `/pedido/:id` mostra o status ("Aguardando pagamento" para `pendente_pagamento`), o
   restaurante, os itens, o subtotal, o desconto, a taxa, o total e o método. Itens, subtotal,
-  desconto, taxa e método são extras do Checkout simulado; sem eles (como no contrato do
-  Checkout real), a tela mostra só o status e o total. Como a sessão fica na memória, depois de
+  desconto, taxa e método são extras do Checkout simulado; sem eles (como no Checkout da
+  Equipe 3, usado no site publicado), a tela mostra só o status e o total. Com a Equipe 3, o
+  status pode ser "Pago" (pagamento aprovado pelo Financeiro) ou "Aguardando pagamento". Como a sessão fica na memória, depois de
   recarregar a página é preciso entrar de novo para ver o pedido. Um id que não é UUID ou o `404`
   mostram "Pedido não encontrado" (a simulação perde os pedidos quando reinicia).
 
@@ -282,7 +286,7 @@ hoje as duas URLs apontam para o [Checkout simulado](integracao-checkout.md#chec
   `{"erro": true, "mensagem": "..."}`, respostas 5xx, falhas de rede e timeout
   (10 s) em `ApiError` (`status` e `message` em português; status `0` sem resposta).
   **Exceção:** `services/acordarServicos.ts` chama o `/actuator/health` dos três serviços e do
-  Checkout simulado com `fetch` direto (`no-cors`), ao abrir o site, só para acordá-los no Render gratuito. A resposta
+  Carrinho e do Pedidos com `fetch` direto (`no-cors`), uma vez por origem, ao abrir o site, só para acordá-los no Render gratuito. A resposta
   não é lida e as falhas são ignoradas, então não há erro a converter.
 - **Mensagens na tela** saem sempre de `utils/mensagensErro.ts`, nunca direto de `message`, que
   pode citar o serviço ou a falha de rede:
