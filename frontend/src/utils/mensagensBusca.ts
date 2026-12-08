@@ -19,7 +19,7 @@ export const MENSAGEM_ERRO_INESPERADO_NA_BUSCA: Mensagem = {
 export const MENSAGEM_FILTROS_DO_RESTAURANTE: Mensagem = {
   titulo: 'Alguns filtros podem estar indisponíveis no momento.',
   descricao:
-    'Categoria, "Abertos agora" e "Entrega grátis" dependem dos dados dos restaurantes. ' +
+    'Categoria e "Abertos agora" dependem dos dados dos restaurantes. ' +
     'Tente de novo ou busque sem esses filtros.',
 };
 

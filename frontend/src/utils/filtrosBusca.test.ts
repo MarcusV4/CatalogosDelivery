@@ -23,7 +23,6 @@ const PRATOS_COMPLETO: FiltrosBusca = {
   nome: 'pizza',
   categoria: 'PIZZARIA',
   abertoAgora: true,
-  entregaGratis: true,
   precoMin: 2000,
   precoMax: 3000,
   disponivel: true,
@@ -33,7 +32,7 @@ const PRATOS_COMPLETO: FiltrosBusca = {
 
 const RESTAURANTES_POR_TAXA: FiltrosBusca = {
   ...FILTROS_INICIAIS,
-  entregaGratis: true,
+  abertoAgora: true,
   ordem: 'taxa',
 };
 
@@ -45,10 +44,17 @@ describe('lerFiltros', () => {
   it('lê todos os filtros da aba Pratos', () => {
     expect(
       ler(
-        'tipo=pratos&nome=pizza&categoria=PIZZARIA&abertoAgora=true&entregaGratis=true' +
+        'tipo=pratos&nome=pizza&categoria=PIZZARIA&abertoAgora=true' +
           '&precoMin=2000&precoMax=3000&disponivel=true&ordem=maior-preco&pagina=2',
       ),
     ).toEqual(PRATOS_COMPLETO);
+  });
+
+  it('ignora o antigo filtro "entrega grátis", que saiu da Busca (#130)', () => {
+    expect(ler('entregaGratis=true')).toEqual(FILTROS_INICIAIS);
+    expect(escreverFiltros(ler('entregaGratis=true&abertoAgora=true')).toString()).toBe(
+      'abertoAgora=true',
+    );
   });
 
   it('remove espaços das pontas do termo', () => {
@@ -62,8 +68,6 @@ describe('lerFiltros', () => {
     ['categoria=toString', { categoria: null }],
     ['abertoAgora=1', { abertoAgora: false }],
     ['abertoAgora=false', { abertoAgora: false }],
-    ['entregaGratis=1', { entregaGratis: false }],
-    ['entregaGratis=false', { entregaGratis: false }],
     ['ordem=menor-preco', { ordem: null }],
     ['ordem=preco,desc', { ordem: null }],
     ['ordem=toString', { ordem: null }],
@@ -120,7 +124,7 @@ describe('escreverFiltros', () => {
   });
 
   it('ida e volta na aba Restaurantes, com ordenação', () => {
-    expect(escreverFiltros(RESTAURANTES_POR_TAXA).toString()).toBe('entregaGratis=true&ordem=taxa');
+    expect(escreverFiltros(RESTAURANTES_POR_TAXA).toString()).toBe('abertoAgora=true&ordem=taxa');
     expect(lerFiltros(escreverFiltros(RESTAURANTES_POR_TAXA))).toEqual(RESTAURANTES_POR_TAXA);
   });
 
@@ -139,7 +143,6 @@ describe('filtros do restaurante', () => {
   it.each([
     ['categoria', { categoria: 'PIZZARIA' }, true],
     ['"Abertos agora"', { abertoAgora: true }, true],
-    ['"Entrega grátis"', { entregaGratis: true }, true],
     [
       'termo, preço, "só disponíveis" e ordenação',
       { nome: 'pizza', precoMin: 100, disponivel: true, ordem: 'menor-preco' },
@@ -156,7 +159,6 @@ describe('filtros do restaurante', () => {
       ...PRATOS_COMPLETO,
       categoria: null,
       abertoAgora: false,
-      entregaGratis: false,
       pagina: 1,
     });
   });
@@ -176,7 +178,6 @@ describe('transições', () => {
       nome: 'pizza',
       categoria: 'PIZZARIA',
       abertoAgora: true,
-      entregaGratis: true,
       precoMin: null,
       precoMax: null,
       disponivel: false,
@@ -185,10 +186,10 @@ describe('transições', () => {
     });
   });
 
-  it('trocar para Pratos mantém "entrega grátis" e limpa a ordenação de Restaurantes', () => {
+  it('trocar para Pratos mantém "abertos agora" e limpa a ordenação de Restaurantes', () => {
     expect(trocarAba(RESTAURANTES_POR_TAXA, 'pratos')).toMatchObject({
       aba: 'pratos',
-      entregaGratis: true,
+      abertoAgora: true,
       ordem: null,
     });
   });
@@ -224,8 +225,8 @@ describe('transições', () => {
     expect(temFiltros({ ...FILTROS_INICIAIS, precoMax: 0 })).toBe(true);
   });
 
-  it('temFiltros conta "entrega grátis" e "só disponíveis", mas não a ordenação', () => {
-    expect(temFiltros({ ...FILTROS_INICIAIS, entregaGratis: true })).toBe(true);
+  it('temFiltros conta "abertos agora" e "só disponíveis", mas não a ordenação', () => {
+    expect(temFiltros({ ...FILTROS_INICIAIS, abertoAgora: true })).toBe(true);
     expect(temFiltros({ ...FILTROS_INICIAIS, aba: 'pratos', disponivel: true })).toBe(true);
     expect(temFiltros({ ...FILTROS_INICIAIS, ordem: 'tempo' })).toBe(false);
   });
@@ -240,7 +241,6 @@ describe('parâmetros da API', () => {
     expect(paraParametrosRestaurantes(PRATOS_COMPLETO)).toEqual({
       nome: 'pizza',
       abertoAgora: true,
-      entregaGratis: true,
       categoria: 'PIZZARIA',
       sort: undefined,
       page: 1,
@@ -266,7 +266,6 @@ describe('parâmetros da API', () => {
     expect(paraParametrosItens(PRATOS_COMPLETO)).toEqual({
       nome: 'pizza',
       abertoAgora: true,
-      entregaGratis: true,
       categoriaRestaurante: 'PIZZARIA',
       precoMin: 2000,
       precoMax: 3000,
@@ -281,7 +280,6 @@ describe('parâmetros da API', () => {
     expect(paraParametrosItens({ ...FILTROS_INICIAIS, aba: 'pratos' })).toEqual({
       nome: undefined,
       abertoAgora: undefined,
-      entregaGratis: undefined,
       categoriaRestaurante: undefined,
       precoMin: undefined,
       precoMax: undefined,

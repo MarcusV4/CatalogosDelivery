@@ -71,7 +71,7 @@ describe('FormularioRestaurante', () => {
       'restaurante-cidade': 'Recife',
       'restaurante-estado': 'PE',
       'restaurante-cep': '50000-000',
-      'restaurante-taxa': '0',
+      'restaurante-taxa': '5',
       'restaurante-pedido-minimo': '-5',
       'restaurante-tempo-min': '20',
       'restaurante-tempo-max': '30',
@@ -92,6 +92,41 @@ describe('FormularioRestaurante', () => {
     expect(aoSalvar).toHaveBeenCalledWith(expect.objectContaining({ pedidoMinimo: 2050 }));
   });
 
+  it('recusa taxa de entrega menor que R$ 5,00 e mostra o mínimo no campo', async () => {
+    const usuario = userEvent.setup();
+    const aoSalvar = vi.fn();
+    render(<FormularioRestaurante salvando={false} aoSalvar={aoSalvar} aoCancelar={vi.fn()} />);
+    expect(document.getElementById('restaurante-taxa-ajuda')?.textContent).toContain('5,00');
+    const valores: Record<string, string> = {
+      'restaurante-nome': 'Cantina',
+      'restaurante-descricao': 'Massas',
+      'restaurante-telefone': '81999990000',
+      'restaurante-logradouro': 'Rua A',
+      'restaurante-numero': '1',
+      'restaurante-bairro': 'Centro',
+      'restaurante-cidade': 'Recife',
+      'restaurante-estado': 'PE',
+      'restaurante-cep': '50000-000',
+      'restaurante-taxa': '4,99',
+      'restaurante-tempo-min': '20',
+      'restaurante-tempo-max': '30',
+    };
+    for (const [id, valor] of Object.entries(valores)) {
+      await usuario.type(document.getElementById(id) as HTMLElement, valor);
+    }
+    await usuario.click(screen.getByRole('button', { name: 'Cadastrar restaurante' }));
+
+    expect(screen.getByRole('alert').textContent).toContain('no mínimo');
+    expect(aoSalvar).not.toHaveBeenCalled();
+
+    const campo = screen.getByLabelText('Taxa de entrega (R$)');
+    await usuario.clear(campo);
+    await usuario.type(campo, '5');
+    await usuario.click(screen.getByRole('button', { name: 'Cadastrar restaurante' }));
+
+    expect(aoSalvar).toHaveBeenCalledWith(expect.objectContaining({ taxaEntrega: 500 }));
+  });
+
   it('não permite tempo máximo menor que o mínimo', async () => {
     const usuario = userEvent.setup();
     const aoSalvar = vi.fn();
@@ -106,7 +141,7 @@ describe('FormularioRestaurante', () => {
       'restaurante-cidade': 'Recife',
       'restaurante-estado': 'PE',
       'restaurante-cep': '50000-000',
-      'restaurante-taxa': '0',
+      'restaurante-taxa': '5',
       'restaurante-tempo-min': '50',
       'restaurante-tempo-max': '30',
     };

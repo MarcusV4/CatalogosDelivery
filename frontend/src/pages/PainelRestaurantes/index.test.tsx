@@ -6,10 +6,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ContextoAutenticacao } from '../../context/autenticacaoContexto';
 import { NotificacaoProvider } from '../../context/NotificacaoProvider';
+import { chavesBusca } from '../../services/busca';
 import { criarQueryClient } from '../../services/consultas';
 import { definirSessaoAtual, limparSessaoAtual, lerSessaoAtual } from '../../services/oauth';
 import { ALTERACAO_NAO_CONFIRMADA } from '../../utils/mensagensErro';
-import type { Restaurante } from '../../services/restaurantes';
+import { chavesRestaurantes, type Restaurante } from '../../services/restaurantes';
 import { PainelRestaurantes } from './index';
 
 const ORIGEM = 'http://localhost:8004';
@@ -17,6 +18,11 @@ const ORIGEM_PERFIS = 'http://localhost:8001';
 /** Contas da Identidade: o `sub` do token é o UUID da conta. */
 const DONO = '6f1c2a9e-1b2d-4c3e-8f4a-5b6c7d8e9f01';
 const OUTRA_CONTA = '0a9b8c7d-6e5f-4a3b-9c2d-1e0f9a8b7c6d';
+const CHAVES_PUBLICAS = [
+  chavesRestaurantes.detalhe(1),
+  chavesBusca.restaurantes({ page: 0, size: 20 }),
+  chavesBusca.itens({ page: 0, size: 20 }),
+];
 
 function restaurante(id: number, dono: string, nome: string): Restaurante {
   return {
@@ -57,7 +63,7 @@ describe('PainelRestaurantes', () => {
   let perderRespostaDoCadastro: boolean;
   let perderRespostaDosHorarios: boolean;
   let perderRespostaDoStatus: boolean;
-  let falharDetalhe: boolean;
+  let falhaExclusao: 'rede' | 403 | 503 | null;
   let negarStatus: boolean;
   let falharCadastro: boolean;
   let falharEdicao: boolean;
@@ -82,7 +88,7 @@ describe('PainelRestaurantes', () => {
     perderRespostaDoCadastro = false;
     perderRespostaDosHorarios = false;
     perderRespostaDoStatus = false;
-    falharDetalhe = false;
+    falhaExclusao = null;
     negarStatus = false;
     falharCadastro = false;
     falharEdicao = false;
@@ -138,9 +144,19 @@ describe('PainelRestaurantes', () => {
         if (perderRespostaDoCadastro) throw new TypeError('Failed to fetch');
         return resposta(novo, 201);
       }
-      if (url === `${ORIGEM}/api/restaurantes/1` && metodo === 'GET') {
-        if (falharDetalhe) return resposta({ erro: true, mensagem: 'Indisponível.' }, 503);
-        return resposta(restaurantesServidor.find((r) => r.restauranteId === 1));
+      if (url === `${ORIGEM}/api/restaurantes/1` && metodo === 'DELETE') {
+        if (falhaExclusao === 403) {
+          return resposta(
+            { erro: true, mensagem: 'Usuário não é proprietário do restaurante.' },
+            403,
+          );
+        }
+        if (falhaExclusao === 503) return resposta({ erro: true, mensagem: 'Indisponível.' }, 503);
+        restaurantesServidor = restaurantesServidor.map((r) =>
+          r.restauranteId === 1 ? { ...r, statusRestaurante: 'INDISPONIVEL' } : r,
+        );
+        if (falhaExclusao === 'rede') throw new TypeError('Failed to fetch');
+        return new Response(null, { status: 204 });
       }
       if (url === `${ORIGEM}/api/restaurantes/1` && metodo === 'PUT') {
         if (falharEdicao) {
@@ -188,6 +204,7 @@ describe('PainelRestaurantes', () => {
     limparSessaoAtual();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
     fetchFalso.mockReset();
   });
 
@@ -262,7 +279,7 @@ describe('PainelRestaurantes', () => {
       'restaurante-cidade': 'Recife',
       'restaurante-estado': 'PE',
       'restaurante-cep': '50000-000',
-      'restaurante-taxa': '4,50',
+      'restaurante-taxa': '5,50',
       'restaurante-tempo-min': '20',
       'restaurante-tempo-max': '40',
     };
@@ -335,7 +352,7 @@ describe('PainelRestaurantes', () => {
     expect(JSON.parse(String(chamada?.[1]?.body))).toMatchObject({
       restauranteNome: 'Bistrô do Recife',
       estado: 'PE',
-      taxaEntrega: 450,
+      taxaEntrega: 550,
       pedidoMinimo: null,
       categoriaRestaurante: 'COMIDA_REGIONAL',
     });
@@ -358,7 +375,7 @@ describe('PainelRestaurantes', () => {
       'restaurante-cidade': 'Recife',
       'restaurante-estado': 'PE',
       'restaurante-cep': '50000-000',
-      'restaurante-taxa': '4,50',
+      'restaurante-taxa': '5,50',
       'restaurante-tempo-min': '20',
       'restaurante-tempo-max': '40',
     };
@@ -388,7 +405,7 @@ describe('PainelRestaurantes', () => {
       'restaurante-cidade': 'Recife',
       'restaurante-estado': 'PE',
       'restaurante-cep': '50000-000',
-      'restaurante-taxa': '4,50',
+      'restaurante-taxa': '5,50',
       'restaurante-tempo-min': '20',
       'restaurante-tempo-max': '40',
     };
@@ -442,21 +459,19 @@ describe('PainelRestaurantes', () => {
     expect(JSON.parse(String(chamada?.[1]?.body))).not.toHaveProperty('ownerUserId');
   });
 
-  it('permite confirmar e reverter uma desativação cuja resposta não chegou', async () => {
+  it('permite confirmar e reverter uma alteração de status cuja resposta não chegou', async () => {
     const usuario = userEvent.setup();
     const cliente = criarQueryClient(vi.fn());
     perderRespostaDoStatus = true;
     abrirPainel(cliente);
     await screen.findByRole('heading', { name: 'Cantina da Praça' });
 
-    await usuario.selectOptions(screen.getByLabelText('Status'), 'INDISPONIVEL');
+    await usuario.selectOptions(screen.getByLabelText('Status'), 'FECHADO');
     await screen.findByText(ALTERACAO_NAO_CONFIRMADA);
 
     cleanup();
     abrirPainel(cliente);
-    await waitFor(() =>
-      expect(screen.getByLabelText('Status')).toHaveProperty('value', 'INDISPONIVEL'),
-    );
+    await waitFor(() => expect(screen.getByLabelText('Status')).toHaveProperty('value', 'FECHADO'));
 
     perderRespostaDoStatus = false;
     await usuario.selectOptions(screen.getByLabelText('Status'), 'ABERTO');
@@ -464,25 +479,136 @@ describe('PainelRestaurantes', () => {
     expect(screen.getByLabelText('Status')).toHaveProperty('value', 'ABERTO');
   });
 
-  it('mantém a lista anterior e avisa quando um detalhe não pode ser confirmado', async () => {
+  it('mantém a lista anterior e avisa quando a atualização da lista falha', async () => {
     const usuario = userEvent.setup();
     const cliente = criarQueryClient(vi.fn());
     cliente.setDefaultOptions({
       queries: { ...cliente.getDefaultOptions().queries, retry: false },
     });
     perderRespostaDoStatus = true;
-    falharDetalhe = true;
     abrirPainel(cliente);
     await screen.findByRole('heading', { name: 'Cantina da Praça' });
-    await usuario.selectOptions(screen.getByLabelText('Status'), 'INDISPONIVEL');
+    await usuario.selectOptions(screen.getByLabelText('Status'), 'FECHADO');
     await screen.findByText(ALTERACAO_NAO_CONFIRMADA);
 
+    falharListagem = true;
     cleanup();
     abrirPainel(cliente);
     await screen.findByText('Não foi possível atualizar a lista de restaurantes.');
     expect(screen.getByRole('heading', { name: 'Cantina da Praça' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeTruthy();
   });
+
+  it('confirma a exclusão, remove só o restaurante escolhido e invalida as consultas públicas', async () => {
+    const usuario = userEvent.setup();
+    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const cliente = criarQueryClient(vi.fn());
+    for (const chave of CHAVES_PUBLICAS) cliente.setQueryData(chave, []);
+    const horariosDoOutroRestaurante = chavesRestaurantes.horarios(3);
+    cliente.setQueryData(horariosDoOutroRestaurante, []);
+    restaurantesServidor.push(restaurante(3, DONO, 'Bistrô do Recife'));
+    abrirPainel(cliente);
+
+    const botao = await screen.findByRole('button', {
+      name: 'Excluir restaurante Cantina da Praça',
+    });
+    await usuario.click(botao);
+
+    expect(confirmar).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /Cantina da Praça.*vitrine.*Busca.*não poderá ser reativado pelo painel.*cardápio será preservado/,
+      ),
+    );
+    expect(fetchFalso).toHaveBeenCalledWith(
+      `${ORIGEM}/api/restaurantes/1`,
+      expect.objectContaining({
+        method: 'DELETE',
+        headers: expect.objectContaining({ Authorization: 'Bearer token-loja' }),
+      }),
+    );
+    await screen.findByText('Restaurante excluído.');
+    expect(screen.queryByRole('heading', { name: 'Cantina da Praça' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Bistrô do Recife' })).toBeTruthy();
+    for (const chave of CHAVES_PUBLICAS) {
+      expect(cliente.getQueryState(chave)?.isInvalidated).toBe(true);
+    }
+    expect(cliente.getQueryState(horariosDoOutroRestaurante)?.isInvalidated).toBe(false);
+  });
+
+  it('não envia a exclusão se a loja cancela a confirmação e só oferece Aberto e Fechado', async () => {
+    const usuario = userEvent.setup();
+    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    abrirPainel();
+
+    const botao = await screen.findByRole('button', {
+      name: 'Excluir restaurante Cantina da Praça',
+    });
+    await usuario.click(botao);
+
+    expect(confirmar).toHaveBeenCalledOnce();
+    expect(fetchFalso.mock.calls.some(([, opcoes]) => opcoes?.method === 'DELETE')).toBe(false);
+    expect(screen.getByRole('heading', { name: 'Cantina da Praça' })).toBeTruthy();
+    expect(screen.getAllByRole('option').map((opcao) => opcao.textContent)).toEqual([
+      'Aberto',
+      'Fechado',
+    ]);
+  });
+
+  it('mostra a mensagem 403 da exclusão e mantém o restaurante na lista', async () => {
+    const usuario = userEvent.setup();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    falhaExclusao = 403;
+    const cliente = criarQueryClient(vi.fn());
+    for (const chave of CHAVES_PUBLICAS) cliente.setQueryData(chave, []);
+    abrirPainel(cliente);
+
+    const botao = await screen.findByRole('button', {
+      name: 'Excluir restaurante Cantina da Praça',
+    });
+    await usuario.click(botao);
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Usuário não é proprietário do restaurante.',
+    );
+    expect(screen.getByRole('heading', { name: 'Cantina da Praça' })).toBeTruthy();
+    for (const chave of CHAVES_PUBLICAS) {
+      expect(cliente.getQueryState(chave)?.isInvalidated).toBe(false);
+    }
+  });
+
+  it.each(['rede', 503] as const)(
+    'pede para conferir uma exclusão sem confirmação (%s)',
+    async (falha) => {
+      const usuario = userEvent.setup();
+      vi.spyOn(window, 'confirm').mockReturnValue(true);
+      falhaExclusao = falha;
+      const cliente = criarQueryClient(vi.fn());
+      for (const chave of CHAVES_PUBLICAS) cliente.setQueryData(chave, []);
+      abrirPainel(cliente);
+
+      const botao = await screen.findByRole('button', {
+        name: 'Excluir restaurante Cantina da Praça',
+      });
+      await usuario.click(botao);
+
+      expect((await screen.findByRole('alert')).textContent).toBe(ALTERACAO_NAO_CONFIRMADA);
+      expect(screen.getByRole('heading', { name: 'Cantina da Praça' })).toBeTruthy();
+      expect(
+        fetchFalso.mock.calls.filter(([, opcoes]) => opcoes?.method === 'DELETE'),
+      ).toHaveLength(1);
+
+      for (const chave of CHAVES_PUBLICAS) {
+        expect(cliente.getQueryState(chave)?.isInvalidated).toBe(true);
+      }
+
+      if (falha === 'rede') {
+        cleanup();
+        abrirPainel(cliente);
+        await screen.findByText('Você ainda não tem restaurantes cadastrados.');
+        expect(screen.queryByRole('heading', { name: 'Cantina da Praça' })).toBeNull();
+      }
+    },
+  );
 
   it('envia a alteração de status autenticada e exibe a mensagem 403 da API', async () => {
     negarStatus = true;

@@ -109,7 +109,7 @@ operações de escrita enviam `Authorization: Bearer <access_token>` quando há 
 | `/sacola` | Itens, quantidades, cupom, resumo e "Finalizar pedido"; pede login para o cupom e para finalizar | `GET /api/restaurantes/{id}` e, com conta `CLIENTE`, as rotas `/carrinhos` e `POST /pedidos/checkout` do Checkout |
 | `/pedido/:id` | Status e total do pedido; pede login se a sessão não existir | `GET /pedidos/{id}` do Checkout e `GET /api/restaurantes/{id}` (nome) |
 | `/painel` | Redireciona para `/painel/restaurantes` | — |
-| `/painel/restaurantes` | Painel protegido para contas de loja; lista os restaurantes da conta (com o link para o cardápio de cada um), cadastra e altera dados, status e horários | `GET/POST /api/restaurantes`, `PUT/PATCH /api/restaurantes/{id}`, `GET/PUT /api/restaurantes/{id}/horarios` e, no cadastro, o Perfis |
+| `/painel/restaurantes` | Painel protegido para contas de loja; lista os restaurantes da conta (com o link para o cardápio de cada um), cadastra, edita e exclui restaurantes, e gerencia status e horários | `GET/POST /api/restaurantes`, `PUT/DELETE /api/restaurantes/{id}`, `PATCH /api/restaurantes/{id}/status`, `GET/PUT /api/restaurantes/{id}/horarios` e, no cadastro, o Perfis |
 | `/painel/restaurantes/:restauranteId/cardapio` | Painel protegido para contas de loja; lista e gerencia itens do restaurante indicado na rota | `GET /api/restaurantes/{id}/cardapio`, `GET /api/categorias`, `POST /api/restaurantes/{id}/cardapio`, `PUT /api/produtos/{id}`, `PATCH /api/produtos/{id}/disponibilidade` e `DELETE /api/produtos/{id}` |
 | `/login` | Inicia o login hospedado com Authorization Code + PKCE | Metadados OAuth e troca de código |
 | `/entrar` | Entrada vinda do front da Identidade (depois do cadastro ou do "Entrar" no perfil): inicia o login direto; sem essa origem, leva para `/login` | Metadados OAuth |
@@ -118,11 +118,19 @@ operações de escrita enviam `Authorization: Bearer <access_token>` quando há 
 
 **Painel de restaurantes.** Lista os restaurantes de `GET /api/restaurantes` cujo `ownerUserId` é
 igual ao `sub` do token (o UUID da conta). Esse filtro só organiza a tela: quem impede outra conta
-de alterar o restaurante é o serviço de Restaurantes, que responde `403`. A listagem pública omite
-os restaurantes desativados (`INDISPONIVEL`); o painel confirma por id os que já conhecia na
-sessão, para mostrar o novo status depois de desativar. O cadastro pré-preenche os dados comerciais
-com a `Loja` do Perfis, quando `VITE_API_PERFIS_URL` está definida; o que é gravado é o que a loja
-confirma no formulário. O front mostra as mensagens `400` e `403` recebidas da API.
+de alterar ou excluir o restaurante é o serviço de Restaurantes, que responde `403`. O seletor
+de status oferece **Aberto** e **Fechado**. Ao confirmar **Excluir restaurante**, o painel envia
+`DELETE /api/restaurantes/{id}` com o token da conta. A exclusão é lógica (`INDISPONIVEL`):
+o restaurante sai do painel, da vitrine e da Busca, e o cardápio é preservado.
+A reativação pode ser feita pela API com `PATCH /api/restaurantes/{id}/status`.
+O painel mostra a mensagem recebida quando a API recusa a exclusão. Em caso de falha de rede ou
+erro 5xx, reabra o painel para conferir a lista antes de repetir a exclusão.
+
+O cadastro pré-preenche os dados comerciais com a `Loja` do Perfis quando
+`VITE_API_PERFIS_URL` está definida. A taxa de entrega é digitada em reais e precisa ser de no
+mínimo R$ 5,00 (`TAXA_ENTREGA_MINIMA_CENTAVOS` em `utils/restaurante.ts`, a mesma regra do back):
+um valor menor mostra a mensagem no formulário e não chama a API. O formulário salva os dados que
+a loja confirma e mostra as mensagens `400` e `403` recebidas da API.
 
 **Painel do cardápio.** O preço é digitado em reais e convertido para centavos antes de enviar à
 API.
@@ -136,7 +144,6 @@ Cada cartão (restaurante ou prato) abre a página do restaurante.
 | Campo de busca (nome) | `nome` | `nome` | `nome` |
 | Cartão de categoria do restaurante | `categoria` | `categoria` | `categoriaRestaurante` |
 | "Abertos agora" | `abertoAgora=true` | `abertoAgora=true` | `abertoAgora=true` |
-| "Entrega grátis" | `entregaGratis=true` | `entregaGratis=true` | `entregaGratis=true` |
 | "Só disponíveis", só na aba Pratos | `disponivel=true` | — | `disponivel=true` |
 | "Ordenar por: Menor taxa de entrega" (Restaurantes) | `ordem=taxa` | `sort=taxaEntrega,asc` | — |
 | "Ordenar por: Menor tempo de entrega" (Restaurantes) | `ordem=tempo` | `sort=tempoEstimado,asc` | — |
@@ -146,15 +153,16 @@ Cada cartão (restaurante ou prato) abre a página do restaurante.
 | Página | `pagina` (começa em 1) | `page = pagina − 1`, `size=12` | igual |
 
 - **Filtros na URL:** o link pode ser compartilhado e o "voltar" do navegador funciona.
-  Valores inválidos na URL são ignorados, para não gerar `400`. "Abertos agora", "Entrega
-  grátis" e "Só disponíveis" desligados omitem o parâmetro (a API trataria `false` como "só
-  os fechados", "só com taxa" e "só os indisponíveis").
+  Valores inválidos na URL são ignorados, para não gerar `400`, assim como o antigo
+  `entregaGratis` (a entrega grátis deixou de existir, veja a #130). "Abertos agora" e "Só
+  disponíveis" desligados omitem o parâmetro (a API trataria `false` como "só os fechados" e
+  "só os indisponíveis").
 - **Busca por nome:** aplicada 400 ms depois da última tecla (ou na hora, com Enter), sem
   criar uma entrada no histórico por tecla. Ignora acentos e maiúsculas, como a API.
 - **Preço:** digitado em reais (`25`, `25,90` ou `25.90`) e convertido para centavos inteiros
   sem ponto flutuante. Limites incluídos. Valor inválido ou "De" maior que "Até" mostra a
   mensagem no campo e não chama a API. Ao voltar para a aba Restaurantes, a faixa e "Só
-  disponíveis" são limpos; o termo, a categoria, "Abertos agora" e "Entrega grátis" continuam.
+  disponíveis" são limpos; o termo, a categoria e "Abertos agora" continuam.
 - **Ordenação:** "Ordenar por" fica na linha dos filtros rápidos no computador e abaixo deles no celular.
   As opções variam por aba. A ordem padrão é "Nome (A–Z)", que não
   envia `sort`. A URL guarda uma chave do front (`ordem`), e uma chave inválida ou de outra
@@ -165,8 +173,8 @@ Cada cartão (restaurante ou prato) abre a página do restaurante.
   Uma página além da última (por exemplo, num link antigo) leva para a última.
 - **Estados:** carregando; lista vazia com "Limpar filtros"; Busca fora do ar, ou `503`
   por Restaurantes/Cardápio fora do ar, mostram "A busca está indisponível no momento."
-  com "Tentar de novo", sem detalhes técnicos. Em Pratos, um `503` com categoria, "Abertos
-  agora" ou "Entrega grátis" avisa que esses filtros podem estar indisponíveis, porque dependem
+  com "Tentar de novo", sem detalhes técnicos. Em Pratos, um `503` com categoria ou "Abertos
+  agora" avisa que esses filtros podem estar indisponíveis, porque dependem
   do Restaurantes (o Cardápio fora do ar responde o mesmo `503`). "Buscar sem esses filtros"
   remove só eles, e o resto da busca continua; se o erro persistir, aparece a mensagem comum,
   sem repetir a oferta. Se a Busca devolver pratos sem
@@ -235,7 +243,7 @@ e trocar `VITE_API_CHECKOUT_URL` basta para usar o real.
   Cada produto vai até 99 unidades, o limite do Checkout simulado.
 - **Contador:** a Navbar mostra "Sacola" com o número de unidades (lido também pelo leitor de
   tela: "Sacola, 3 itens").
-- **Resumo:** subtotal, desconto do cupom, taxa de entrega ("Grátis" quando é zero) e total
+- **Resumo:** subtotal, desconto do cupom, taxa de entrega e total
   (subtotal − desconto + taxa, como no protótipo). A taxa e o pedido mínimo vêm de
   `GET /api/restaurantes/{id}`; até ele responder, valem os guardados ao adicionar o item.
   Abaixo do mínimo, um aviso diz quanto falta, mas o botão continua ativo: quem recusa é o

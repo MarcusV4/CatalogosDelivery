@@ -16,7 +16,7 @@ import { Home } from './index';
 const BUSCA = 'http://localhost:8006';
 const ACAO = 'Buscar sem esses filtros';
 const OUTROS_FILTROS = 'nome=pizza&precoMax=3000&disponivel=true&ordem=menor-preco';
-const COM_FILTROS_DO_RESTAURANTE = `/?tipo=pratos&${OUTROS_FILTROS}&categoria=PIZZARIA&abertoAgora=true&entregaGratis=true&pagina=2`;
+const COM_FILTROS_DO_RESTAURANTE = `/?tipo=pratos&${OUTROS_FILTROS}&categoria=PIZZARIA&abertoAgora=true&pagina=2`;
 
 /** Com o serviço de Restaurantes fora do ar, os itens vêm sem os dados do restaurante. */
 const PIZZA: ItemBusca = {
@@ -43,9 +43,7 @@ function resposta(dados: unknown, status = 200): Response {
 const indisponivel = () => resposta({ erro: true, mensagem: 'O serviço de X caiu.' }, 503);
 
 function filtraPeloRestaurante(url: URL): boolean {
-  return ['categoriaRestaurante', 'abertoAgora', 'entregaGratis'].some((nome) =>
-    url.searchParams.has(nome),
-  );
+  return ['categoriaRestaurante', 'abertoAgora'].some((nome) => url.searchParams.has(nome));
 }
 
 function Navegacao() {
@@ -122,7 +120,7 @@ describe('Home: 503 com filtros do restaurante', () => {
         urlImagem,
         statusRestaurante: 'ABERTO',
         categoriaRestaurante: 'PIZZARIA',
-        taxaEntrega: 0,
+        taxaEntrega: 500,
         pedidoMinimo: null,
         tempoEstimadoMin: null,
         tempoEstimadoMax: null,

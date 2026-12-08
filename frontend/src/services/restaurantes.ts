@@ -1,4 +1,4 @@
-import { ApiError, requisitar } from './http';
+import { requisitar } from './http';
 
 export type StatusRestaurante = 'ABERTO' | 'FECHADO' | 'INDISPONIVEL';
 
@@ -73,34 +73,17 @@ export const chavesRestaurantes = {
   horarios: (id: number) => [...chavesRestaurantes.detalhe(id), 'horarios'] as const,
 };
 
-/** Lista os restaurantes da conta e confirma por ID os conhecidos que a listagem omitiu. */
+/** Lista os restaurantes da conta que aparecem na listagem pública. */
 export async function listarRestaurantesDoUsuario(
   usuarioId: string,
   signal?: AbortSignal,
-  idsConhecidos: readonly number[] = [],
 ): Promise<Restaurante[]> {
   const restaurantes = await requisitar<Restaurante[]>('restaurantes', '/api/restaurantes', {
     signal,
     exigirAutenticacao: true,
   });
-  // A listagem pública omite desativados. O detalhe ainda permite confirmar o novo status.
-  const idsListados = new Set(restaurantes.map((restaurante) => restaurante.restauranteId));
-  const omitidos = await Promise.all(
-    idsConhecidos
-      .filter((id) => !idsListados.has(id))
-      .map(async (id) => {
-        try {
-          return await buscarRestaurante(id, signal);
-        } catch (erro) {
-          if (erro instanceof ApiError && erro.ehNaoEncontrado) return null;
-          throw erro;
-        }
-      }),
-  );
   const conta = usuarioId.toLowerCase();
-  return [...restaurantes, ...omitidos].filter(
-    (restaurante): restaurante is Restaurante => restaurante?.ownerUserId?.toLowerCase() === conta,
-  );
+  return restaurantes.filter((restaurante) => restaurante.ownerUserId?.toLowerCase() === conta);
 }
 
 /** Cadastra restaurante; o serviço deve obter o proprietário do token, nunca do corpo. */
@@ -129,6 +112,14 @@ export function atualizarStatusRestaurante(
   return requisitar<Restaurante>('restaurantes', `/api/restaurantes/${id}/status`, {
     metodo: 'PATCH',
     corpo: { statusRestaurante },
+    exigirAutenticacao: true,
+  });
+}
+
+/** Faz a exclusão lógica do restaurante usando o token da conta. */
+export function excluirRestaurante(id: number): Promise<undefined> {
+  return requisitar<undefined>('restaurantes', `/api/restaurantes/${id}`, {
+    metodo: 'DELETE',
     exigirAutenticacao: true,
   });
 }

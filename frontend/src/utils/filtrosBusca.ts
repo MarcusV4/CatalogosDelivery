@@ -40,7 +40,6 @@ export interface FiltrosBusca {
   nome: string;
   categoria: CategoriaRestaurante | null;
   abertoAgora: boolean;
-  entregaGratis: boolean;
   /** Só na aba Pratos. */
   precoMin: number | null;
   precoMax: number | null;
@@ -57,7 +56,6 @@ export const PARAMETROS_URL = {
   nome: 'nome',
   categoria: 'categoria',
   abertoAgora: 'abertoAgora',
-  entregaGratis: 'entregaGratis',
   precoMin: 'precoMin',
   precoMax: 'precoMax',
   disponivel: 'disponivel',
@@ -76,7 +74,6 @@ export const FILTROS_INICIAIS: FiltrosBusca = {
   nome: '',
   categoria: null,
   abertoAgora: false,
-  entregaGratis: false,
   precoMin: null,
   precoMax: null,
   disponivel: false,
@@ -141,7 +138,6 @@ export function lerFiltros(params: URLSearchParams): FiltrosBusca {
     nome: params.get(PARAMETROS_URL.nome)?.trim() ?? '',
     categoria: ehCategoriaRestaurante(categoria) ? categoria : null,
     abertoAgora: ligado(PARAMETROS_URL.abertoAgora),
-    entregaGratis: ligado(PARAMETROS_URL.entregaGratis),
     ...soDePratos,
     ordem: lerOrdem(aba, params.get(PARAMETROS_URL.ordem)),
     pagina: lerInteiroPositivo(params.get(PARAMETROS_URL.pagina)) ?? PRIMEIRA_PAGINA,
@@ -160,7 +156,6 @@ export function escreverFiltros(filtros: FiltrosBusca): URLSearchParams {
   definir(PARAMETROS_URL.nome, filtros.nome.trim());
   definir(PARAMETROS_URL.categoria, filtros.categoria);
   definir(PARAMETROS_URL.abertoAgora, filtros.abertoAgora && VERDADEIRO);
-  definir(PARAMETROS_URL.entregaGratis, filtros.entregaGratis && VERDADEIRO);
   if (filtros.aba === 'pratos') {
     definir(PARAMETROS_URL.precoMin, filtros.precoMin);
     definir(PARAMETROS_URL.precoMax, filtros.precoMax);
@@ -179,7 +174,7 @@ export function comFiltro(filtros: FiltrosBusca, mudanca: FiltrosEditaveis): Fil
 }
 
 /**
- * Troca de aba mantendo termo, categoria, "aberto agora" e "entrega grátis". A ordenação sai
+ * Troca de aba mantendo termo, categoria e "aberto agora". A ordenação sai
  * (as opções de cada aba são outras); faixa de preço e "só disponíveis" só valem em Pratos.
  */
 export function trocarAba(filtros: FiltrosBusca, aba: AbaBusca): FiltrosBusca {
@@ -196,11 +191,10 @@ export function limparFiltros(filtros: FiltrosBusca): FiltrosBusca {
 const SEM_FILTROS_DO_RESTAURANTE = {
   categoria: null,
   abertoAgora: false,
-  entregaGratis: false,
 } as const;
 
 export function temFiltrosDoRestaurante(filtros: FiltrosBusca): boolean {
-  return filtros.categoria !== null || filtros.abertoAgora || filtros.entregaGratis;
+  return filtros.categoria !== null || filtros.abertoAgora;
 }
 
 /** Tira só os filtros do restaurante; termo, preço, "só disponíveis" e ordenação continuam. */
@@ -214,7 +208,6 @@ export function temFiltros(filtros: FiltrosBusca): boolean {
     filtros.nome.trim() !== '' ||
     filtros.categoria !== null ||
     filtros.abertoAgora ||
-    filtros.entregaGratis ||
     filtros.precoMin !== null ||
     filtros.precoMax !== null ||
     filtros.disponivel
@@ -226,7 +219,6 @@ function parametrosComuns(filtros: FiltrosBusca) {
   return {
     nome: filtros.nome.trim() || undefined,
     abertoAgora: filtros.abertoAgora ? (true as const) : undefined,
-    entregaGratis: filtros.entregaGratis ? (true as const) : undefined,
   };
 }
 

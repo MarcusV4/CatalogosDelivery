@@ -31,11 +31,11 @@ class BuscaServiceTest {
     private BuscaService buscaService;
 
     private final RestauranteDTO pizzaria = new RestauranteDTO(1L, "Pizzaria do João", null, "Recife", "PE",
-            null, "ABERTO", "PIZZARIA", 500L, 2000L, 30, 45, true);
+            null, "ABERTO", "PIZZARIA", 700L, 2000L, 30, 45, true);
     private final RestauranteDTO acaiteria = new RestauranteDTO(2L, "Açaí da Praia", null, "Olinda", "PE",
-            null, "FECHADO", "ACAI", 300L, null, 10, 20, false);
+            null, "FECHADO", "ACAI", 600L, null, 10, 20, false);
     private final RestauranteDTO hamburgueria = new RestauranteDTO(3L, "Burger Recife", "Smash artesanal", "Recife", "PE",
-            null, "ABERTO", "HAMBURGUERIA", 0L, null, null, null, false);
+            null, "ABERTO", "HAMBURGUERIA", 500L, null, null, null, false);
 
     private final ProdutoDTO calabresa = new ProdutoDTO(10L, "Pizza Calabresa", "Molho de tomate, calabresa e cebola", 4590L, true, "PIZZA", 1L, "img");
     private final ProdutoDTO marguerita = new ProdutoDTO(11L, "Pizza Marguerita", null, 4200L, false, "PIZZA", 1L, null);
@@ -56,43 +56,34 @@ class BuscaServiceTest {
     void buscaRestaurantePorNomeIgnorandoAcentoEMaiusculas() {
         when(restauranteClient.listarRestaurantes()).thenReturn(List.of(pizzaria, acaiteria));
 
-        assertEquals(List.of(acaiteria), restaurantes(new FiltroRestaurantes("ACAI", null, null, null, null)));
+        assertEquals(List.of(acaiteria), restaurantes(new FiltroRestaurantes("ACAI", null, null, null)));
     }
 
     @Test
     void filtraRestaurantesPorCategoriaEStatus() {
         when(restauranteClient.listarRestaurantes()).thenReturn(List.of(pizzaria, acaiteria));
 
-        assertEquals(List.of(pizzaria), restaurantes(new FiltroRestaurantes(null, "pizzaria", "aberto", null, null)));
-        assertEquals(List.of(), restaurantes(new FiltroRestaurantes(null, "pizzaria", "FECHADO", null, null)));
+        assertEquals(List.of(pizzaria), restaurantes(new FiltroRestaurantes(null, "pizzaria", "aberto", null)));
+        assertEquals(List.of(), restaurantes(new FiltroRestaurantes(null, "pizzaria", "FECHADO", null)));
     }
 
     @Test
     void filtraRestaurantesAbertosAgora() {
         when(restauranteClient.listarRestaurantes()).thenReturn(List.of(pizzaria, acaiteria, hamburgueria));
 
-        assertEquals(List.of(pizzaria), restaurantes(new FiltroRestaurantes(null, null, null, true, null)));
+        assertEquals(List.of(pizzaria), restaurantes(new FiltroRestaurantes(null, null, null, true)));
         // status ABERTO mas fora do horário também conta como fechado agora
-        assertEquals(List.of(acaiteria, hamburgueria), restaurantes(new FiltroRestaurantes(null, null, null, false, null)));
+        assertEquals(List.of(acaiteria, hamburgueria), restaurantes(new FiltroRestaurantes(null, null, null, false)));
         // combinado com outros filtros: "Burger Recife" está ABERTO, mas não aberto agora
-        assertEquals(List.of(), restaurantes(new FiltroRestaurantes("burger", null, "ABERTO", true, null)));
-        assertEquals(List.of(hamburgueria), restaurantes(new FiltroRestaurantes("burger", null, "ABERTO", false, null)));
+        assertEquals(List.of(), restaurantes(new FiltroRestaurantes("burger", null, "ABERTO", true)));
+        assertEquals(List.of(hamburgueria), restaurantes(new FiltroRestaurantes("burger", null, "ABERTO", false)));
     }
 
     @Test
     void buscaRestaurantePelaDescricao() {
         when(restauranteClient.listarRestaurantes()).thenReturn(List.of(pizzaria, acaiteria, hamburgueria));
 
-        assertEquals(List.of(hamburgueria), restaurantes(new FiltroRestaurantes("ARTESANAL", null, null, null, null)));
-    }
-
-    @Test
-    void filtraRestaurantesComEntregaGratis() {
-        when(restauranteClient.listarRestaurantes()).thenReturn(List.of(pizzaria, acaiteria, hamburgueria));
-
-        assertEquals(List.of(hamburgueria), restaurantes(new FiltroRestaurantes(null, null, null, null, true)));
-        assertEquals(List.of(acaiteria, pizzaria), restaurantes(new FiltroRestaurantes(null, null, null, null, false)));
-        assertEquals(List.of(), restaurantes(new FiltroRestaurantes(null, null, null, true, true)));
+        assertEquals(List.of(hamburgueria), restaurantes(new FiltroRestaurantes("ARTESANAL", null, null, null)));
     }
 
     @Test
@@ -138,7 +129,7 @@ class BuscaServiceTest {
         when(cardapioClient.listarProdutos()).thenReturn(List.of(calabresa, marguerita, acai));
         when(restauranteClient.listarRestaurantes()).thenReturn(List.of(pizzaria, acaiteria));
 
-        List<ItemBuscaDTO> resultado = itens(new FiltroItens("pizza", null, null, null, true, null, null, null, null));
+        List<ItemBuscaDTO> resultado = itens(new FiltroItens("pizza", null, null, null, true, null, null, null));
 
         assertEquals(1, resultado.size());
         ItemBuscaDTO item = resultado.get(0);
@@ -156,8 +147,8 @@ class BuscaServiceTest {
         when(cardapioClient.listarProdutos()).thenReturn(List.of(calabresa, marguerita, acai));
         when(restauranteClient.listarRestaurantes()).thenReturn(List.of(pizzaria, acaiteria));
 
-        assertEquals(2, itens(new FiltroItens(null, "PIZZA", null, null, null, 1L, null, null, null)).size());
-        assertEquals(List.of(), itens(new FiltroItens(null, "PIZZA", null, null, null, 2L, null, null, null)));
+        assertEquals(2, itens(new FiltroItens(null, "PIZZA", null, null, null, 1L, null, null)).size());
+        assertEquals(List.of(), itens(new FiltroItens(null, "PIZZA", null, null, null, 2L, null, null)));
     }
 
     @Test
@@ -166,9 +157,9 @@ class BuscaServiceTest {
         when(restauranteClient.listarRestaurantes()).thenReturn(List.of(pizzaria, acaiteria));
 
         assertEquals(List.of("Açaí 500ml", "Pizza Marguerita"),
-                nomes(itens(new FiltroItens(null, null, 1800L, 4200L, null, null, null, null, null))));
-        assertEquals(List.of("Água Mineral"), nomes(itens(new FiltroItens(null, null, null, 350L, null, null, null, null, null))));
-        assertEquals(List.of("Pizza Calabresa"), nomes(itens(new FiltroItens(null, null, 4500L, null, null, null, null, null, null))));
+                nomes(itens(new FiltroItens(null, null, 1800L, 4200L, null, null, null, null))));
+        assertEquals(List.of("Água Mineral"), nomes(itens(new FiltroItens(null, null, null, 350L, null, null, null, null))));
+        assertEquals(List.of("Pizza Calabresa"), nomes(itens(new FiltroItens(null, null, 4500L, null, null, null, null, null))));
     }
 
     @Test
@@ -177,7 +168,7 @@ class BuscaServiceTest {
         when(restauranteClient.listarRestaurantes()).thenReturn(List.of(pizzaria, acaiteria));
 
         assertEquals(List.of("Pizza Calabresa"),
-                nomes(itens(new FiltroItens("pizza", "pizza", 4000L, 5000L, true, 1L, null, null, null))));
+                nomes(itens(new FiltroItens("pizza", "pizza", 4000L, 5000L, true, 1L, null, null))));
     }
 
     @Test
@@ -197,7 +188,7 @@ class BuscaServiceTest {
         when(restauranteClient.listarRestaurantes()).thenReturn(List.of(pizzaria, acaiteria));
 
         assertEquals(List.of("Pizza Calabresa"), nomes(itens(new FiltroItens("cebola", null, null, null, null, null,
-                null, null, null))));
+                null, null))));
     }
 
     @Test
@@ -206,14 +197,12 @@ class BuscaServiceTest {
         when(restauranteClient.listarRestaurantes()).thenReturn(List.of(pizzaria, acaiteria, hamburgueria));
 
         assertEquals(List.of("Açaí 500ml", "Água Mineral"), nomes(itens(new FiltroItens(null, null, null, null, null,
-                null, "acai", null, null))));
+                null, "acai", null))));
         assertEquals(List.of("Pizza Calabresa", "Pizza Marguerita"), nomes(itens(new FiltroItens(null, null, null,
-                null, null, null, null, true, null))));
-        assertEquals(List.of("X-Burger"), nomes(itens(new FiltroItens(null, null, null, null, null, null, null,
-                null, true))));
-        // combinado com filtros do item: prato disponível, de pizzaria aberta agora e sem entrega grátis
+                null, null, null, null, true))));
+        // combinado com filtros do item: prato disponível, de pizzaria aberta agora
         assertEquals(List.of("Pizza Calabresa"), nomes(itens(new FiltroItens("pizza", null, null, null, true, null,
-                "PIZZARIA", true, false))));
+                "PIZZARIA", true))));
     }
 
     @Test
@@ -230,7 +219,7 @@ class BuscaServiceTest {
         when(restauranteClient.listarRestaurantes())
                 .thenThrow(new ServicoIndisponivelException("fora do ar", null));
 
-        List<ItemBuscaDTO> resultado = itens(new FiltroItens("açaí", null, null, null, null, null, null, null, null));
+        List<ItemBuscaDTO> resultado = itens(new FiltroItens("açaí", null, null, null, null, null, null, null));
 
         assertEquals(1, resultado.size());
         assertNull(resultado.get(0).restauranteNome());
@@ -244,11 +233,9 @@ class BuscaServiceTest {
                 .thenThrow(new ServicoIndisponivelException("fora do ar", null));
 
         assertThrows(ServicoIndisponivelException.class,
-                () -> itens(new FiltroItens(null, null, null, null, null, null, null, true, null)));
+                () -> itens(new FiltroItens(null, null, null, null, null, null, null, true)));
         assertThrows(ServicoIndisponivelException.class,
-                () -> itens(new FiltroItens(null, null, null, null, null, null, "ACAI", null, null)));
-        assertThrows(ServicoIndisponivelException.class,
-                () -> itens(new FiltroItens(null, null, null, null, null, null, null, null, false)));
+                () -> itens(new FiltroItens(null, null, null, null, null, null, "ACAI", null)));
     }
 
     @Test
@@ -257,15 +244,15 @@ class BuscaServiceTest {
                 .thenThrow(new ServicoIndisponivelException("fora do ar", null));
 
         assertThrows(ServicoIndisponivelException.class,
-                () -> itens(new FiltroItens("pizza", null, null, null, null, null, null, null, null)));
+                () -> itens(new FiltroItens("pizza", null, null, null, null, null, null, null)));
     }
 
     // ---------- validação ----------
 
     @Test
     void recusaParametrosInvalidosSemChamarOutrosServicos() {
-        assertBadRequest(() -> buscaService.buscarItens(new FiltroItens(null, null, 3000L, 2000L, null, null, null, null, null), 0, 20, null));
-        assertBadRequest(() -> buscaService.buscarItens(new FiltroItens(null, null, -1L, null, null, null, null, null, null), 0, 20, null));
+        assertBadRequest(() -> buscaService.buscarItens(new FiltroItens(null, null, 3000L, 2000L, null, null, null, null), 0, 20, null));
+        assertBadRequest(() -> buscaService.buscarItens(new FiltroItens(null, null, -1L, null, null, null, null, null), 0, 20, null));
         assertBadRequest(() -> buscaService.buscarItens(FiltroItens.vazio(), -1, 20, null));
         assertBadRequest(() -> buscaService.buscarItens(FiltroItens.vazio(), 0, 0, null));
         assertBadRequest(() -> buscaService.buscarItens(FiltroItens.vazio(), 0, BuscaService.TAMANHO_MAXIMO + 1, null));

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { linhasEndereco, textoEntrega, textoPedidoMinimo, textoTempo } from './restaurante';
+import {
+  linhasEndereco,
+  TAXA_ENTREGA_MINIMA_CENTAVOS,
+  textoEntrega,
+  textoPedidoMinimo,
+  textoTempo,
+} from './restaurante';
 
 /** O Intl usa espaço não separável entre "R$" e o número. */
 const reais = (texto: string) => texto.replace('R$ ', 'R$\u00a0');
@@ -15,9 +21,11 @@ const ENDERECO_COMPLETO = {
 };
 
 describe('textoEntrega', () => {
-  it('formata a taxa em centavos ou mostra entrega grátis', () => {
+  it('formata a taxa em centavos, sem "entrega grátis" (#130)', () => {
     expect(textoEntrega({ taxaEntrega: 550 })).toBe(reais('Entrega R$ 5,50'));
-    expect(textoEntrega({ taxaEntrega: 0 })).toBe('Entrega grátis');
+    expect(textoEntrega({ taxaEntrega: TAXA_ENTREGA_MINIMA_CENTAVOS })).toBe(
+      reais('Entrega R$ 5,00'),
+    );
   });
 });
 

@@ -232,7 +232,7 @@
                 "url": "{{baseurlrestaurantes}}/api/restaurantes",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"restauranteNome\": \"Bistrô do Capibaribe {{sufixoDemo}}\",\n  \"restauranteDesc\": \"Cozinha regional com pratos à la carte\",\n  \"logradouro\": \"Rua da Aurora\",\n  \"numero\": \"245\",\n  \"bairro\": \"Boa Vista\",\n  \"cidade\": \"Recife\",\n  \"estado\": \"PE\",\n  \"cep\": \"50050-000\",\n  \"restauranteTelefone\": \"8132220104\",\n  \"taxaEntrega\": 350,\n  \"pedidoMinimo\": 3000,\n  \"tempoEstimadoMin\": 25,\n  \"tempoEstimadoMax\": 45,\n  \"categoriaRestaurante\": \"COMIDA_REGIONAL\",\n  \"urlImagem\": \"https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=480&q=80\"\n}",
+                  "raw": "{\n  \"restauranteNome\": \"Bistrô do Capibaribe {{sufixoDemo}}\",\n  \"restauranteDesc\": \"Cozinha regional com pratos à la carte\",\n  \"logradouro\": \"Rua da Aurora\",\n  \"numero\": \"245\",\n  \"bairro\": \"Boa Vista\",\n  \"cidade\": \"Recife\",\n  \"estado\": \"PE\",\n  \"cep\": \"50050-000\",\n  \"restauranteTelefone\": \"8132220104\",\n  \"taxaEntrega\": 500,\n  \"pedidoMinimo\": 3000,\n  \"tempoEstimadoMin\": 25,\n  \"tempoEstimadoMax\": 45,\n  \"categoriaRestaurante\": \"COMIDA_REGIONAL\",\n  \"urlImagem\": \"https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=480&q=80\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -689,11 +689,11 @@
           ]
         },
         {
-          "name": "Abertos agora e com entrega grátis",
+          "name": "Abertos agora",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseurl}}/api/busca/restaurantes?abertoAgora=true&entregaGratis=true",
+            "url": "{{baseurl}}/api/busca/restaurantes?abertoAgora=true",
             "auth": {
               "type": "noauth"
             }
@@ -709,7 +709,7 @@
                   "    const d = pm.response.json();",
                   "    pm.test(\"Formato e valores da resposta\", () => {",
                   "        pm.expect(d.conteudo).to.be.an(\"array\"); pm.expect(d.conteudo).to.not.be.empty;",
-                  "        d.conteudo.forEach(x => { pm.expect(x.abertoAgora).to.be.true; pm.expect(x.taxaEntrega).to.equal(0); });",
+                  "        d.conteudo.forEach(x => { pm.expect(x.abertoAgora).to.be.true; pm.expect(x.taxaEntrega).to.be.at.least(500); });",
                   "    });",
                   "}"
                 ]
@@ -851,7 +851,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"restauranteNome\": \"Bistrô do Capibaribe {{sufixoDemo}}\",\n  \"restauranteDesc\": \"Cozinha regional com pratos à la carte\",\n  \"logradouro\": \"Rua da Aurora\",\n  \"numero\": \"245\",\n  \"bairro\": \"Boa Vista\",\n  \"cidade\": \"Recife\",\n  \"estado\": \"PE\",\n  \"cep\": \"50050-000\",\n  \"restauranteTelefone\": \"8132220104\",\n  \"taxaEntrega\": 350,\n  \"pedidoMinimo\": 3000,\n  \"tempoEstimadoMin\": 25,\n  \"tempoEstimadoMax\": 45,\n  \"categoriaRestaurante\": \"COMIDA_REGIONAL\",\n  \"urlImagem\": \"https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=480&q=80\"\n}",
+              "raw": "{\n  \"restauranteNome\": \"Bistrô do Capibaribe {{sufixoDemo}}\",\n  \"restauranteDesc\": \"Cozinha regional com pratos à la carte\",\n  \"logradouro\": \"Rua da Aurora\",\n  \"numero\": \"245\",\n  \"bairro\": \"Boa Vista\",\n  \"cidade\": \"Recife\",\n  \"estado\": \"PE\",\n  \"cep\": \"50050-000\",\n  \"restauranteTelefone\": \"8132220104\",\n  \"taxaEntrega\": 500,\n  \"pedidoMinimo\": 3000,\n  \"tempoEstimadoMin\": 25,\n  \"tempoEstimadoMax\": 45,\n  \"categoriaRestaurante\": \"COMIDA_REGIONAL\",\n  \"urlImagem\": \"https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=480&q=80\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

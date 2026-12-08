@@ -41,7 +41,7 @@ public class Restaurante {
 
     private String restauranteTelefone;
 
-    @Schema(description = "Taxa fixa informada pelo restaurante, em centavos; não é cálculo de frete", example = "550", minimum = "0")
+    @Schema(description = "Taxa fixa informada pelo restaurante, em centavos; não é cálculo de frete", example = "550", minimum = "500")
     private Long taxaEntrega;
 
     /** Ver V3__pedido_minimo.sql. Nulo: o restaurante não exige valor mínimo. */

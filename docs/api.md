@@ -13,7 +13,9 @@ validação para o Checkout), `taxaEntrega` e `pedidoMinimo` (restaurante). Requ
 decimal ou negativo são recusadas.
 
 - `taxaEntrega` é só a taxa fixa informada pelo restaurante; o cálculo de frete pertence à
-  Logística (Equipe 4).
+  Logística (Equipe 4). Ela é de no mínimo `500` (R$ 5,00), o valor fixo do frete da Logística, e
+  não existe entrega grátis (#130). A migração `V4` do Restaurantes passou todas as taxas já
+  gravadas para `500`.
 - `pedidoMinimo` (#79) é o valor mínimo dos itens do pedido, sem a taxa de entrega, e fica `null`
   quando o restaurante não exige mínimo. No acordo com a Identidade, o Catálogo é a fonte oficial
   desse valor; o Perfis não o guarda mais.
@@ -55,8 +57,8 @@ Todo erro sai no formato `{"erro": true, "mensagem": "..."}`, com o código HTTP
 | Cardápio | `PATCH /api/produtos/{produtoId}/adicionais/{adicionalId}/disponibilidade` | Altera a disponibilidade de um extra |
 | Cardápio | `POST /api/produtos/{restauranteId}` | Rota antiga de cadastro, obsoleta; use `POST /api/restaurantes/{id}/cardapio` |
 | Cardápio | `POST /api/produtos/validacao` | Valida existência, disponibilidade, preço e restaurante dos itens para o Checkout |
-| Busca | `GET /api/busca/restaurantes?nome=&categoria=&status=&abertoAgora=&entregaGratis=&page=&size=&sort=` | Busca de restaurantes |
-| Busca | `GET /api/busca/itens?nome=&categoria=&precoMin=&precoMax=&disponivel=&restauranteId=&categoriaRestaurante=&abertoAgora=&entregaGratis=&page=&size=&sort=` | Busca de pratos ("Buscar Prato") |
+| Busca | `GET /api/busca/restaurantes?nome=&categoria=&status=&abertoAgora=&page=&size=&sort=` | Busca de restaurantes |
+| Busca | `GET /api/busca/itens?nome=&categoria=&precoMin=&precoMax=&disponivel=&restauranteId=&categoriaRestaurante=&abertoAgora=&page=&size=&sort=` | Busca de pratos ("Buscar Prato") |
 
 Todas as escritas (`POST`, `PUT`, `PATCH`, `DELETE`) de Restaurantes e Cardápio exigem o token de
 uma conta `LOJA` dona do restaurante, exceto `POST /api/produtos/validacao`. Veja
@@ -73,8 +75,8 @@ No cadastro (`POST`) e na atualização (`PUT`), só `complemento`, `urlImagem` 
 opcionais (no `PUT`, `pedidoMinimo` nulo ou ausente remove o mínimo). `estado` é a sigla de 2 letras
 (gravada em maiúsculas), `cep` segue `00000-000` ou `00000000`, `restauranteTelefone` tem 10 ou 11
 dígitos sem máscara (`81999990000`), `restauranteNome` tem no máximo 120 caracteres e
-`restauranteDesc` no máximo 200, `taxaEntrega`
-e `pedidoMinimo` são `>= 0` e os tempos estimados são `> 0`. O cadastro não recebe `statusRestaurante`: todo restaurante nasce `ABERTO`, e outro status
+`restauranteDesc` no máximo 200, `taxaEntrega` é `>= 500`
+(mensagem "A taxa de entrega deve ser de no mínimo R$ 5,00."), `pedidoMinimo` é `>= 0` e os tempos estimados são `> 0`. O cadastro não recebe `statusRestaurante`: todo restaurante nasce `ABERTO`, e outro status
 é definido pelo `PATCH .../status`. Em `PUT .../horarios`, cada item exige `diaSemana`,
 `horaAbertura` e `horaFechamento`.
 
@@ -120,9 +122,9 @@ alterar o enum e publicar uma nova versão.
 A busca ignora maiúsculas/minúsculas e acentos (`acai` encontra `Açaí`).
 O parâmetro `nome` procura no nome **e na descrição** (do prato ou do
 restaurante). Todos os filtros são opcionais e combináveis; `precoMin`/`precoMax`
-são em centavos e inclusivos. `entregaGratis=true` traz só restaurantes com
-`taxaEntrega` igual a `0` (`false`, só os com taxa). Em `/api/busca/itens`,
-`categoriaRestaurante`, `abertoAgora` e `entregaGratis` filtram pelo restaurante
+são em centavos e inclusivos. O antigo filtro `entregaGratis` foi removido (#130) e,
+como qualquer parâmetro desconhecido, é ignorado. Em `/api/busca/itens`,
+`categoriaRestaurante` e `abertoAgora` filtram pelo restaurante
 do item, e `categoria` continua sendo a categoria do produto. Cada item volta com o restaurante
 (`restauranteId`, `restauranteNome`, `restauranteStatus`, `restauranteAbertoAgora`), o preço e a
 disponibilidade.
@@ -159,7 +161,6 @@ curl "http://localhost:8006/api/busca/itens?nome=acai"          # ignora acentos
 curl "http://localhost:8006/api/busca/itens?disponivel=false"
 curl "http://localhost:8006/api/busca/itens?nome=pizza&precoMin=2000&precoMax=3000&sort=preco,desc"
 curl "http://localhost:8006/api/busca/restaurantes?abertoAgora=true&page=0&size=10"
-curl "http://localhost:8006/api/busca/restaurantes?entregaGratis=true"
 curl "http://localhost:8006/api/busca/itens?nome=calabresa&abertoAgora=true&categoriaRestaurante=PIZZARIA"
 ```
 

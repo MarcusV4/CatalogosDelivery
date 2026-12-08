@@ -39,11 +39,11 @@ class BuscaApiIntegrationTest {
     private static final String RESTAURANTES = """
             [
               {"restauranteId":1,"restauranteNome":"Pizzaria Exemplo","logradouro":"Rua A","cidade":"Recife",
-               "estado":"PE","statusRestaurante":"ABERTO","categoriaRestaurante":"PIZZARIA","taxaEntrega":0,
+               "estado":"PE","statusRestaurante":"ABERTO","categoriaRestaurante":"PIZZARIA","taxaEntrega":500,
                "pedidoMinimo":2000,"tempoEstimadoMin":30,"tempoEstimadoMax":45,"ownerUserId":1,"abertoAgora":true},
               {"restauranteId":2,"restauranteNome":"Açaí Exemplo","restauranteDesc":"Tigelas e cremes gelados",
                "cidade":"Olinda","estado":"PE",
-               "statusRestaurante":"FECHADO","categoriaRestaurante":"ACAI","taxaEntrega":300,
+               "statusRestaurante":"FECHADO","categoriaRestaurante":"ACAI","taxaEntrega":600,
                "tempoEstimadoMin":10,"tempoEstimadoMax":20,"ownerUserId":1,"abertoAgora":false}
             ]
             """;
@@ -126,27 +126,34 @@ class BuscaApiIntegrationTest {
     }
 
     @Test
-    void buscaPelaDescricaoEFiltraEntregaGratis() throws Exception {
+    void buscaPelaDescricao() throws Exception {
         mockMvc.perform(get("/api/busca/itens").param("nome", "cebola"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.conteudo[*].nome", contains("Pizza Calabresa")));
         mockMvc.perform(get("/api/busca/restaurantes").param("nome", "gelados"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.conteudo[*].restauranteNome", contains("Açaí Exemplo")));
+    }
+
+    /** O filtro entregaGratis saiu da API (#130): quem ainda o envia recebe a busca sem esse filtro. */
+    @Test
+    void parametroEntregaGratisAntigoEIgnorado() throws Exception {
         mockMvc.perform(get("/api/busca/restaurantes").param("entregaGratis", "true"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.conteudo[*].restauranteNome", contains("Pizzaria Exemplo")));
+                .andExpect(jsonPath("$.totalElementos").value(2));
+        mockMvc.perform(get("/api/busca/itens").param("entregaGratis", "false"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElementos").value(4));
     }
 
     @Test
     void filtraItensPelosDadosDoRestaurante() throws Exception {
         mockMvc.perform(get("/api/busca/itens")
                         .param("categoriaRestaurante", "acai")
-                        .param("abertoAgora", "false")
-                        .param("entregaGratis", "false"))
+                        .param("abertoAgora", "false"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.conteudo[*].nome", contains("Açaí 500 ml")));
-        mockMvc.perform(get("/api/busca/itens").param("abertoAgora", "true").param("entregaGratis", "true"))
+        mockMvc.perform(get("/api/busca/itens").param("abertoAgora", "true"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElementos").value(3));
     }
@@ -238,9 +245,9 @@ class BuscaApiIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.paths['/api/busca/itens'].get.parameters[*].name",
                         contains("nome", "categoria", "precoMin", "precoMax", "disponivel", "restauranteId",
-                                "categoriaRestaurante", "abertoAgora", "entregaGratis", "page", "size", "sort")))
+                                "categoriaRestaurante", "abertoAgora", "page", "size", "sort")))
                 .andExpect(jsonPath("$.paths['/api/busca/restaurantes'].get.parameters[*].name",
-                        contains("nome", "categoria", "status", "abertoAgora", "entregaGratis", "page", "size", "sort")))
+                        contains("nome", "categoria", "status", "abertoAgora", "page", "size", "sort")))
                 .andExpect(jsonPath("$.paths['/api/busca/itens'].get.responses['503']").exists());
     }
 
