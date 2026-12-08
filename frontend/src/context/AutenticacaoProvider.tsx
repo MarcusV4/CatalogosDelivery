@@ -10,7 +10,7 @@ import {
   type SessaoOAuth,
 } from '../services/oauth';
 import { concluirFluxoLogin, iniciarFluxoLogin } from '../services/oauthFlow';
-import { ContextoAutenticacao } from './autenticacaoContexto';
+import { ContextoAutenticacao, EVENTO_SAIR } from './autenticacaoContexto';
 
 export function AutenticacaoProvider({ children }: { children: ReactNode }) {
   const [sessao, setSessao] = useState<SessaoOAuth | null>(() => lerSessaoAtual());
@@ -44,6 +44,7 @@ export function AutenticacaoProvider({ children }: { children: ReactNode }) {
   const sair = useCallback(async () => {
     const sessaoParaRevogar = lerSessaoAtual();
     atualizarSessao(null);
+    window.dispatchEvent(new Event(EVENTO_SAIR));
     setErro(null);
     if (!sessaoParaRevogar) return;
 

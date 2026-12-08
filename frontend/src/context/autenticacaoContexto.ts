@@ -11,3 +11,10 @@ export interface AutenticacaoContexto {
 }
 
 export const ContextoAutenticacao = createContext<AutenticacaoContexto | null>(null);
+
+/**
+ * Disparado no `window` quando a pessoa clica em "Sair". A sacola escuta para não passar os
+ * itens de uma conta para a próxima que entrar na mesma aba. A sessão expirada não dispara:
+ * nesse caso a sacola continua, para a pessoa entrar de novo e finalizar.
+ */
+export const EVENTO_SAIR = 'auth:logout';

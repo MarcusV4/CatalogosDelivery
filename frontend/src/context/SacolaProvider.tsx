@@ -14,6 +14,7 @@ import {
   type ArmazenamentoSacola,
   type Sacola,
 } from '../utils/sacola';
+import { EVENTO_SAIR } from './autenticacaoContexto';
 import { ContextoSacola } from './sacolaContexto';
 
 interface SacolaProviderProps {
@@ -38,6 +39,14 @@ export function SacolaProvider({
   useEffect(() => {
     salvarSacola(armazenamento, sacola);
   }, [armazenamento, sacola]);
+
+  // A sacola não é de nenhuma conta: ao sair, ela é esvaziada para a próxima conta da aba não
+  // herdar os itens. Entrar não esvazia, para quem montou a sacola sem login poder finalizar.
+  useEffect(() => {
+    const aoSair = () => setSacola(null);
+    window.addEventListener(EVENTO_SAIR, aoSair);
+    return () => window.removeEventListener(EVENTO_SAIR, aoSair);
+  }, []);
 
   const adicionar = useCallback(
     (restaurante: Restaurante, produto: Produto) => {

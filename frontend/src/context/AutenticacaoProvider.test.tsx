@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AutenticacaoProvider } from './AutenticacaoProvider';
+import { EVENTO_SAIR } from './autenticacaoContexto';
 import { useAutenticacao } from '../hooks/useAutenticacao';
 import { limparSessaoAtual, type SessaoOAuth } from '../services/oauth';
 
@@ -135,6 +136,37 @@ describe('AutenticacaoProvider', () => {
       expect.anything(),
       'refresh-1',
     );
+  });
+
+  it('avisa a saída para a sacola ser esvaziada', async () => {
+    const aoSair = vi.fn();
+    window.addEventListener(EVENTO_SAIR, aoSair);
+    mocks.concluirFluxoLogin.mockResolvedValue({ sessao: sessaoBase, returnTo: '/' });
+    mocks.revogarRefreshToken.mockResolvedValue(undefined);
+    renderProvider();
+    fireEvent.click(screen.getByRole('button', { name: 'Concluir callback' }));
+    await waitFor(() => expect(screen.getByLabelText('Token').textContent).toBe('access-1'));
+    expect(aoSair).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sair' }));
+
+    await waitFor(() => expect(aoSair).toHaveBeenCalledOnce());
+    window.removeEventListener(EVENTO_SAIR, aoSair);
+  });
+
+  it('não avisa a saída quando a sessão expira', async () => {
+    const aoSair = vi.fn();
+    window.addEventListener(EVENTO_SAIR, aoSair);
+    mocks.concluirFluxoLogin.mockResolvedValue({ sessao: sessaoBase, returnTo: '/' });
+    renderProvider();
+    fireEvent.click(screen.getByRole('button', { name: 'Concluir callback' }));
+    await waitFor(() => expect(screen.getByLabelText('Token').textContent).toBe('access-1'));
+
+    act(() => window.dispatchEvent(new Event('auth:unauthorized')));
+
+    expect(screen.getByLabelText('Token').textContent).toBe('sem token');
+    expect(aoSair).not.toHaveBeenCalled();
+    window.removeEventListener(EVENTO_SAIR, aoSair);
   });
 
   it('limpa a sessão local e informa quando o serviço falha no logout', async () => {

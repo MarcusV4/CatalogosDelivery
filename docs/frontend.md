@@ -239,7 +239,9 @@ para o [Checkout simulado](integracao-checkout.md#checkout-simulado-compose-loca
 
 - **Onde fica:** `utils/sacola.ts` tem as funções puras (adicionar, quantidade, subtotal, mínimo,
   total) e o `SacolaProvider`/`useSacola` guarda o resultado no `sessionStorage`. Assim a sacola
-  continua depois do redirecionamento do login e de um recarregamento, mas some ao fechar a aba.
+  continua depois do redirecionamento do login e de um recarregamento, mas some ao fechar a aba
+  e ao clicar em **Sair**, para a próxima conta da aba não herdar os itens (a sessão expirada
+  não esvazia a sacola).
   Os tokens continuam só na memória ([ADR 0011](adr/0011-front-spa-sessao-em-memoria.md)).
 - **Um restaurante por sacola:** adicionar um item de outro restaurante pergunta (com
   `window.confirm`, como a exclusão do painel) se deve esvaziar a sacola e começar uma nova.

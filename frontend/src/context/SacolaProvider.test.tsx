@@ -7,6 +7,7 @@ import { useSacola } from '../hooks/useSacola';
 import type { Produto } from '../services/cardapio';
 import type { Restaurante } from '../services/restaurantes';
 import { CHAVE_SACOLA, lerSacola } from '../utils/sacola';
+import { EVENTO_SAIR } from './autenticacaoContexto';
 import { SacolaProvider } from './SacolaProvider';
 
 const CANTINA = {
@@ -113,6 +114,18 @@ describe('SacolaProvider', () => {
     act(() => void sacolaAtual().adicionar(CANTINA, PIZZA));
     act(() => sacolaAtual().esvaziar());
     expect(sacolaAtual().sacola).toBeNull();
+  });
+
+  it('esvazia a sacola quando a pessoa sai da conta', () => {
+    montar();
+    act(() => void sacolaAtual().adicionar(CANTINA, PIZZA));
+    expect(window.sessionStorage.getItem(CHAVE_SACOLA)).not.toBeNull();
+
+    act(() => void window.dispatchEvent(new Event(EVENTO_SAIR)));
+
+    expect(sacolaAtual().sacola).toBeNull();
+    expect(screen.getByText('0 itens')).toBeTruthy();
+    expect(window.sessionStorage.getItem(CHAVE_SACOLA)).toBeNull();
   });
 
   it('usa o window.confirm por padrão', () => {
