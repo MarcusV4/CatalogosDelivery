@@ -24,6 +24,8 @@ import { FormularioHorarios } from './FormularioHorarios';
 import { FormularioRestaurante } from './FormularioRestaurante';
 import './styles.css';
 
+const STATUS_OPERACIONAIS = ['ABERTO', 'FECHADO'] as const;
+
 /** Painel da conta LOJA para cadastrar e administrar seus restaurantes. */
 export function PainelRestaurantes() {
   useTituloPagina('Meus restaurantes');
@@ -82,7 +84,7 @@ function ConteudoPainel({
   errosStatus: Record<number, string>;
   setErrosStatus: Dispatch<SetStateAction<Record<number, string>>>;
 }) {
-  const { restaurantes, criar, atualizar, status } = useRestaurantesAdmin(usuarioId);
+  const { restaurantes, criar, atualizar, status, excluir } = useRestaurantesAdmin(usuarioId);
   const salvandoDados = criar.isPending || atualizar.isPending;
 
   const [sugestaoRestaurante, setSugestaoRestaurante] = useState<
@@ -176,6 +178,24 @@ function ConteudoPainel({
     );
   };
 
+  const solicitarExclusao = (restaurante: Restaurante) => {
+    const { restauranteId, restauranteNome } = restaurante;
+    if (
+      !window.confirm(
+        `Excluir “${restauranteNome}”? O restaurante sairá da vitrine e da Busca e não poderá ser reativado pelo painel. O cardápio será preservado.`,
+      )
+    ) {
+      return;
+    }
+
+    excluir.mutate(restauranteId, {
+      onSuccess: () => {
+        if (restauranteEditando?.restauranteId === restauranteId) fecharEdicao();
+        if (horariosDoRestaurante?.restauranteId === restauranteId) setHorariosDoRestaurante(null);
+      },
+    });
+  };
+
   return (
     <section className="painel-restaurantes">
       <header className="painel-cardapio__cabecalho">
@@ -215,7 +235,10 @@ function ConteudoPainel({
         <FormularioRestaurante
           key={restauranteEditando.restauranteId}
           restaurante={restauranteEditando}
-          salvando={atualizar.isPending}
+          salvando={
+            atualizar.isPending ||
+            (excluir.isPending && excluir.variables === restauranteEditando.restauranteId)
+          }
           erro={atualizar.error ? mensagemDoErroAoSalvar(atualizar.error) : null}
           aoSalvar={salvarEdicao}
           aoCancelar={fecharEdicao}
@@ -263,14 +286,14 @@ function ConteudoPainel({
                     tamanho="pequeno"
                     variante="contorno"
                     onClick={() => abrirEdicao(restaurante)}
-                    disabled={carregandoSugestao}
+                    disabled={carregandoSugestao || excluir.isPending}
                   >
                     Editar dados
                   </Botao>
                   <Botao
                     tamanho="pequeno"
                     variante="contorno"
-                    disabled={carregandoSugestao}
+                    disabled={carregandoSugestao || excluir.isPending}
                     onClick={() => {
                       setMostrarCadastro(false);
                       setRestauranteEditando(null);
@@ -289,13 +312,27 @@ function ConteudoPainel({
                   >
                     Gerenciar cardápio
                   </Link>
+                  <Botao
+                    tamanho="pequeno"
+                    variante="contorno"
+                    disabled={excluir.isPending || status.isPending || atualizar.isPending}
+                    onClick={() => solicitarExclusao(restaurante)}
+                    aria-label={`Excluir restaurante ${restaurante.restauranteNome}`}
+                  >
+                    Excluir restaurante
+                  </Botao>
                 </div>
+                {excluir.error && excluir.variables === restaurante.restauranteId ? (
+                  <p role="alert" className="painel-restaurantes__erro">
+                    {mensagemDoErroAoSalvar(excluir.error)}
+                  </p>
+                ) : null}
                 <div className="painel-restaurantes__status-form">
                   <label htmlFor={`status-${restaurante.restauranteId}`}>Status</label>
                   <select
                     id={`status-${restaurante.restauranteId}`}
                     value={restaurante.statusRestaurante}
-                    disabled={status.isPending}
+                    disabled={status.isPending || excluir.isPending}
                     onChange={(evento) => {
                       const valor = evento.target.value as StatusRestaurante;
                       setErrosStatus((atuais) => ({ ...atuais, [restaurante.restauranteId]: '' }));
@@ -311,9 +348,9 @@ function ConteudoPainel({
                       );
                     }}
                   >
-                    {Object.entries(ROTULOS_STATUS_RESTAURANTE).map(([valor, rotulo]) => (
+                    {STATUS_OPERACIONAIS.map((valor) => (
                       <option key={valor} value={valor}>
-                        {rotulo}
+                        {ROTULOS_STATUS_RESTAURANTE[valor]}
                       </option>
                     ))}
                   </select>
