@@ -1,9 +1,12 @@
 import type { Restaurante } from '../services/restaurantes';
 import { formatarPreco } from './preco';
 
-/** `"Entrega grátis"` ou `"Entrega R$ 5,50"` (taxa em centavos). */
+/** Menor taxa de entrega aceita pelo back (#130): R$ 5,00, o frete fixo da Logística. */
+export const TAXA_ENTREGA_MINIMA_CENTAVOS = 500;
+
+/** `"Entrega R$ 5,50"` (taxa em centavos). */
 export function textoEntrega({ taxaEntrega }: Pick<Restaurante, 'taxaEntrega'>): string {
-  return taxaEntrega === 0 ? 'Entrega grátis' : `Entrega ${formatarPreco(taxaEntrega)}`;
+  return `Entrega ${formatarPreco(taxaEntrega)}`;
 }
 
 /** `"Pedido mínimo R$ 20,00"`, ou `null` quando o restaurante não exige valor mínimo. */

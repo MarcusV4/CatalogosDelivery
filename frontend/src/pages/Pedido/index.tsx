@@ -146,7 +146,7 @@ function ResumoPedido({ pedido }: { pedido: PedidoCheckout }) {
           {taxa !== undefined ? (
             <div>
               <dt>Taxa de entrega</dt>
-              <dd>{taxa === 0 ? 'Grátis' : formatarPreco(taxa)}</dd>
+              <dd>{formatarPreco(taxa)}</dd>
             </div>
           ) : null}
           <div className="pedido__total">

@@ -24,7 +24,7 @@ const PEDIDO: PedidoCheckout = {
   ],
   subtotal_centavos: 5180,
   desconto_centavos: 777,
-  taxa_entrega_centavos: 0,
+  taxa_entrega_centavos: 500,
   codigo_cupom: 'PRIMEIRA',
   metodo: 'pix',
   criado_em: '2026-12-07T20:10:25.123Z',
@@ -119,7 +119,7 @@ describe('PaginaPedido', () => {
     expect(screen.getByText('2× Pizza')).toBeTruthy();
     expect(valorDe('Subtotal')).toBe('R$ 51,80');
     expect(valorDe('Desconto (PRIMEIRA)')).toBe('− R$ 7,77');
-    expect(valorDe('Taxa de entrega')).toBe('Grátis');
+    expect(valorDe('Taxa de entrega')).toBe('R$ 5,00');
     expect(valorDe('Total')).toBe('R$ 56,82');
     expect(valorDe('Pagamento')).toBe('Pix');
     const chamada = fetchFalso.mock.calls.find(([url]) => String(url).startsWith(CHECKOUT));

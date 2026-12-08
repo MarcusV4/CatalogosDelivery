@@ -139,11 +139,7 @@ function ConteudoSacola({ sacola }: { sacola: Sacola }) {
           ) : null}
           <div>
             <dt>Taxa de entrega</dt>
-            <dd>
-              {dadosRestaurante.taxaEntregaCentavos === 0
-                ? 'Grátis'
-                : formatarPreco(dadosRestaurante.taxaEntregaCentavos)}
-            </dd>
+            <dd>{formatarPreco(dadosRestaurante.taxaEntregaCentavos)}</dd>
           </div>
           <div className="sacola__total">
             <dt>Total</dt>

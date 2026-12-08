@@ -74,15 +74,11 @@ export function Home() {
           <BarraFiltros
             categoria={filtros.categoria}
             abertoAgora={filtros.abertoAgora}
-            entregaGratis={filtros.entregaGratis}
             disponivel={filtros.disponivel}
             podeLimpar={temFiltros(filtros)}
             aoEscolherCategoria={(categoria) => aplicar(comFiltro(filtros, { categoria }))}
             aoAlternarAbertoAgora={() =>
               aplicar(comFiltro(filtros, { abertoAgora: !filtros.abertoAgora }))
-            }
-            aoAlternarEntregaGratis={() =>
-              aplicar(comFiltro(filtros, { entregaGratis: !filtros.entregaGratis }))
             }
             aoAlternarDisponivel={
               filtros.aba === 'pratos'

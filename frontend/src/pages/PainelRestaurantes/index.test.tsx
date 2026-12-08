@@ -262,7 +262,7 @@ describe('PainelRestaurantes', () => {
       'restaurante-cidade': 'Recife',
       'restaurante-estado': 'PE',
       'restaurante-cep': '50000-000',
-      'restaurante-taxa': '4,50',
+      'restaurante-taxa': '5,50',
       'restaurante-tempo-min': '20',
       'restaurante-tempo-max': '40',
     };
@@ -335,7 +335,7 @@ describe('PainelRestaurantes', () => {
     expect(JSON.parse(String(chamada?.[1]?.body))).toMatchObject({
       restauranteNome: 'Bistrô do Recife',
       estado: 'PE',
-      taxaEntrega: 450,
+      taxaEntrega: 550,
       pedidoMinimo: null,
       categoriaRestaurante: 'COMIDA_REGIONAL',
     });
@@ -358,7 +358,7 @@ describe('PainelRestaurantes', () => {
       'restaurante-cidade': 'Recife',
       'restaurante-estado': 'PE',
       'restaurante-cep': '50000-000',
-      'restaurante-taxa': '4,50',
+      'restaurante-taxa': '5,50',
       'restaurante-tempo-min': '20',
       'restaurante-tempo-max': '40',
     };
@@ -388,7 +388,7 @@ describe('PainelRestaurantes', () => {
       'restaurante-cidade': 'Recife',
       'restaurante-estado': 'PE',
       'restaurante-cep': '50000-000',
-      'restaurante-taxa': '4,50',
+      'restaurante-taxa': '5,50',
       'restaurante-tempo-min': '20',
       'restaurante-tempo-max': '40',
     };
