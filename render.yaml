@@ -147,9 +147,9 @@ services:
   - key: VITE_API_RESTAURANTES_URL
     value: "https://catalogo-restaurantes.onrender.com"
   - key: VITE_API_CARRINHO_URL
-    value: "https://catalogo-checkout-mock.onrender.com"
+    value: "https://carrinho-cw71.onrender.com"
   - key: VITE_API_PEDIDOS_URL
-    value: "https://catalogo-checkout-mock.onrender.com"
+    value: "https://pedidos-s7yv.onrender.com"
   - key: NODE_VERSION
     value: "24"
   buildCommand: npm ci && npm run build
