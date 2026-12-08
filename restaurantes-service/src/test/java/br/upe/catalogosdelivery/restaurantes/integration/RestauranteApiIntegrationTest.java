@@ -55,7 +55,7 @@ class RestauranteApiIntegrationTest {
     private static final String PAYLOAD_VALIDO = """
             {"restauranteNome":"Teste","restauranteDesc":"Descrição","logradouro":"Rua A","numero":"1",
              "bairro":"Centro","cidade":"Recife","estado":"PE","cep":"50000-000",
-             "restauranteTelefone":"81999990000","taxaEntrega":0,"tempoEstimadoMin":20,"tempoEstimadoMax":40,
+             "restauranteTelefone":"81999990000","taxaEntrega":500,"tempoEstimadoMin":20,"tempoEstimadoMax":40,
              "categoriaRestaurante":"PIZZARIA"}
             """;
 
@@ -227,12 +227,12 @@ class RestauranteApiIntegrationTest {
     void cadastroComCamposInvalidosRetorna400ENaoSalva() throws Exception {
         String invalido = PAYLOAD_VALIDO
                 .replace("\"cep\":\"50000-000\"", "\"cep\":\"123\"")
-                .replace("\"taxaEntrega\":0", "\"taxaEntrega\":-1");
+                .replace("\"taxaEntrega\":500", "\"taxaEntrega\":499");
         mockMvc.perform(post("/api/restaurantes").contentType("application/json").content(invalido))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value(org.hamcrest.Matchers.allOf(
                         org.hamcrest.Matchers.containsString("cep: CEP inválido"),
-                        org.hamcrest.Matchers.containsString("taxaEntrega: A taxa de entrega não pode ser negativa."))));
+                        org.hamcrest.Matchers.containsString("taxaEntrega: A taxa de entrega deve ser de no mínimo R$ 5,00."))));
         mockMvc.perform(get("/api/restaurantes"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.cep == '123')]").isEmpty());

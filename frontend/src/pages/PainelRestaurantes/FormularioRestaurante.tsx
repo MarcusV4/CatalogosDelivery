@@ -7,7 +7,9 @@ import {
   type Restaurante,
 } from '../../services/restaurantes';
 import { TAMANHO_MAXIMO_NOME } from '../../utils/limitesTexto';
+import { formatarPreco } from '../../utils/preco';
 import { centavosParaReais, reaisParaCentavos } from '../../utils/precoEntrada';
+import { TAXA_ENTREGA_MINIMA_CENTAVOS } from '../../utils/restaurante';
 import { ROTULOS_CATEGORIA_RESTAURANTE } from '../../utils/rotulos';
 
 interface FormularioRestauranteProps {
@@ -123,6 +125,12 @@ export function FormularioRestaurante({
     }
     if (taxaEntrega === null) {
       setErroLocal('Informe uma taxa válida, em reais, como 5,50.');
+      return;
+    }
+    if (taxaEntrega < TAXA_ENTREGA_MINIMA_CENTAVOS) {
+      setErroLocal(
+        `A taxa de entrega deve ser de no mínimo ${formatarPreco(TAXA_ENTREGA_MINIMA_CENTAVOS)}.`,
+      );
       return;
     }
     if (!pedidoMinimoVazio && pedidoMinimo === null) {
@@ -302,11 +310,15 @@ export function FormularioRestaurante({
             id="restaurante-taxa"
             inputMode="decimal"
             placeholder="5,50"
+            aria-describedby="restaurante-taxa-ajuda"
             value={campos.taxaEntrega}
             required
             disabled={salvando}
             onChange={(e) => alterar('taxaEntrega', e.target.value)}
           />
+          <small id="restaurante-taxa-ajuda" className="mudo pequeno">
+            Mínimo {formatarPreco(TAXA_ENTREGA_MINIMA_CENTAVOS)}.
+          </small>
         </div>
         <div className="campo">
           <label htmlFor="restaurante-pedido-minimo">Pedido mínimo (R$, opcional)</label>

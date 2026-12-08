@@ -54,8 +54,7 @@ o que vendem, por quanto, e eles estão abertos agora?* Esse é o domínio do Ca
 **Dores que o Catálogo resolve.**
 
 - **O cliente encontra onde pedir:** busca por nome e categoria, filtra os restaurantes **abertos
-  agora** (calculado pelos horários, no fuso de Recife) e com **entrega grátis**, e **compara taxa e
-  tempo de entrega**; também acha um prato em vários restaurantes, filtrando por preço.
+  agora** (calculado pelos horários, no fuso de Recife) e **compara taxa e tempo de entrega**; também acha um prato em vários restaurantes, filtrando por preço.
 - **A loja mantém o cardápio atualizado sozinha:** altera preços, marca um item como indisponível
   quando acaba e muda o status do restaurante, e a busca reflete na hora. Só a conta dona do
   restaurante consegue alterá-lo.
@@ -212,8 +211,8 @@ Se um serviço cair, quem depende dele **continua no ar** e responde com o forma
 **Resposta parcial na busca de itens.** Sem o serviço de Restaurantes, `/api/busca/itens` continua
 funcionando: os itens voltam apenas sem `restauranteNome`, `restauranteStatus` e
 `restauranteAbertoAgora`. Com o serviço no ar, itens de restaurantes que não existem mais são
-descartados. A exceção são os filtros que dependem do restaurante (`categoriaRestaurante`,
-`abertoAgora` e `entregaGratis`): sem o serviço não há como aplicá-los, e a busca responde `503`.
+descartados. A exceção são os filtros que dependem do restaurante (`categoriaRestaurante`
+e `abertoAgora`): sem o serviço não há como aplicá-los, e a busca responde `503`.
 
 ### Logs de integração
 
@@ -295,7 +294,7 @@ No Swagger UI, abra uma rota e use **Try it out**. As escritas aparecem com cade
 No Compose local, o contêiner `seed` espera Restaurantes e Cardápio ficarem saudáveis e cadastra,
 pelas APIs, 14 restaurantes e 16 produtos com categorias, horários e imagens para a demonstração.
 A busca encontra 13 restaurantes, pois omite o **Restaurante Desativado Exemplo**. O **Café Sem
-Cardápio** retorna uma lista vazia, a **Hamburgueria do Porto** tem frete grátis e a **Marmitaria
+Cardápio** retorna uma lista vazia, todos cobram a taxa de entrega mínima de R$ 5,00 e a **Marmitaria
 da Praça** abre das 11h às 14h. Dois exemplos:
 
 | Restaurante | Cidade | Status | Categoria | Produtos |
@@ -338,7 +337,7 @@ Mais exemplos, inclusive de escrita com token, em [`docs/api.md`](docs/api.md#ex
    um prato e validá-lo no Checkout. O ambiente local traz tokens fictícios exclusivos do modo
    `mock`. Depois, **Respostas de erro** demonstra 401, 403, 404 e 400.
 5. Rode **Paginação e estados da seed local** para conferir a segunda página com 12 itens por
-   página, o filtro de entrega grátis, o restaurante desativado e o cardápio vazio.
+   página, o filtro "abertos agora", o restaurante desativado e o cardápio vazio.
    **Demais rotas** usa a loja cadastrada durante a demo e a desativa ao final.
 
 Para usar o Render, importe o [ambiente producao](docs/postman/producao.postman_environment.json).
@@ -444,7 +443,7 @@ Situação em relação ao que foi entregue: ✅ atendido, ⚠️ atendido em pa
 | RF10 | Gerenciamento de categorias | Cadastrar, consultar e associar categorias aos itens do cardápio | ⚠️ As categorias são fixas (enum): são consultadas e associadas aos itens, mas não cadastradas pela API |
 | RF11 | Busca de restaurantes | Buscar restaurantes por critérios de pesquisa | ✅ |
 | RF12 | Busca de itens | Buscar itens do cardápio | ✅ |
-| RF13 | Filtragem do catálogo | Filtrar restaurantes e itens por categoria, status, disponibilidade e faixa de preço | ✅ Também "aberto agora" e "entrega grátis" |
+| RF13 | Filtragem do catálogo | Filtrar restaurantes e itens por categoria, status, disponibilidade e faixa de preço | ✅ Também "aberto agora" |
 | RF14 | Consulta de cardápio por restaurante | Consultar o cardápio completo de um restaurante | ✅ |
 | RF15 | Disponibilização dos dados do catálogo | Disponibilizar restaurantes, cardápios e itens por APIs para os demais serviços | ✅ |
 | RF16 | Validação de propriedade | Verificar se o usuário autenticado é proprietário do restaurante antes das operações de gerenciamento | ✅ |

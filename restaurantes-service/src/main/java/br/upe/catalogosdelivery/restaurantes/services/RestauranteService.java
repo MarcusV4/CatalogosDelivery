@@ -227,9 +227,12 @@ public class RestauranteService {
         if (nome == null || nome.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Informe restauranteNome.");
         }
-        if (taxa == null || taxa < 0 || tempoMin != null && tempoMin < 0 || tempoMax != null && tempoMax < 0
+        if (taxa == null || taxa < RestauranteDTO.TAXA_ENTREGA_MINIMA_CENTAVOS) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, RestauranteDTO.MENSAGEM_TAXA_ENTREGA_MINIMA);
+        }
+        if (tempoMin != null && tempoMin < 0 || tempoMax != null && tempoMax < 0
                 || tempoMin != null && tempoMax != null && tempoMin > tempoMax) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Taxa ou tempo estimado inválido.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tempo estimado inválido.");
         }
         if (pedidoMinimo != null && pedidoMinimo < 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O pedido mínimo não pode ser negativo.");

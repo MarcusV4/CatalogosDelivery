@@ -64,8 +64,7 @@ public class BuscaService {
         List<RestauranteDTO> resultado = restauranteClient.listarRestaurantes().stream()
                 .filter(r -> contemEmAlgum(filtro.nome(), r.restauranteNome(), r.restauranteDesc()))
                 .filter(r -> igual(r.statusRestaurante(), filtro.status()))
-                .filter(r -> atendeFiltrosDeRestaurante(r, filtro.categoria(), filtro.abertoAgora(),
-                        filtro.entregaGratis()))
+                .filter(r -> atendeFiltrosDeRestaurante(r, filtro.categoria(), filtro.abertoAgora()))
                 .sorted(ordem)
                 .toList();
         return PaginaDTO.de(resultado, pagina, tamanho);
@@ -107,20 +106,13 @@ public class BuscaService {
     }
 
     private static boolean restauranteDoItemAtende(RestauranteDTO r, FiltroItens filtro) {
-        return r != null && atendeFiltrosDeRestaurante(r, filtro.categoriaRestaurante(), filtro.abertoAgora(),
-                filtro.entregaGratis());
+        return r != null && atendeFiltrosDeRestaurante(r, filtro.categoriaRestaurante(), filtro.abertoAgora());
     }
 
     /** Filtros comuns às duas rotas que olham o restaurante; parâmetros nulos não filtram. */
-    private static boolean atendeFiltrosDeRestaurante(RestauranteDTO r, String categoria, Boolean abertoAgora,
-                                                      Boolean entregaGratis) {
+    private static boolean atendeFiltrosDeRestaurante(RestauranteDTO r, String categoria, Boolean abertoAgora) {
         return igual(r.categoriaRestaurante(), categoria)
-                && (abertoAgora == null || abertoAgora == Boolean.TRUE.equals(r.abertoAgora()))
-                && (entregaGratis == null || entregaGratis == temEntregaGratis(r));
-    }
-
-    private static boolean temEntregaGratis(RestauranteDTO r) {
-        return r.taxaEntrega() != null && r.taxaEntrega() == 0;
+                && (abertoAgora == null || abertoAgora == Boolean.TRUE.equals(r.abertoAgora()));
     }
 
     /**

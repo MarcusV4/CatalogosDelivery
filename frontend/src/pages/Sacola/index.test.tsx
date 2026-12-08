@@ -245,11 +245,11 @@ describe('PaginaSacola', () => {
   });
 
   it('usa a taxa atual do restaurante e mostra quando ele está fechado', async () => {
-    restaurante = { ...CANTINA, taxaEntrega: 0, abertoAgora: false };
+    restaurante = { ...CANTINA, taxaEntrega: 650, abertoAgora: false };
     abrir();
 
     expect(await screen.findByText(/O restaurante está fechado agora/)).toBeTruthy();
-    expect(valorDe('Taxa de entrega')).toBe('Grátis');
+    expect(valorDe('Taxa de entrega')).toBe('R$ 6,50');
   });
 
   it('avisa quanto falta para o pedido mínimo', async () => {

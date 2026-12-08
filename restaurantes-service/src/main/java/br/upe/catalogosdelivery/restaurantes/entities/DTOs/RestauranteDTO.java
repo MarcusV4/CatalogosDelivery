@@ -47,9 +47,9 @@ public record RestauranteDTO(
         @Pattern(regexp = "^\\d{10,11}$", message = "Telefone inválido. Informe DDD e número, só dígitos, como 81999990000.")
         String restauranteTelefone,
 
-        @Schema(description = "Taxa fixa informada pelo restaurante, em centavos; não é cálculo de frete", example = "550", minimum = "0", requiredMode = Schema.RequiredMode.REQUIRED)
+        @Schema(description = "Taxa fixa informada pelo restaurante, em centavos, de no mínimo R$ 5,00 (500); não é cálculo de frete", example = "550", minimum = "500", requiredMode = Schema.RequiredMode.REQUIRED)
         @NotNull(message = "A taxa de entrega deve ser informada.")
-        @PositiveOrZero(message = "A taxa de entrega não pode ser negativa.")
+        @Min(value = RestauranteDTO.TAXA_ENTREGA_MINIMA_CENTAVOS, message = RestauranteDTO.MENSAGEM_TAXA_ENTREGA_MINIMA)
         Long taxaEntrega,
 
         @Schema(description = "Valor mínimo do pedido, em centavos, sem a taxa de entrega. Opcional: nulo quando não há mínimo", example = "2000", minimum = "0")
@@ -73,6 +73,9 @@ public record RestauranteDTO(
     public static final int TAMANHO_MAXIMO_NOME = 120;
     public static final String MENSAGEM_NOME_LONGO = "O nome do restaurante deve ter no máximo {max} caracteres.";
     public static final int TAMANHO_MAXIMO_DESCRICAO = 200;
+    /** R$ 5,00, o frete fixo da Logística: não há entrega grátis (#130). */
+    public static final long TAXA_ENTREGA_MINIMA_CENTAVOS = 500;
+    public static final String MENSAGEM_TAXA_ENTREGA_MINIMA = "A taxa de entrega deve ser de no mínimo R$ 5,00.";
     public static final String MENSAGEM_DESCRICAO_LONGA =
             "A descrição do restaurante deve ter no máximo {max} caracteres.";
 }

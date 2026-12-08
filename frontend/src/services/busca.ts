@@ -63,8 +63,6 @@ export interface ParametrosBuscaRestaurantes extends Paginacao {
   categoria?: CategoriaRestaurante;
   /** Só `true`: `false` significaria "só os fechados agora". */
   abertoAgora?: true;
-  /** Só `true`: `false` significaria "só com taxa de entrega". */
-  entregaGratis?: true;
   sort?: SortRestaurantes;
 }
 
@@ -73,8 +71,6 @@ export interface ParametrosBuscaItens extends Paginacao {
   nome?: string;
   categoriaRestaurante?: CategoriaRestaurante;
   abertoAgora?: true;
-  /** Só `true`: filtro do restaurante do item. */
-  entregaGratis?: true;
   precoMin?: number;
   precoMax?: number;
   /** Só `true`: `false` significaria "só os indisponíveis". */

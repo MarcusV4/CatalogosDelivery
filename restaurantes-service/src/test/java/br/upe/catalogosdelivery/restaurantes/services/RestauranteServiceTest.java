@@ -86,6 +86,20 @@ class RestauranteServiceTest {
     }
 
     @Test
+    void cadastroComTaxaAbaixoDoMinimoRetorna400SemSalvar() {
+        RestauranteDTO dto = new RestauranteDTO("Pizzaria", null, null, null, null, null, "Recife", "PE",
+                null, null, 499L, null, null, null, null, CategoriaRestaurante.PIZZARIA);
+        logadoComo(DONO);
+
+        ResponseStatusException e = assertThrows(ResponseStatusException.class,
+                () -> restauranteService.cadastrarRestaurante(dto));
+
+        assertEquals(HttpStatus.BAD_REQUEST, e.getStatusCode());
+        assertEquals("A taxa de entrega deve ser de no mínimo R$ 5,00.", e.getReason());
+        verify(restauranteRepo, never()).save(any());
+    }
+
+    @Test
     void cadastroComPedidoMinimoNegativoRetorna400SemSalvar() {
         RestauranteDTO dto = new RestauranteDTO("Pizzaria", null, null, null, null, null, "Recife", "PE",
                 null, null, 500L, -1L, null, null, null, CategoriaRestaurante.PIZZARIA);
@@ -351,7 +365,7 @@ class RestauranteServiceTest {
         logadoComo(DONO);
         when(restauranteRepo.findById(1L)).thenReturn(Optional.of(restaurante(1L, DONO, StatusRestaurante.ABERTO)));
         AtualizarRestauranteDTO dto = new AtualizarRestauranteDTO(" ", null, null, null, null, null, "Recife", "PE",
-                null, null, 0L, null, null, null, null, CategoriaRestaurante.PIZZARIA);
+                null, null, 500L, null, null, null, null, CategoriaRestaurante.PIZZARIA);
         assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class,
                 () -> restauranteService.atualizarRestaurante(1L, dto)).getStatusCode());
         verify(restauranteRepo, never()).save(any());
@@ -423,7 +437,7 @@ class RestauranteServiceTest {
 
     private static Stream<Arguments> operacoesPorId() {
         AtualizarRestauranteDTO dadosValidos = new AtualizarRestauranteDTO("Nome", "Descrição", "Rua A", "10",
-                null, "Centro", "Recife", "PE", "50000-000", "81999990000", 0L, null, 20, 30, null,
+                null, "Centro", "Recife", "PE", "50000-000", "81999990000", 500L, null, 20, 30, null,
                 CategoriaRestaurante.PIZZARIA);
         return Stream.of(
                 Arguments.of("buscarRestaurante",
@@ -526,7 +540,7 @@ class RestauranteServiceTest {
 
     private AtualizarRestauranteDTO atualizarComPedidoMinimo(Long pedidoMinimo) {
         return new AtualizarRestauranteDTO("Nome", null, null, null, null, null, "Recife", "PE", null, null,
-                0L, pedidoMinimo, null, null, null, CategoriaRestaurante.PIZZARIA);
+                500L, pedidoMinimo, null, null, null, CategoriaRestaurante.PIZZARIA);
     }
 
     private HorarioFuncionamento horario(DiaSemana dia, String inicio, String fim, Restaurante restaurante) {

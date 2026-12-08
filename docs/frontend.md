@@ -127,8 +127,10 @@ O painel mostra a mensagem recebida quando a API recusa a exclusão. Em caso de 
 erro 5xx, reabra o painel para conferir a lista antes de repetir a exclusão.
 
 O cadastro pré-preenche os dados comerciais com a `Loja` do Perfis quando
-`VITE_API_PERFIS_URL` está definida. O formulário salva os dados que a loja confirma e mostra
-as mensagens `400` e `403` recebidas da API.
+`VITE_API_PERFIS_URL` está definida. A taxa de entrega é digitada em reais e precisa ser de no
+mínimo R$ 5,00 (`TAXA_ENTREGA_MINIMA_CENTAVOS` em `utils/restaurante.ts`, a mesma regra do back):
+um valor menor mostra a mensagem no formulário e não chama a API. O formulário salva os dados que
+a loja confirma e mostra as mensagens `400` e `403` recebidas da API.
 
 **Painel do cardápio.** O preço é digitado em reais e convertido para centavos antes de enviar à
 API.
@@ -142,7 +144,6 @@ Cada cartão (restaurante ou prato) abre a página do restaurante.
 | Campo de busca (nome) | `nome` | `nome` | `nome` |
 | Cartão de categoria do restaurante | `categoria` | `categoria` | `categoriaRestaurante` |
 | "Abertos agora" | `abertoAgora=true` | `abertoAgora=true` | `abertoAgora=true` |
-| "Entrega grátis" | `entregaGratis=true` | `entregaGratis=true` | `entregaGratis=true` |
 | "Só disponíveis", só na aba Pratos | `disponivel=true` | — | `disponivel=true` |
 | "Ordenar por: Menor taxa de entrega" (Restaurantes) | `ordem=taxa` | `sort=taxaEntrega,asc` | — |
 | "Ordenar por: Menor tempo de entrega" (Restaurantes) | `ordem=tempo` | `sort=tempoEstimado,asc` | — |
@@ -152,15 +153,16 @@ Cada cartão (restaurante ou prato) abre a página do restaurante.
 | Página | `pagina` (começa em 1) | `page = pagina − 1`, `size=12` | igual |
 
 - **Filtros na URL:** o link pode ser compartilhado e o "voltar" do navegador funciona.
-  Valores inválidos na URL são ignorados, para não gerar `400`. "Abertos agora", "Entrega
-  grátis" e "Só disponíveis" desligados omitem o parâmetro (a API trataria `false` como "só
-  os fechados", "só com taxa" e "só os indisponíveis").
+  Valores inválidos na URL são ignorados, para não gerar `400`, assim como o antigo
+  `entregaGratis` (a entrega grátis deixou de existir, veja a #130). "Abertos agora" e "Só
+  disponíveis" desligados omitem o parâmetro (a API trataria `false` como "só os fechados" e
+  "só os indisponíveis").
 - **Busca por nome:** aplicada 400 ms depois da última tecla (ou na hora, com Enter), sem
   criar uma entrada no histórico por tecla. Ignora acentos e maiúsculas, como a API.
 - **Preço:** digitado em reais (`25`, `25,90` ou `25.90`) e convertido para centavos inteiros
   sem ponto flutuante. Limites incluídos. Valor inválido ou "De" maior que "Até" mostra a
   mensagem no campo e não chama a API. Ao voltar para a aba Restaurantes, a faixa e "Só
-  disponíveis" são limpos; o termo, a categoria, "Abertos agora" e "Entrega grátis" continuam.
+  disponíveis" são limpos; o termo, a categoria e "Abertos agora" continuam.
 - **Ordenação:** "Ordenar por" fica na linha dos filtros rápidos no computador e abaixo deles no celular.
   As opções variam por aba. A ordem padrão é "Nome (A–Z)", que não
   envia `sort`. A URL guarda uma chave do front (`ordem`), e uma chave inválida ou de outra
@@ -171,8 +173,8 @@ Cada cartão (restaurante ou prato) abre a página do restaurante.
   Uma página além da última (por exemplo, num link antigo) leva para a última.
 - **Estados:** carregando; lista vazia com "Limpar filtros"; Busca fora do ar, ou `503`
   por Restaurantes/Cardápio fora do ar, mostram "A busca está indisponível no momento."
-  com "Tentar de novo", sem detalhes técnicos. Em Pratos, um `503` com categoria, "Abertos
-  agora" ou "Entrega grátis" avisa que esses filtros podem estar indisponíveis, porque dependem
+  com "Tentar de novo", sem detalhes técnicos. Em Pratos, um `503` com categoria ou "Abertos
+  agora" avisa que esses filtros podem estar indisponíveis, porque dependem
   do Restaurantes (o Cardápio fora do ar responde o mesmo `503`). "Buscar sem esses filtros"
   remove só eles, e o resto da busca continua; se o erro persistir, aparece a mensagem comum,
   sem repetir a oferta. Se a Busca devolver pratos sem
@@ -241,7 +243,7 @@ e trocar `VITE_API_CHECKOUT_URL` basta para usar o real.
   Cada produto vai até 99 unidades, o limite do Checkout simulado.
 - **Contador:** a Navbar mostra "Sacola" com o número de unidades (lido também pelo leitor de
   tela: "Sacola, 3 itens").
-- **Resumo:** subtotal, desconto do cupom, taxa de entrega ("Grátis" quando é zero) e total
+- **Resumo:** subtotal, desconto do cupom, taxa de entrega e total
   (subtotal − desconto + taxa, como no protótipo). A taxa e o pedido mínimo vêm de
   `GET /api/restaurantes/{id}`; até ele responder, valem os guardados ao adicionar o item.
   Abaixo do mínimo, um aviso diz quanto falta, mas o botão continua ativo: quem recusa é o

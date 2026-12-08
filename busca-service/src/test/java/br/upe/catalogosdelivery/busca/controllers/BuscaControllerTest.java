@@ -32,7 +32,7 @@ class BuscaControllerTest {
 
     @Test
     void encaminhaFiltrosDeRestauranteERetornaResultados() throws Exception {
-        FiltroRestaurantes filtro = new FiltroRestaurantes("pizza", "PIZZARIA", "ABERTO", null, null);
+        FiltroRestaurantes filtro = new FiltroRestaurantes("pizza", "PIZZARIA", "ABERTO", null);
         when(buscaService.buscarRestaurantes(eq(filtro), eq(0), eq(20), eq(null)))
                 .thenReturn(new PaginaDTO<>(List.of(new RestauranteDTO(10L, "Pizzaria Recife", null, "Recife", "PE",
                         null, "ABERTO", "PIZZARIA", 550L, 2000L, 30, 45, true)), 0, 20, 1, 1));
@@ -52,7 +52,7 @@ class BuscaControllerTest {
     @Test
     void encaminhaFiltrosDeItensERetornaResultados() throws Exception {
         FiltroItens filtro = new FiltroItens("pizza", "PIZZA", null, null, true, 10L,
-                null, null, null);
+                null, null);
         when(buscaService.buscarItens(eq(filtro), eq(0), eq(20), eq(null)))
                 .thenReturn(new PaginaDTO<>(List.of(new ItemBuscaDTO(101L, "Pizza Recife", null, 2590L,
                         true, "PIZZA", null, 10L, "Pizzaria Recife", "ABERTO", true)), 0, 20, 1, 1));

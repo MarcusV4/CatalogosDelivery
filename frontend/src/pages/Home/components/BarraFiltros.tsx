@@ -13,13 +13,11 @@ const CATEGORIAS = Object.entries(ROTULOS_CATEGORIA_RESTAURANTE_CURTOS) as [
 interface BarraFiltrosProps {
   categoria: CategoriaRestaurante | null;
   abertoAgora: boolean;
-  entregaGratis: boolean;
   /** Só na aba Pratos; sem `aoAlternarDisponivel`, o chip "Só disponíveis" não aparece. */
   disponivel?: boolean;
   podeLimpar: boolean;
   aoEscolherCategoria: (categoria: CategoriaRestaurante | null) => void;
   aoAlternarAbertoAgora: () => void;
-  aoAlternarEntregaGratis: () => void;
   aoAlternarDisponivel?: () => void;
   aoLimpar: () => void;
   ordenacao: ReactNode;
@@ -27,17 +25,15 @@ interface BarraFiltrosProps {
 
 /**
  * Categoria do restaurante em cartões (uma por vez; clicar de novo desmarca), mais os chips
- * "Abertos agora", "Entrega grátis", "Só disponíveis" (aba Pratos) e "Limpar".
+ * "Abertos agora", "Só disponíveis" (aba Pratos) e "Limpar".
  */
 export function BarraFiltros({
   categoria,
   abertoAgora,
-  entregaGratis,
   disponivel = false,
   podeLimpar,
   aoEscolherCategoria,
   aoAlternarAbertoAgora,
-  aoAlternarEntregaGratis,
   aoAlternarDisponivel,
   aoLimpar,
   ordenacao,
@@ -69,14 +65,6 @@ export function BarraFiltros({
             onClick={aoAlternarAbertoAgora}
           >
             Abertos agora
-          </button>
-          <button
-            type="button"
-            className="chip"
-            aria-pressed={entregaGratis}
-            onClick={aoAlternarEntregaGratis}
-          >
-            Entrega grátis
           </button>
           {aoAlternarDisponivel ? (
             <button

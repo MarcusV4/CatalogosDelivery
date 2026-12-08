@@ -42,8 +42,9 @@ public record AtualizarRestauranteDTO(
         @Pattern(regexp = "^\\d{10,11}$", message = "Telefone inválido. Informe DDD e número, só dígitos, como 81999990000.")
         String restauranteTelefone,
 
+        @Schema(description = "Taxa fixa informada pelo restaurante, em centavos, de no mínimo R$ 5,00 (500); não é cálculo de frete", example = "550", minimum = "500")
         @NotNull(message = "A taxa de entrega deve ser informada.")
-        @PositiveOrZero(message = "A taxa de entrega não pode ser negativa.")
+        @Min(value = RestauranteDTO.TAXA_ENTREGA_MINIMA_CENTAVOS, message = RestauranteDTO.MENSAGEM_TAXA_ENTREGA_MINIMA)
         Long taxaEntrega,
 
         @Schema(description = "Valor mínimo do pedido, em centavos, sem a taxa de entrega. Opcional: nulo remove o mínimo", example = "2000", minimum = "0")

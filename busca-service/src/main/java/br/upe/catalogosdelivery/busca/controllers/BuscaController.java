@@ -44,8 +44,6 @@ public class BuscaController {
             @RequestParam(required = false) String status,
             @Parameter(description = "true: só os abertos agora (status ABERTO e dentro do horário); false: só os fechados agora")
             @RequestParam(required = false) Boolean abertoAgora,
-            @Parameter(description = "true: só com taxa de entrega zero; false: só com taxa maior que zero")
-            @RequestParam(required = false) Boolean entregaGratis,
             @Parameter(description = "Página, começando em 0", example = "0")
             @RequestParam(defaultValue = "0") int page,
             @Parameter(description = "Itens por página (1 a " + BuscaService.TAMANHO_MAXIMO + ")", example = "20")
@@ -54,7 +52,7 @@ public class BuscaController {
                     example = "taxaEntrega,asc")
             @RequestParam(required = false) String sort) {
         return ResponseEntity.ok(buscaService.buscarRestaurantes(
-                new FiltroRestaurantes(nome, categoria, status, abertoAgora, entregaGratis), page, size, sort));
+                new FiltroRestaurantes(nome, categoria, status, abertoAgora), page, size, sort));
     }
 
     @GetMapping("/itens")
@@ -62,7 +60,7 @@ public class BuscaController {
             description = "Filtros combináveis; textos ignoram maiúsculas e acentos e preços são em centavos. "
                     + "Cada item vem com o restaurante, o preço e a disponibilidade. Se Restaurantes estiver fora "
                     + "do ar, os itens voltam sem os dados do restaurante, a menos que a busca use um filtro do "
-                    + "restaurante (categoriaRestaurante, abertoAgora, entregaGratis): aí responde 503. "
+                    + "restaurante (categoriaRestaurante, abertoAgora): aí responde 503. "
                     + "Resultado paginado e ordenado "
                     + "(padrão: nome crescente).")
     @ApiResponses({
@@ -88,8 +86,6 @@ public class BuscaController {
             @RequestParam(required = false) String categoriaRestaurante,
             @Parameter(description = "true: só itens de restaurantes abertos agora; false: só de restaurantes fechados agora")
             @RequestParam(required = false) Boolean abertoAgora,
-            @Parameter(description = "true: só itens de restaurantes com entrega grátis; false: só com taxa maior que zero")
-            @RequestParam(required = false) Boolean entregaGratis,
             @Parameter(description = "Página, começando em 0", example = "0")
             @RequestParam(defaultValue = "0") int page,
             @Parameter(description = "Itens por página (1 a " + BuscaService.TAMANHO_MAXIMO + ")", example = "20")
@@ -98,6 +94,6 @@ public class BuscaController {
             @RequestParam(required = false) String sort) {
         return ResponseEntity.ok(buscaService.buscarItens(
                 new FiltroItens(nome, categoria, precoMin, precoMax, disponivel, restauranteId,
-                        categoriaRestaurante, abertoAgora, entregaGratis), page, size, sort));
+                        categoriaRestaurante, abertoAgora), page, size, sort));
     }
 }
