@@ -109,7 +109,7 @@ operações de escrita enviam `Authorization: Bearer <access_token>` quando há 
 | `/sacola` | Itens, quantidades, cupom, resumo e "Finalizar pedido"; pede login para o cupom e para finalizar | `GET /api/restaurantes/{id}` e, com conta `CLIENTE`, as rotas `/carrinhos` e `POST /pedidos/checkout` do Checkout |
 | `/pedido/:id` | Status e total do pedido; pede login se a sessão não existir | `GET /pedidos/{id}` do Checkout e `GET /api/restaurantes/{id}` (nome) |
 | `/painel` | Redireciona para `/painel/restaurantes` | — |
-| `/painel/restaurantes` | Painel protegido para contas de loja; lista os restaurantes da conta (com o link para o cardápio de cada um), cadastra e altera dados, status e horários | `GET/POST /api/restaurantes`, `PUT/PATCH /api/restaurantes/{id}`, `GET/PUT /api/restaurantes/{id}/horarios` e, no cadastro, o Perfis |
+| `/painel/restaurantes` | Painel protegido para contas de loja; lista os restaurantes da conta (com o link para o cardápio de cada um), cadastra, edita e exclui restaurantes, e gerencia status e horários | `GET/POST /api/restaurantes`, `PUT/DELETE /api/restaurantes/{id}`, `PATCH /api/restaurantes/{id}/status`, `GET/PUT /api/restaurantes/{id}/horarios` e, no cadastro, o Perfis |
 | `/painel/restaurantes/:restauranteId/cardapio` | Painel protegido para contas de loja; lista e gerencia itens do restaurante indicado na rota | `GET /api/restaurantes/{id}/cardapio`, `GET /api/categorias`, `POST /api/restaurantes/{id}/cardapio`, `PUT /api/produtos/{id}`, `PATCH /api/produtos/{id}/disponibilidade` e `DELETE /api/produtos/{id}` |
 | `/login` | Inicia o login hospedado com Authorization Code + PKCE | Metadados OAuth e troca de código |
 | `/entrar` | Entrada vinda do front da Identidade (depois do cadastro ou do "Entrar" no perfil): inicia o login direto; sem essa origem, leva para `/login` | Metadados OAuth |
@@ -118,11 +118,17 @@ operações de escrita enviam `Authorization: Bearer <access_token>` quando há 
 
 **Painel de restaurantes.** Lista os restaurantes de `GET /api/restaurantes` cujo `ownerUserId` é
 igual ao `sub` do token (o UUID da conta). Esse filtro só organiza a tela: quem impede outra conta
-de alterar o restaurante é o serviço de Restaurantes, que responde `403`. A listagem pública omite
-os restaurantes desativados (`INDISPONIVEL`); o painel confirma por id os que já conhecia na
-sessão, para mostrar o novo status depois de desativar. O cadastro pré-preenche os dados comerciais
-com a `Loja` do Perfis, quando `VITE_API_PERFIS_URL` está definida; o que é gravado é o que a loja
-confirma no formulário. O front mostra as mensagens `400` e `403` recebidas da API.
+de alterar ou excluir o restaurante é o serviço de Restaurantes, que responde `403`. O seletor
+de status oferece **Aberto** e **Fechado**. Ao confirmar **Excluir restaurante**, o painel envia
+`DELETE /api/restaurantes/{id}` com o token da conta. A exclusão é lógica (`INDISPONIVEL`):
+o restaurante sai do painel, da vitrine e da Busca, e o cardápio é preservado.
+A reativação pode ser feita pela API com `PATCH /api/restaurantes/{id}/status`.
+O painel mostra a mensagem recebida quando a API recusa a exclusão. Em caso de falha de rede ou
+erro 5xx, reabra o painel para conferir a lista antes de repetir a exclusão.
+
+O cadastro pré-preenche os dados comerciais com a `Loja` do Perfis quando
+`VITE_API_PERFIS_URL` está definida. O formulário salva os dados que a loja confirma e mostra
+as mensagens `400` e `403` recebidas da API.
 
 **Painel do cardápio.** O preço é digitado em reais e convertido para centavos antes de enviar à
 API.
