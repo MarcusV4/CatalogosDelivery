@@ -18,6 +18,11 @@ const ORIGEM_PERFIS = 'http://localhost:8001';
 /** Contas da Identidade: o `sub` do token é o UUID da conta. */
 const DONO = '6f1c2a9e-1b2d-4c3e-8f4a-5b6c7d8e9f01';
 const OUTRA_CONTA = '0a9b8c7d-6e5f-4a3b-9c2d-1e0f9a8b7c6d';
+const CHAVES_PUBLICAS = [
+  chavesRestaurantes.detalhe(1),
+  chavesBusca.restaurantes({ page: 0, size: 20 }),
+  chavesBusca.itens({ page: 0, size: 20 }),
+];
 
 function restaurante(id: number, dono: string, nome: string): Restaurante {
   return {
@@ -498,12 +503,7 @@ describe('PainelRestaurantes', () => {
     const usuario = userEvent.setup();
     const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
     const cliente = criarQueryClient(vi.fn());
-    const chavesPublicas = [
-      chavesRestaurantes.detalhe(1),
-      chavesBusca.restaurantes({ page: 0, size: 20 }),
-      chavesBusca.itens({ page: 0, size: 20 }),
-    ];
-    for (const chave of chavesPublicas) cliente.setQueryData(chave, []);
+    for (const chave of CHAVES_PUBLICAS) cliente.setQueryData(chave, []);
     const horariosDoOutroRestaurante = chavesRestaurantes.horarios(3);
     cliente.setQueryData(horariosDoOutroRestaurante, []);
     restaurantesServidor.push(restaurante(3, DONO, 'Bistrô do Recife'));
@@ -515,7 +515,9 @@ describe('PainelRestaurantes', () => {
     await usuario.click(botao);
 
     expect(confirmar).toHaveBeenCalledWith(
-      expect.stringMatching(/Cantina da Praça.*vitrine.*Busca/),
+      expect.stringMatching(
+        /Cantina da Praça.*vitrine.*Busca.*não poderá ser reativado pelo painel.*cardápio será preservado/,
+      ),
     );
     expect(fetchFalso).toHaveBeenCalledWith(
       `${ORIGEM}/api/restaurantes/1`,
@@ -527,7 +529,7 @@ describe('PainelRestaurantes', () => {
     await screen.findByText('Restaurante excluído.');
     expect(screen.queryByRole('heading', { name: 'Cantina da Praça' })).toBeNull();
     expect(screen.getByRole('heading', { name: 'Bistrô do Recife' })).toBeTruthy();
-    for (const chave of chavesPublicas) {
+    for (const chave of CHAVES_PUBLICAS) {
       expect(cliente.getQueryState(chave)?.isInvalidated).toBe(true);
     }
     expect(cliente.getQueryState(horariosDoOutroRestaurante)?.isInvalidated).toBe(false);
@@ -556,7 +558,9 @@ describe('PainelRestaurantes', () => {
     const usuario = userEvent.setup();
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     falhaExclusao = 403;
-    abrirPainel();
+    const cliente = criarQueryClient(vi.fn());
+    for (const chave of CHAVES_PUBLICAS) cliente.setQueryData(chave, []);
+    abrirPainel(cliente);
 
     const botao = await screen.findByRole('button', {
       name: 'Excluir restaurante Cantina da Praça',
@@ -567,6 +571,9 @@ describe('PainelRestaurantes', () => {
       'Usuário não é proprietário do restaurante.',
     );
     expect(screen.getByRole('heading', { name: 'Cantina da Praça' })).toBeTruthy();
+    for (const chave of CHAVES_PUBLICAS) {
+      expect(cliente.getQueryState(chave)?.isInvalidated).toBe(false);
+    }
   });
 
   it.each(['rede', 503] as const)(
@@ -576,6 +583,7 @@ describe('PainelRestaurantes', () => {
       vi.spyOn(window, 'confirm').mockReturnValue(true);
       falhaExclusao = falha;
       const cliente = criarQueryClient(vi.fn());
+      for (const chave of CHAVES_PUBLICAS) cliente.setQueryData(chave, []);
       abrirPainel(cliente);
 
       const botao = await screen.findByRole('button', {
@@ -588,6 +596,10 @@ describe('PainelRestaurantes', () => {
       expect(
         fetchFalso.mock.calls.filter(([, opcoes]) => opcoes?.method === 'DELETE'),
       ).toHaveLength(1);
+
+      for (const chave of CHAVES_PUBLICAS) {
+        expect(cliente.getQueryState(chave)?.isInvalidated).toBe(true);
+      }
 
       if (falha === 'rede') {
         cleanup();

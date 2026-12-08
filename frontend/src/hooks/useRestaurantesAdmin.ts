@@ -99,7 +99,17 @@ export function useRestaurantesAdmin(usuarioId: string) {
   const excluir = useMutation({
     mutationFn: excluirRestaurante,
     meta: metaGravacao,
+    onError: (erro, id) => {
+      if (!gravacaoSemConfirmacao(erro)) return;
+      void cliente.invalidateQueries({
+        queryKey: chavesRestaurantes.detalhe(id),
+        exact: true,
+        refetchType: 'none',
+      });
+      void cliente.invalidateQueries({ queryKey: chavesBusca.todos, refetchType: 'none' });
+    },
     onSuccess: async (_, id) => {
+      // Remove o cartão de imediato e reconcilia a lista com o servidor em seguida.
       atualizarListaLocal((atuais) => atuais.filter((item) => item.restauranteId !== id));
       await Promise.all([
         cliente.invalidateQueries({ queryKey: chave, exact: true }),

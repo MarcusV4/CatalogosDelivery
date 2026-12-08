@@ -182,7 +182,7 @@ function ConteudoPainel({
     const { restauranteId, restauranteNome } = restaurante;
     if (
       !window.confirm(
-        `Excluir “${restauranteNome}”? O restaurante sairá da vitrine e da Busca. O cardápio será preservado.`,
+        `Excluir “${restauranteNome}”? O restaurante sairá da vitrine e da Busca e não poderá ser reativado pelo painel. O cardápio será preservado.`,
       )
     ) {
       return;
