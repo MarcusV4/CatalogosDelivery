@@ -259,12 +259,12 @@ para o [Checkout simulado](integracao-checkout.md#checkout-simulado-compose-loca
   na sacola sincroniza de novo para recalcular o desconto. Cupom inválido mostra a mensagem do
   Checkout e não é guardado. Sem login, o cupom guardado aparece como "Calculado ao entrar".
 - **Sincronizar o carrinho:** `services/checkout.ts` consulta o carrinho (`GET /carrinhos`) e
-  esvazia os itens existentes (`DELETE /carrinhos/itens`). Reaproveita o carrinho do mesmo
-  restaurante e cria outro (`POST /carrinhos`) se não houver carrinho ou se o restaurante mudou.
+  reaproveita o do mesmo restaurante, esvaziando os itens (`DELETE /carrinhos/itens`). Se o
+  carrinho for de outro restaurante, apaga-o (`DELETE /carrinhos`), porque o Checkout recusa criar
+  um segundo; sem carrinho ou depois de apagá-lo, cria o novo (`POST /carrinhos`).
   Se o cupom do carrinho difere do da sacola, remove o anterior (`DELETE /carrinhos/cupom`). Depois,
   adiciona os itens um por um (`POST /carrinhos/itens`) e aplica o cupom da sacola, se houver
-  (`PUT /carrinhos/cupom`). Se o Checkout recusar a troca de restaurante com `409` na criação
-  do carrinho, a sacola orienta a resolver o pedido anterior ou entrar com outra conta.
+  (`PUT /carrinhos/cupom`).
   As sincronizações da aba rodam em fila para preservar a ordem.
 - **Finalizar:** sem login, o botão vira "Entrar para finalizar" e volta para `/sacola` depois
   do login. Contas que não são `CLIENTE` veem um aviso no lugar do botão. Com conta `CLIENTE`,
