@@ -36,7 +36,7 @@ O `catalogo-checkout-mock` simula o Checkout da Equipe 3 para a apresentação. 
 
 ## Atualizar as URLs do Checkout no frontend publicado
 
-1. Antes de publicar a versão que separa Carrinho e Pedidos, adicione as duas variáveis listadas acima em **catalogo-delivery → Environment**. Salve a configuração e aguarde a publicação pela `main`.
+1. Antes do release na `main`, adicione `VITE_API_CARRINHO_URL` e `VITE_API_PEDIDOS_URL` em **catalogo-delivery → Environment**, ambas com `https://catalogo-checkout-mock.onrender.com`. Selecione **Save only** para que o próximo build leia as duas variáveis.
 2. Depois que a versão com as duas URLs estiver ativa, remova a variável única anterior do Checkout e republique o frontend.
 3. Com uma conta `CLIENTE`, adicione um item à sacola, aplique o cupom `PRIMEIRA`, finalize e abra o pedido. Nas requisições do navegador, confira que `/carrinhos` e `/pedidos` continuam no mock.
 

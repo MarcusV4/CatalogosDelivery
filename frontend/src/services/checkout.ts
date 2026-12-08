@@ -179,11 +179,25 @@ async function copiarSacola(sacola: Sacola, signal?: AbortSignal): Promise<Carri
   // Uma consulta cancelada enquanto esperava na fila não chega a chamar o Checkout.
   signal?.throwIfAborted();
   const atual = await buscarCarrinho(signal);
-  const vazio = atual && atual.itens.length > 0 ? await esvaziarCarrinho(signal) : atual;
-  let carrinho =
-    vazio?.idRestaurante === sacola.restaurante.id
-      ? vazio
-      : await criarCarrinho(sacola.restaurante.id, signal);
+  let carrinho = atual && atual.itens.length > 0 ? await esvaziarCarrinho(signal) : atual;
+  if (carrinho?.idRestaurante !== sacola.restaurante.id) {
+    try {
+      carrinho = await criarCarrinho(sacola.restaurante.id, signal);
+    } catch (erro) {
+      if (
+        atual &&
+        atual.idRestaurante !== sacola.restaurante.id &&
+        erro instanceof ApiError &&
+        erro.status === 409
+      ) {
+        throw new ApiError(
+          409,
+          'Seu carrinho no Checkout é de outro restaurante. Finalize ou esvazie o pedido anterior, ou entre com outra conta.',
+        );
+      }
+      throw erro;
+    }
+  }
   if (carrinho.codigoCupom && carrinho.codigoCupom !== sacola.cupom) {
     carrinho = await removerCupom(signal);
   }

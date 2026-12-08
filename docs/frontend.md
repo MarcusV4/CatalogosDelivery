@@ -258,7 +258,9 @@ hoje as duas URLs apontam para o [Checkout simulado](integracao-checkout.md#chec
   restaurante e cria outro (`POST /carrinhos`) se não houver carrinho ou se o restaurante mudou.
   Se o cupom do carrinho difere do da sacola, remove o anterior (`DELETE /carrinhos/cupom`). Depois,
   adiciona os itens um por um (`POST /carrinhos/itens`) e aplica o cupom da sacola, se houver
-  (`PUT /carrinhos/cupom`). As sincronizações da aba rodam em fila para preservar a ordem.
+  (`PUT /carrinhos/cupom`). Se o Checkout recusar a troca de restaurante com `409` na criação
+  do carrinho, a sacola orienta a resolver o pedido anterior ou entrar com outra conta.
+  As sincronizações da aba rodam em fila para preservar a ordem.
 - **Finalizar:** sem login, o botão vira "Entrar para finalizar" e volta para `/sacola` depois
   do login. Contas que não são `CLIENTE` veem um aviso no lugar do botão. Com conta `CLIENTE`,
   o front sincroniza o carrinho e chama `POST /pedidos/checkout` com `{"metodo": "pix"}`, sem
