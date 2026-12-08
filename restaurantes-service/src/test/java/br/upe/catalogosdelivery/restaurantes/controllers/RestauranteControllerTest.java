@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.HttpHeaders;
@@ -282,21 +283,27 @@ class RestauranteControllerTest {
     }
 
     private static String restauranteComDescricao(int tamanho) {
-        return restaurante("Pizzaria Recife", "a".repeat(tamanho));
+        return restaurante("Pizzaria Recife", "a".repeat(tamanho), TAXA_VALIDA);
     }
 
     private static String restauranteComNome(int tamanho) {
-        return restaurante("a".repeat(tamanho), "Pizza artesanal");
+        return restaurante("a".repeat(tamanho), "Pizza artesanal", TAXA_VALIDA);
     }
 
-    private static String restaurante(String nome, String descricao) {
+    private static String restauranteComTaxa(long taxaEntrega) {
+        return restaurante("Pizzaria Recife", "Pizza artesanal", taxaEntrega);
+    }
+
+    private static final long TAXA_VALIDA = 550;
+
+    private static String restaurante(String nome, String descricao, long taxaEntrega) {
         return """
                 {"restauranteNome":"%s","restauranteDesc":"%s",
                  "logradouro":"Rua A","numero":"10","bairro":"Centro","cidade":"Recife",
                  "estado":"PE","cep":"50000-000","restauranteTelefone":"81999999999",
-                 "taxaEntrega":550,"tempoEstimadoMin":30,"tempoEstimadoMax":45,
+                 "taxaEntrega":%d,"tempoEstimadoMin":30,"tempoEstimadoMax":45,
                  "categoriaRestaurante":"PIZZARIA"}
-                """.formatted(nome, descricao);
+                """.formatted(nome, descricao, taxaEntrega);
     }
 
     @Test
@@ -358,6 +365,40 @@ class RestauranteControllerTest {
                 .andExpect(jsonPath("$.mensagem").value(mensagem));
         mockMvc.perform(put("/api/restaurantes/5").contentType(MediaType.APPLICATION_JSON)
                         .content(restauranteComNome(121)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem").value(mensagem));
+
+        verify(restauranteService, never()).cadastrarRestaurante(any());
+        verify(restauranteService, never()).atualizarRestaurante(any(), any());
+    }
+
+    @Test
+    void aceitaATaxaDeEntregaMinima() throws Exception {
+        Restaurante salvo = new Restaurante();
+        when(restauranteService.cadastrarRestaurante(any(RestauranteDTO.class))).thenReturn(salvo);
+        when(restauranteMapper.toResponseDTO(salvo)).thenReturn(restauranteDTO());
+        when(restauranteService.atualizarRestaurante(eq(5L), any(AtualizarRestauranteDTO.class)))
+                .thenReturn(resposta());
+
+        mockMvc.perform(post("/api/restaurantes").contentType(MediaType.APPLICATION_JSON)
+                        .content(restauranteComTaxa(500)))
+                .andExpect(status().isCreated());
+        mockMvc.perform(put("/api/restaurantes/5").contentType(MediaType.APPLICATION_JSON)
+                        .content(restauranteComTaxa(500)))
+                .andExpect(status().isOk());
+    }
+
+    @ParameterizedTest(name = "taxa {0}")
+    @ValueSource(longs = {0, 499})
+    void recusaTaxaDeEntregaAbaixoDoMinimo(long taxaEntrega) throws Exception {
+        String mensagem = "taxaEntrega: A taxa de entrega deve ser de no mínimo R$ 5,00.";
+
+        mockMvc.perform(post("/api/restaurantes").contentType(MediaType.APPLICATION_JSON)
+                        .content(restauranteComTaxa(taxaEntrega)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem").value(mensagem));
+        mockMvc.perform(put("/api/restaurantes/5").contentType(MediaType.APPLICATION_JSON)
+                        .content(restauranteComTaxa(taxaEntrega)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value(mensagem));
 
