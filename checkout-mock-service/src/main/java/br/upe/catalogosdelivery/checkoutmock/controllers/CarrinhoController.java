@@ -61,6 +61,16 @@ public class CarrinhoController {
         return carrinhoService.buscar(cliente.id());
     }
 
+    @DeleteMapping
+    @Operation(summary = "Apagar o carrinho do cliente",
+            description = "Apaga itens e cupom, para o cliente criar o carrinho de outro restaurante. "
+                    + "Responde 204 mesmo se o cliente não tiver carrinho.")
+    @ApiResponse(responseCode = "204", description = "Carrinho apagado")
+    public ResponseEntity<Void> excluir() {
+        carrinhoService.excluir(cliente.id());
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/itens")
     @Operation(summary = "Adicionar item",
             description = "Consulta o produto no Cardápio (GET /api/produtos/{id}); soma a quantidade se ele já estiver no carrinho.")

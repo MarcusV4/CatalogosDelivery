@@ -37,8 +37,8 @@ public class CarrinhoService {
     }
 
     /**
-     * Cria o carrinho do cliente. Diferença do Checkout real: um carrinho vazio é substituído, para o
-     * cliente poder trocar de restaurante (o Checkout real não tem rota para apagar o carrinho).
+     * Cria o carrinho do cliente. Diferença do Checkout real: um carrinho vazio é substituído, em vez
+     * de responder 409 (no real, para trocar de restaurante, o cliente apaga o carrinho antes).
      * É {@code synchronized} para duas criações simultâneas não deixarem dois carrinhos.
      */
     public synchronized CarrinhoResponseDTO criar(UUID idUsuario, Long idRestaurante) {
@@ -93,6 +93,11 @@ public class CarrinhoService {
             carrinho.esvaziar(agora());
             return mapper.toResponse(carrinho);
         });
+    }
+
+    /** Apaga o carrinho do cliente (itens e cupom); não faz nada se ele não tiver um. */
+    public void excluir(UUID idUsuario) {
+        carrinhos.buscarDoUsuario(idUsuario).ifPresent(this::encerrar);
     }
 
     public CarrinhoResponseDTO aplicarCupom(UUID idUsuario, String codigo) {

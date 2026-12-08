@@ -51,6 +51,10 @@ function resposta(dados: unknown, status = 200): Response {
   });
 }
 
+function semConteudo(): Response {
+  return new Response(null, { status: 204 });
+}
+
 function erro(status: number, mensagem: string): Response {
   return resposta({ erro: true, mensagem }, status);
 }
@@ -132,64 +136,73 @@ describe('serviço do Checkout', () => {
     );
   });
 
-  it.each([1, 2])(
-    'esvazia o carrinho do restaurante %i e só cria outro ao trocar de restaurante',
-    async (idRestaurante) => {
-      const comItens = carrinho({
-        idRestaurante,
-        itens: [
-          {
-            idItem: 1,
-            idProduto: 9,
-            nomeProduto: 'Antigo',
-            precoUnitarioCentavos: 100,
-            quantidade: 1,
-          },
-        ],
-      });
-      fetchFalso
-        .mockResolvedValueOnce(resposta(comItens))
-        .mockResolvedValueOnce(resposta(carrinho({ idRestaurante })));
-      if (idRestaurante !== SACOLA.restaurante.id) {
-        fetchFalso.mockResolvedValueOnce(resposta(carrinho(), 201));
-      }
-      fetchFalso.mockResolvedValueOnce(resposta(carrinho({ subtotal: 2590 }), 201));
+  const ITEM_ANTIGO = {
+    idItem: 1,
+    idProduto: 9,
+    nomeProduto: 'Antigo',
+    precoUnitarioCentavos: 100,
+    quantidade: 1,
+  };
+  const SACOLA_UM_ITEM: Sacola = { ...SACOLA, itens: SACOLA.itens.slice(0, 1), cupom: null };
 
-      const sacola: Sacola = { ...SACOLA, itens: SACOLA.itens.slice(0, 1), cupom: null };
-      await expect(sincronizarCarrinho(sacola)).resolves.toMatchObject({ subtotal: 2590 });
+  it('esvazia e reaproveita o carrinho do mesmo restaurante', async () => {
+    fetchFalso
+      .mockResolvedValueOnce(resposta(carrinho({ itens: [ITEM_ANTIGO] })))
+      .mockResolvedValueOnce(resposta(carrinho()))
+      .mockResolvedValueOnce(resposta(carrinho({ subtotal: 2590 }), 201));
+
+    await expect(sincronizarCarrinho(SACOLA_UM_ITEM)).resolves.toMatchObject({ subtotal: 2590 });
+    expect(chamadas().map(({ rota }) => rota)).toEqual([
+      'GET /carrinhos',
+      'DELETE /carrinhos/itens',
+      'POST /carrinhos/itens',
+    ]);
+  });
+
+  it.each([
+    ['com itens', [ITEM_ANTIGO]],
+    ['vazio', []],
+  ])(
+    'apaga o carrinho %s de outro restaurante antes de criar o novo',
+    async (_descricao, itens) => {
+      fetchFalso
+        .mockResolvedValueOnce(resposta(carrinho({ idRestaurante: 2, itens })))
+        .mockResolvedValueOnce(semConteudo())
+        .mockResolvedValueOnce(resposta(carrinho(), 201))
+        .mockResolvedValueOnce(resposta(carrinho({ subtotal: 2590 }), 201));
+
+      await expect(sincronizarCarrinho(SACOLA_UM_ITEM)).resolves.toMatchObject({
+        idRestaurante: 1,
+        subtotal: 2590,
+      });
       expect(chamadas().map(({ rota }) => rota)).toEqual([
         'GET /carrinhos',
-        'DELETE /carrinhos/itens',
-        ...(idRestaurante === SACOLA.restaurante.id ? [] : ['POST /carrinhos?idRestaurante=1']),
+        'DELETE /carrinhos',
+        'POST /carrinhos?idRestaurante=1',
         'POST /carrinhos/itens',
       ]);
     },
   );
 
-  it('explica o conflito ao criar um carrinho de outro restaurante', async () => {
+  it('não cria o carrinho novo quando o Checkout não apaga o anterior', async () => {
     fetchFalso
       .mockResolvedValueOnce(resposta(carrinho({ idRestaurante: 2 })))
+      .mockResolvedValueOnce(erro(503, 'Serviço indisponível.'));
+
+    await expect(sincronizarCarrinho(SACOLA)).rejects.toEqual(
+      new ApiError(503, 'Serviço indisponível.'),
+    );
+    expect(chamadas().map(({ rota }) => rota)).toEqual(['GET /carrinhos', 'DELETE /carrinhos']);
+  });
+
+  it('preserva o erro do Checkout ao criar o carrinho', async () => {
+    fetchFalso
+      .mockResolvedValueOnce(erro(404, 'Carrinho não encontrado.'))
       .mockResolvedValueOnce(erro(409, 'Usuário já possui um carrinho!'));
 
     await expect(sincronizarCarrinho(SACOLA)).rejects.toEqual(
-      new ApiError(
-        409,
-        'Seu carrinho no Checkout é de outro restaurante. Finalize ou esvazie o pedido anterior, ou entre com outra conta.',
-      ),
+      new ApiError(409, 'Usuário já possui um carrinho!'),
     );
-    expect(chamadas().map(({ rota }) => rota)).toEqual([
-      'GET /carrinhos',
-      'POST /carrinhos?idRestaurante=1',
-    ]);
-  });
-
-  it.each([
-    [erro(404, 'Carrinho não encontrado.'), 409, 'Usuário já possui um carrinho!'],
-    [resposta(carrinho({ idRestaurante: 2 })), 403, 'Acesso negado.'],
-  ])('preserva outros erros ao criar o carrinho (%#)', async (atual, status, mensagem) => {
-    fetchFalso.mockResolvedValueOnce(atual).mockResolvedValueOnce(erro(status, mensagem));
-
-    await expect(sincronizarCarrinho(SACOLA)).rejects.toEqual(new ApiError(status, mensagem));
   });
 
   it('reaproveita um carrinho vazio do mesmo restaurante', async () => {

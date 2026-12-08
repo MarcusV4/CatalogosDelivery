@@ -98,8 +98,7 @@ Desde 08/12/2026, o front publicado fecha o pedido pelo Checkout da Equipe 3
   ([#21](https://github.com/LKS-16/Checkout/issues/21)).
 - Ao sincronizar a sacola, o front reaproveita o carrinho do mesmo restaurante, porque o
   `POST /carrinhos` deles responde `409` se o cliente já tem carrinho. Se o carrinho for de outro
-  restaurante, a sacola mostra "Seu carrinho no Checkout é de outro restaurante..." (o front ainda
-  não usa o `DELETE /carrinhos`).
+  restaurante, o front o apaga com `DELETE /carrinhos` (`204`) e cria o novo.
 
 ### Diferenças em relação ao Checkout simulado
 
@@ -141,6 +140,7 @@ Checkout deles ainda não estava no ar; hoje é o Checkout do Compose local e co
 |---|---|
 | `POST /carrinhos?idRestaurante=` | Cria o carrinho do cliente para um restaurante (`201`) |
 | `GET /carrinhos` | Carrinho do cliente |
+| `DELETE /carrinhos` | Apaga o carrinho do cliente (`204`, mesmo sem carrinho) |
 | `POST /carrinhos/itens` | Adiciona `{idProduto, quantidade}` com o nome e o preço atuais do Cardápio (`201`) |
 | `PUT` / `DELETE /carrinhos/itens/{idItem}` | Altera a quantidade (`{quantidade}`) ou remove o item |
 | `DELETE /carrinhos/itens` | Esvazia o carrinho |
@@ -158,9 +158,8 @@ Cupons de teste, os do protótipo: `PRIMEIRA` (15%) e `ZEPPEL10` (10%).
 
 - O **total do pedido soma a taxa de entrega** (subtotal − desconto + taxa), como no protótipo. No
   carrinho, `total` continua sem a taxa, como no contrato deles.
-- `POST /carrinhos` substitui um carrinho **vazio** (para trocar de restaurante); com itens,
-  responde `409`. O deles responde `409` sempre que o cliente já tem carrinho e tem
-  `DELETE /carrinhos`, que o simulado não tem.
+- `POST /carrinhos` substitui um carrinho **vazio**; com itens, responde `409`. O deles responde
+  `409` sempre que o cliente já tem carrinho. Nos dois, `DELETE /carrinhos` apaga o carrinho.
 - `GET /pedidos/{id}` devolve, além dos campos deles (`id`, `cliente_id`, `restaurante_id`,
   `valor_total_centavos`, `status`), os itens, o subtotal, o desconto, a taxa, o cupom, o método e
   `criado_em`, para a tela do pedido.

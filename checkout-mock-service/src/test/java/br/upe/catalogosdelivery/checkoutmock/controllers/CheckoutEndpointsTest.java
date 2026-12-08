@@ -178,6 +178,20 @@ class CheckoutEndpointsTest {
     }
 
     @Test
+    void excluiOCarrinhoDoClienteCom204() throws Exception {
+        mvc.perform(comToken(delete("/carrinhos"))).andExpect(status().isNoContent());
+
+        verify(carrinhoService).excluir(CLIENTE);
+    }
+
+    @Test
+    void excluirOCarrinhoExigeToken() throws Exception {
+        mvc.perform(delete("/carrinhos")).andExpect(status().isUnauthorized());
+
+        verify(carrinhoService, never()).excluir(any());
+    }
+
+    @Test
     void checkoutCriaOPedidoCom201() throws Exception {
         when(pedidoService.realizarCheckout(eq(CLIENTE), any()))
                 .thenReturn(new CheckoutResponseDTO(PEDIDO, "pendente_pagamento", 5002L));

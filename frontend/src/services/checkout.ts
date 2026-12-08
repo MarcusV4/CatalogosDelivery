@@ -84,11 +84,20 @@ export async function buscarCarrinho(signal?: AbortSignal): Promise<CarrinhoChec
   }
 }
 
-/** Cria o carrinho do restaurante; o mock permite substituir um carrinho vazio. */
+/** Cria o carrinho do restaurante; `409` se o cliente já tem um (o mock substitui um vazio). */
 export function criarCarrinho(idRestaurante: number, signal?: AbortSignal) {
   return requisitar<CarrinhoCheckout>('carrinho', `/carrinhos?idRestaurante=${idRestaurante}`, {
     ...AUTENTICADO,
     metodo: 'POST',
+    signal,
+  });
+}
+
+/** Apaga o carrinho do cliente (itens e cupom). `204`, mesmo se ele não tiver um. */
+export function excluirCarrinho(signal?: AbortSignal) {
+  return requisitar<undefined>('carrinho', '/carrinhos', {
+    ...AUTENTICADO,
+    metodo: 'DELETE',
     signal,
   });
 }
@@ -179,25 +188,7 @@ async function copiarSacola(sacola: Sacola, signal?: AbortSignal): Promise<Carri
   // Uma consulta cancelada enquanto esperava na fila não chega a chamar o Checkout.
   signal?.throwIfAborted();
   const atual = await buscarCarrinho(signal);
-  let carrinho = atual && atual.itens.length > 0 ? await esvaziarCarrinho(signal) : atual;
-  if (carrinho?.idRestaurante !== sacola.restaurante.id) {
-    try {
-      carrinho = await criarCarrinho(sacola.restaurante.id, signal);
-    } catch (erro) {
-      if (
-        atual &&
-        atual.idRestaurante !== sacola.restaurante.id &&
-        erro instanceof ApiError &&
-        erro.status === 409
-      ) {
-        throw new ApiError(
-          409,
-          'Seu carrinho no Checkout é de outro restaurante. Finalize ou esvazie o pedido anterior, ou entre com outra conta.',
-        );
-      }
-      throw erro;
-    }
-  }
+  let carrinho = await carrinhoVazioDoRestaurante(atual, sacola.restaurante.id, signal);
   if (carrinho.codigoCupom && carrinho.codigoCupom !== sacola.cupom) {
     carrinho = await removerCupom(signal);
   }
@@ -208,6 +199,22 @@ async function copiarSacola(sacola: Sacola, signal?: AbortSignal): Promise<Carri
     carrinho = await aplicarCupom(sacola.cupom, signal);
   }
   return carrinho;
+}
+
+/**
+ * Esvazia e reaproveita o carrinho do mesmo restaurante. O de outro restaurante é apagado antes de
+ * criar o novo, porque o Checkout responde `409` à criação quando o cliente já tem carrinho.
+ */
+async function carrinhoVazioDoRestaurante(
+  atual: CarrinhoCheckout | null,
+  idRestaurante: number,
+  signal?: AbortSignal,
+): Promise<CarrinhoCheckout> {
+  if (atual?.idRestaurante === idRestaurante) {
+    return atual.itens.length > 0 ? esvaziarCarrinho(signal) : atual;
+  }
+  if (atual) await excluirCarrinho(signal);
+  return criarCarrinho(idRestaurante, signal);
 }
 
 /** Restaurante, itens e cupom da sacola: muda quando o carrinho precisa ser sincronizado de novo. */
