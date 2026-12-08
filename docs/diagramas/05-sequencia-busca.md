@@ -33,7 +33,7 @@ sequenceDiagram
             R--xS: sem resposta
             Note over S: Log: "Restaurantes indisponível:<br/>retornando itens sem os dados do restaurante"
             S-->>F: 200 itens sem os campos do restaurante (resposta parcial)
-        else Restaurantes fora do ar, com filtro categoriaRestaurante,<br/>abertoAgora ou entregaGratis
+        else Restaurantes fora do ar, com filtro categoriaRestaurante<br/>ou abertoAgora
             R--xS: sem resposta
             S-->>F: 503 (não há como aplicar o filtro)
         end
