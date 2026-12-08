@@ -62,7 +62,6 @@ function criarCheckoutFalso() {
   let carrinho: { idRestaurante: number; itens: Item[]; cupom: string | null } | null = null;
   const precos: Record<number, number> = { 101: 2590, 102: 800 };
   const estado = {
-    recusarTrocaDeRestaurante: false,
     falharCheckoutCom: null as Response | null,
     chamadas: [] as string[],
   };
@@ -94,15 +93,13 @@ function criarCheckoutFalso() {
       if (carrinho) carrinho.itens = [];
       return resposta();
     }
+    if (metodo === 'DELETE' && caminho === '/carrinhos') {
+      carrinho = null;
+      return new Response(null, { status: 204 });
+    }
     if (metodo === 'POST' && caminho.startsWith('/carrinhos?idRestaurante=')) {
-      const idRestaurante = Number(caminho.split('=')[1]);
-      if (carrinho && estado.recusarTrocaDeRestaurante) {
-        return erro(409, 'Usuário já possui um carrinho!');
-      }
-      if (carrinho?.idRestaurante === idRestaurante || carrinho?.itens.length) {
-        return erro(409, 'Já existe um carrinho.');
-      }
-      carrinho = { idRestaurante, itens: [], cupom: null };
+      if (carrinho) return erro(409, 'Usuário já possui um carrinho!');
+      carrinho = { idRestaurante: Number(caminho.split('=')[1]), itens: [], cupom: null };
       return resposta();
     }
     if (metodo === 'POST' && caminho === '/carrinhos/itens' && carrinho && corpo) {
@@ -395,18 +392,23 @@ describe('PaginaSacola', () => {
     expect(JSON.parse(String(finalizacao?.[1]?.body))).toEqual({ metodo: 'pix' });
   });
 
-  it('orienta o cliente quando o Checkout recusa a troca de restaurante', async () => {
+  it('apaga o carrinho de outro restaurante no Checkout e finaliza o pedido', async () => {
     checkout.atender('POST', '/carrinhos?idRestaurante=2', undefined);
-    checkout.estado.recusarTrocaDeRestaurante = true;
+    checkout.atender('POST', '/carrinhos/itens', { idProduto: 102, quantidade: 1 });
     const usuario = abrir({ tipo: 'CLIENTE' });
 
     await usuario.click(screen.getByRole('button', { name: 'Finalizar pedido' }));
 
-    expect((await screen.findByRole('alert')).textContent).toBe(
-      'Seu carrinho no Checkout é de outro restaurante. Finalize ou esvazie o pedido anterior, ou entre com outra conta.',
-    );
-    expect(lerSacola(window.sessionStorage)).toEqual(SACOLA);
-    expect(checkout.estado.chamadas).not.toContain('POST /pedidos/checkout');
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Pedido 6f1c2a9e-1b2d-4c3e-8f4a-5b6c7d8e9f01',
+      }),
+    ).toBeTruthy();
+    expect(checkout.estado.chamadas.slice(2, 5)).toEqual([
+      'GET /carrinhos',
+      'DELETE /carrinhos',
+      'POST /carrinhos?idRestaurante=1',
+    ]);
   });
 
   it.each([
